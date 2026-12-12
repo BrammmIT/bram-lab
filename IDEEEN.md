@@ -1,0 +1,48 @@
+# Ideeën en lessen
+
+Levend document. Wat we leren van elk experiment, en wat we daarna willen bouwen.
+
+## Wat BRAM 3.0 ("In beweging") beter doet dan de eerste motor
+
+| Les | In BRAM 3.0 | Wat het oplevert |
+|---|---|---|
+| **Materiaal** | Letters zijn objecten: ballon, vacht, chroom, gelei | Tastbaar, je wilt het aanraken |
+| **Eén werkwoord per scène** | "Houd ingedrukt voor turbo", "Tik om een golf te maken" | Direct duidelijk wat je moet doen |
+| **Een wereld, niet alleen een kleur** | Horizon, zee, ruimte, drukpers | Elke scène heeft een eigen sfeer |
+| **Spelelement** | Pluis: letters vangen met score | Mensen blijven langer |
+| **Geluid** | Toon per letter, klank per scène | Feedback die je voelt |
+| **Iets meenemen** | Poster opslaan | Deelbaar, verspreidt zichzelf |
+| **Remix** | Varianten zonder nieuwe code | Eindeloos zonder extra werk |
+
+**Kernles:** een scène = **materiaal + mechaniek + wereld**. De eerste motor had alleen *vorm + kleur*.
+
+Al overgenomen in de motor: geluid, poster opslaan, remix.
+
+## Backlog
+
+Gesorteerd op hefboom (impact per uur werk).
+
+### 1. Materiaal-pijplijn (grootste hefboom)
+Per thema letter-afbeeldingen genereren met AI (bijvoorbeeld via Magnific), wit wegfilteren zoals BRAM 3.0 doet, en de motor laat elke modus met die sprites werken in plaats van met een lettertype.
+→ Thema = woord + **materiaal** + mechaniek + wereld. Dit is ook de brug naar de showcase: klantnaam in klantmateriaal.
+
+### 2. Postermaker (eerste showcase-product)
+Bezoeker typt een naam, kiest een scène, speelt, en slaat een poster op. Voor Altura: een cadeau en een visitekaartje in één.
+
+### 3. Nieuwe mechanieken (werken op het eigen domein, niet in de claude.ai-preview)
+- **Kantelen:** telefoon schuin houden en de letters rollen mee (bewegingssensor).
+- **Stem:** BRAM reageert op geluid of je stem (microfoon, met toestemming).
+- **Typemachine:** de bezoeker typt een eigen woord, de letters vallen erin.
+
+### 4. Context
+- **Tijd van de dag:** het thema volgt het uur in Sanremo, van ochtendlicht tot nacht.
+- **Seizoen:** zomer-Riviera, winter-sneeuw, carnaval in februari.
+
+### 5. Spel
+- **Letters vangen** met ranglijst per dag.
+- **Woordbouwer:** sleep losse letters tot een woord.
+
+### 6. Kleine verbeteringen
+- Scène-miniaturen als navigatie (zoals BRAM 3.0).
+- Delen-knop met een directe link naar thema en modus.
+- Kosmos sneller op oudere telefoons (minder stippen bij een kleine schermbreedte).

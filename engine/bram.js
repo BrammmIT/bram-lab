@@ -16,6 +16,20 @@ function loadFont(family){
   return fontCache[family];
 }
 
+/* Kleur-hulpjes: een willekeurig maar leesbaar palet [achtergrond, tekst, accent, extra] */
+function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
+  return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
+function randomPalette(){
+  const h=Math.random()*360,type=Math.floor(Math.random()*3);
+  const bgc=type===0?hsl(h,15,7):type===1?hsl(h,90,55):'#ffffff';
+  const fg=type===2?hsl(h,80,45):type===0?'#ffffff':hsl(h,40,8);
+  return [bgc,fg,hsl((h+150)%360,95,58),hsl((h+60+Math.random()*90)%360,95,60)];
+}
+
+/* Geluid per modus: golfvorm en toonhoogte. Letters spelen een pentatonische reeks. */
+const VOICE={deeltjes:['sine',1],echo:['triangle',1.5],raster:['square',.75],stuiter:['sine',1.25],glitch:['sawtooth',.5],confetti:['triangle',2]};
+const NOTES=[196,220,261.63,293.66,329.63,392,440,523.25];
+
 function BramEngine(cv,ui={}){
 const x=cv.getContext('2d');
 let F='Impact, sans-serif',WORD='BRAM',CH=['B','R','A','M'],PAL=[["#000","#fff","#f00","#ff0"]],C=PAL[0];
@@ -23,6 +37,19 @@ let pi=0,mi=0,W=0,H=0,D=1,t=0,last=performance.now(),modeStart=performance.now()
 let modes=[];
 const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
+let audio=null,soundOn=false,BASE=[],remixed=false;
+function tone(i=0,mul=1){
+  if(!soundOn||!audio||!modes.length)return;
+  try{
+    const [type,m]=VOICE[modes[mi].id]||['sine',1];
+    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
+    const f=NOTES[((i%NOTES.length)+NOTES.length)%NOTES.length]*m*mul;
+    osc.type=type;osc.frequency.setValueAtTime(f*1.6,now);osc.frequency.exponentialRampToValueAtTime(f,now+.12);
+    gain.gain.setValueAtTime(.0001,now);gain.gain.exponentialRampToValueAtTime(type==='square'||type==='sawtooth'?.035:.07,now+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,now+.55);
+    osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+.6);
+  }catch(_){}
+}
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const cols=()=>[C[1],C[2],C[3]];
@@ -156,6 +183,8 @@ confetti:{name:'Confetti',
  click(px,py){burst(px,py,120)}
 }};
 
+for(const k in ALL)ALL[k].id=k;
+
 /* ---------- wisselen ---------- */
 function go(n,px,py,newPal=true){
   if(tr||!modes.length)return;
@@ -163,7 +192,7 @@ function go(n,px,py,newPal=true){
   tr={t0:performance.now(),x:px??W/2,y:py??H/2,np,nm:(n+modes.length)%modes.length};
 }
 function finish(){
-  pi=tr.np;applyPal();mi=tr.nm;tr=null;initMode();modeStart=performance.now();
+  pi=tr.np;applyPal();mi=tr.nm;tr=null;initMode();modeStart=performance.now();tone(mi,.5);
 }
 function initMode(){if(!W||!H||!modes.length)return;modes[mi].init();ui.onMode&&ui.onMode(modes[mi].name)}
 function resize(){
@@ -196,7 +225,7 @@ let downAt=0,dX=0,dY=0;
 cv.addEventListener('pointerdown',e=>{[M.x,M.y]=pos(e);M.px=M.x;M.py=M.y;M.down=true;downAt=performance.now();dX=M.x;dY=M.y;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{[M.x,M.y]=pos(e)});
 cv.addEventListener('pointerup',e=>{M.down=false;
-  if(modes.length&&performance.now()-downAt<250&&Math.hypot(M.x-dX,M.y-dY)<10){modes[mi].click(M.x,M.y);burst(M.x,M.y,24)}
+  if(modes.length&&performance.now()-downAt<250&&Math.hypot(M.x-dX,M.y-dY)<10){modes[mi].click(M.x,M.y);burst(M.x,M.y,24);tone(Math.floor(M.x/W*NOTES.length))}
   if(e.pointerType!=='mouse'){M.x=M.y=-999}});
 cv.addEventListener('pointerleave',()=>{if(!M.down)M.x=M.y=-999});
 cv.addEventListener('dblclick',e=>{const[a,b]=pos(e);go(mi+1,a,b)});
@@ -211,7 +240,8 @@ return {
     const fam=cfg.font||'Anton';
     await loadFont(fam);if(my!==token)return;
     F=`"${fam}", Impact, sans-serif`;
-    PAL=(cfg.palettes&&cfg.palettes.length)?cfg.palettes:[["#000","#fff","#f00","#ff0"]];
+    BASE=(cfg.palettes&&cfg.palettes.length)?cfg.palettes.map(p=>p.slice()):[["#000","#fff","#f00","#ff0"]];
+    PAL=BASE.slice();remixed=false;
     DUR=Math.max(2,+cfg.duration||8)*1000;
     modes=(cfg.modes||MODE_IDS).map(k=>ALL[k]).filter(Boolean);if(!modes.length)modes=MODE_IDS.map(k=>ALL[k]);
     pi=Math.min(pi,PAL.length-1);if(cfg.resetPalette!==false)pi=0;
@@ -224,10 +254,28 @@ return {
   setAuto(v){auto=v;modeStart=performance.now()},
   get auto(){return auto},
   shuffle(){if(PAL.length<2)return;let n;do n=Math.floor(Math.random()*PAL.length);while(n===pi);pi=n;applyPal();initMode()},
-  key(k){k=k.toUpperCase();if(k.length===1&&CH.includes(k)){burst(rnd(W*.15,W*.85),rnd(H*.2,H*.7),50,k);return true}return false}
+  key(k){k=k.toUpperCase();if(k.length===1&&CH.includes(k)){burst(rnd(W*.15,W*.85),rnd(H*.2,H*.7),50,k);tone(CH.indexOf(k)+2);return true}return false},
+  /* Geluid: aanzetten moet vanuit een klik (browserregel). Geeft terug of het aan staat. */
+  sound(on){
+    if(on){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume();soundOn=true;tone(4)}catch(_){soundOn=false}}
+    else soundOn=false;
+    return soundOn;
+  },
+  get soundOn(){return soundOn},
+  /* Remix: één nieuw, willekeurig palet naast die van het thema, meteen toegepast */
+  remix(){
+    if(remixed)PAL.pop();PAL.push(randomPalette());remixed=true;
+    pi=PAL.length-1;applyPal();initMode();modeStart=performance.now();tone(mi,1.5);
+    return PAL[pi].slice();
+  },
+  /* Poster: het huidige beeld als PNG. Geeft een Blob terug (of null). */
+  poster(){return new Promise(res=>{try{cv.toBlob(b=>res(b),'image/png')}catch(_){res(null)}})},
+  get palette(){return C.slice()},
+  get modeName(){return modes.length?modes[mi].name:''}
 };
 }
 BramEngine.loadFont=loadFont;
+BramEngine.randomPalette=randomPalette;
 BramEngine.MODES=MODE_IDS;
 window.BramEngine=BramEngine;
 })();

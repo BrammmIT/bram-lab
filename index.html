@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRAM lab</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ff3b1f%22/%3E%3Ctext x=%2232%22 y=%2248%22 font-family=%22Impact,sans-serif%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23fff4e0%22%3EB%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="A personal creative-coding playground built around the word BRAM. An overview page links to themes, each a full-screen interactive kinetic typography piece with particles, echo, letter grid, bouncing letters, glitch and confetti modes in bold colour palettes. A lab page lets visitors change the word, font, palettes, modes and tempo live and copy the result as theme code. Similar to a generative type poster gallery.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +31,7 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 .hub-top h1{font:400 clamp(64px,16vw,190px)/.9 Anton,Impact,sans-serif;margin:0}
 .hub-top p{max-width:56ch;font-size:18px;margin:18px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;padding:32px 16px 48px}
-.card{display:flex;flex-direction:column;justify-content:space-between;min-height:260px;padding:20px;border-radius:18px;text-decoration:none;transition:transform .2s}
+.card{display:flex;flex-direction:column;justify-content:space-between;min-height:260px;padding:20px;border-radius:18px;text-decoration:none;transition:transform .2s;box-shadow:inset 0 0 0 2px #0000001a}
 .card:hover{transform:translateY(-4px)}
 .card b{font-size:clamp(48px,7vw,72px);line-height:1;font-weight:400;overflow-wrap:anywhere}
 .card h2{margin:0;font-size:20px}
@@ -38,13 +39,26 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 .sw{display:flex;gap:4px;margin-top:12px}.sw i{width:22px;height:22px;border-radius:50%;border:2px solid currentColor}
 .card.lab{background:var(--ink);color:#fff;border:3px dashed #fff4}
 .hub-foot{padding:0 16px 40px;font-size:14px;opacity:.7}
+.sec{font:400 clamp(32px,4.5vw,48px)/1.05 Anton,Impact,sans-serif;margin:40px 16px -12px}
+.sec span{font:500 16px "Space Grotesk",sans-serif;opacity:.6;margin-left:10px}
+.card.exp{min-height:300px;padding:0;overflow:hidden}
+.card.exp .pic{flex:1;display:grid;place-items:center;padding:24px 20px 8px}
+.card.exp img{width:100%;height:auto;max-height:170px;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s}
+.card.exp:hover img{transform:scale(1.05) rotate(-2deg)}
+.card.exp>div:last-child{padding:0 20px 20px}
+.grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 </style>
 <main id="hub">
   <section class="hub-top"><div class="wrap">
     <h1>BRAM lab</h1>
-    <p>Een speeltuin voor bewegende typografie. Elk thema is dezelfde motor met andere instellingen. In het Lab maak je zelf een nieuw thema.</p>
+    <p>Een speeltuin voor bewegende typografie. Experimenten zijn losse werken; thema's zijn één motor met andere instellingen. In het Lab maak je zelf een nieuw thema.</p>
   </div></section>
-  <div class="wrap"><div class="grid" id="cards"></div></div>
+  <div class="wrap">
+    <h2 class="sec">Experimenten</h2>
+    <div class="grid" id="exps"></div>
+    <h2 class="sec">Thema's <span>dezelfde motor, andere instellingen</span></h2>
+    <div class="grid" id="cards"></div>
+  </div>
   <p class="wrap hub-foot">Klik, sleep en typ op elke pagina. Pijltjes wisselen van modus, spatie pauzeert.</p>
 </main>
 
@@ -61,6 +75,9 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 .back{color:var(--fg);font:400 26px/1 Anton,Impact,sans-serif;text-decoration:none}
 #mode{font:400 clamp(34px,7vw,64px)/1 Anton,Impact,sans-serif;margin:0}
 .hint{font-size:14px;opacity:.85;max-width:34ch;text-align:right;margin:0}
+.rt{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.toast{margin:0;font-size:14px;min-height:1em}
+@media(max-width:700px){.hint{display:none}}
 #prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--alt);z-index:3}
 </style>
 <section id="stage" class="hide">
@@ -71,13 +88,20 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
       <button id="prev" aria-label="Vorige modus">←</button>
       <button id="auto" aria-pressed="true">Auto</button>
       <button id="next" aria-label="Volgende modus">→</button>
-      <button id="pal">Kleuren</button>
+      <button id="remix" title="Nieuw kleurpalet (Enter)">Remix</button>
       <button id="tlab" class="hide" aria-pressed="true">Instellingen</button>
     </div>
   </div>
   <div class="bar bot">
     <h1 id="mode">…</h1>
-    <p class="hint" id="hint">Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert</p>
+    <div class="rt">
+      <p class="hint" id="hint">Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt</p>
+      <div class="ctl">
+        <button id="snd" aria-pressed="false">Geluid uit</button>
+        <button id="save" title="Bewaar dit beeld als poster">Poster</button>
+      </div>
+      <p class="toast" id="toast" aria-live="polite"></p>
+    </div>
   </div>
   <div id="prog"></div>
 </section>
@@ -141,6 +165,13 @@ const eng=BramEngine($('c'),{
 
 /* ---- overzicht ---- */
 function renderHub(){
+  const EXPS=window.EXPERIMENTS||[];
+  $('exps').classList.add('wide');
+  $('exps').innerHTML=EXPS.map(x=>`
+    <a class="card exp" href="${esc(x.href)}" style="background:${esc(x.bg)};color:${esc(x.ink)}">
+      <div class="pic"><img src="${esc(x.img)}" alt="" loading="lazy"></div>
+      <div><h2>${esc(x.name)}</h2><p>${esc(x.desc)}</p></div>
+    </a>`).join('');
   const fams=[...new Set(THEMES.map(t=>t.font))];fams.forEach(f=>BramEngine.loadFont(f));
   $('cards').innerHTML=THEMES.map(t=>{const p=t.palettes[0];return `
     <a class="card" href="#${esc(t.id)}" style="background:${esc(p[0])};color:${esc(p[1])}">
@@ -164,14 +195,7 @@ const saveLab=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lab))}catch(_){}
 $('ffont').innerHTML=FONTS.map(f=>`<option>${esc(f)}</option>`).join('');
 $('fmodes').innerHTML=BramEngine.MODES.map(m=>`<label><input type="checkbox" value="${m}"> ${MODE_NAMES[m]}</label>`).join('');
 
-function hsl(h,s,l){s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));
-  return '#'+[f(0),f(8),f(4)].map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}
-function randomPalette(){
-  const h=Math.random()*360,type=Math.floor(Math.random()*3);
-  const bgc=type===0?hsl(h,15,7):type===1?hsl(h,90,55):'#ffffff';
-  const fg=type===2?hsl(h,80,45):type===0?'#ffffff':hsl(h,40,8);
-  return [bgc,fg,hsl((h+150)%360,95,58),hsl((h+60+Math.random()*90)%360,95,60)];
-}
+const randomPalette=BramEngine.randomPalette;
 function renderLab(){
   $('fword').value=lab.word;$('ffont').value=lab.font;$('fdur').value=lab.duration;$('durv').textContent=lab.duration;
   for(const c of $('fmodes').querySelectorAll('input'))c.checked=lab.modes.includes(c.value);
@@ -207,13 +231,23 @@ function setAuto(v){eng.setAuto(v);$('auto').setAttribute('aria-pressed',v);$('a
 $('prev').onclick=()=>eng.prev();
 $('next').onclick=()=>eng.next();
 $('auto').onclick=()=>setAuto(!eng.auto);
-$('pal').onclick=()=>eng.shuffle();
+$('remix').onclick=()=>eng.remix();
+$('snd').onclick=()=>{const on=eng.sound(!eng.soundOn);$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Geluid aan':'Geluid uit'};
+const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',3000)};
+$('save').onclick=async()=>{
+  const blob=await eng.poster();if(!blob){toast('Opslaan lukte niet');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=('BRAM-'+($('tname').textContent||'')+'-'+eng.modeName).replace(/[^\w\-]+/g,'-')+'.png';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  toast('Poster opgeslagen');
+};
 addEventListener('keydown',e=>{
   if($('stage').classList.contains('hide'))return;
   if(e.target.closest&&e.target.closest('input,select,textarea,#lab'))return;
   if(e.key==='ArrowRight')eng.next();
   else if(e.key==='ArrowLeft')eng.prev();
   else if(e.key===' '){e.preventDefault();setAuto(!eng.auto)}
+  else if(e.key==='Enter'&&!e.target.closest('button,a')){e.preventDefault();eng.remix()}
   else eng.key(e.key);
 });
 

@@ -1,3 +1,17 @@
+/* Experimenten — losse werken met hun eigen code, elk in een eigen map onder /experimenten/.
+   Een experiment toevoegen: map erin zetten en hieronder een regel toevoegen. */
+window.EXPERIMENTS = [
+  {
+    id: "in-beweging",
+    name: "In beweging",
+    desc: "Zes werelden met echt materiaal: ballonnen, vacht, chroom, drukpers, gelei en sterren. Met geluid en posterexport.",
+    href: "experimenten/in-beweging/",
+    img: "experimenten/in-beweging/air.webp",
+    bg: "#e3e7fb",
+    ink: "#121212"
+  }
+];
+
 /* Thema's — één object per pagina. Nieuw thema? Maak het in het Lab, kopieer de code en plak hem hieronder.
    id: kort, kleine letters, koppeltekens (wordt het adres: /#id)
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
