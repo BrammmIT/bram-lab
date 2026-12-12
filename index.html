@@ -46,6 +46,9 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 .card.exp img{width:100%;height:auto;max-height:170px;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s}
 .card.exp:hover img{transform:scale(1.05) rotate(-2deg)}
 .card.exp>div:last-child{padding:0 20px 20px}
+.card.exp.cover .pic{padding:0;margin-bottom:16px;overflow:hidden}
+.card.exp.cover img{max-height:none;height:clamp(180px,22vw,260px);object-fit:cover;mix-blend-mode:normal}
+.card.exp.cover:hover img{transform:scale(1.04)}
 .grid.wide{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 </style>
 <main id="hub">
@@ -168,7 +171,7 @@ function renderHub(){
   const EXPS=window.EXPERIMENTS||[];
   $('exps').classList.add('wide');
   $('exps').innerHTML=EXPS.map(x=>`
-    <a class="card exp" href="${esc(x.href)}" style="background:${esc(x.bg)};color:${esc(x.ink)}">
+    <a class="card exp${x.cover?' cover':''}" href="${esc(x.href)}" style="background:${esc(x.bg)};color:${esc(x.ink)}">
       <div class="pic"><img src="${esc(x.img)}" alt="" loading="lazy"></div>
       <div><h2>${esc(x.name)}</h2><p>${esc(x.desc)}</p></div>
     </a>`).join('');

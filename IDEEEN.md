@@ -18,6 +18,18 @@ Levend document. Wat we leren van elk experiment, en wat we daarna willen bouwen
 
 Al overgenomen in de motor: geluid, poster opslaan, remix.
 
+## Wat BRAM 4.0 daar aan toevoegt
+
+| Les | In BRAM 4.0 | Wat het oplevert |
+|---|---|---|
+| **Plaats** | Riviera: BRAM als rotskust met dorpjes, van dag naar nacht te slepen | Persoonlijk en lokaal: dit is Sanremo |
+| **Taal als materiaal** | Vers: elke letter begint een dichtregel, tik voor een nieuw vers | Typografie wordt betekenis, niet alleen vorm |
+| **Maken in plaats van kijken** | Speeldoos: ritme maken op vier ringen, één per letter | Bezoeker wordt maker, en blijft daardoor |
+| **Ontdekken** | Nachttuin: met licht het beeld vrijschilderen | Beloning voor nieuwsgierigheid |
+| **Volgorde** | De sterkste, meest persoonlijke scène opent | De eerste seconde verkoopt het geheel |
+
+**Kernles:** van *spelen met* BRAM naar *maken met* BRAM. De beste scènes laten de bezoeker iets eigens achterlaten: een vers, een ritme, een beeld.
+
 ## Backlog
 
 Gesorteerd op hefboom (impact per uur werk).
@@ -28,6 +40,10 @@ Per thema letter-afbeeldingen genereren met AI (bijvoorbeeld via Magnific), wit 
 
 ### 2. Postermaker (eerste showcase-product)
 Bezoeker typt een naam, kiest een scène, speelt, en slaat een poster op. Voor Altura: een cadeau en een visitekaartje in één.
+Vers en Speeldoos laten zien dat het ook *eigen inhoud* kan zijn: een acrostichon op je eigen naam, een ritme van je eigen letters.
+
+### 2b. Delen van wat je maakt
+Een vers of speeldoos-ritme opslaan in de link (#vers-3-1-5-0), zodat je het kunt doorsturen en de ander precies jouw versie ziet.
 
 ### 3. Nieuwe mechanieken (werken op het eigen domein, niet in de claude.ai-preview)
 - **Kantelen:** telefoon schuin houden en de letters rollen mee (bewegingssensor).

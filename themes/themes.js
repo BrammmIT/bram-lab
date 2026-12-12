@@ -4,11 +4,12 @@ window.EXPERIMENTS = [
   {
     id: "in-beweging",
     name: "In beweging",
-    desc: "Zes werelden met echt materiaal: ballonnen, vacht, chroom, drukpers, gelei en sterren. Met geluid en posterexport.",
+    desc: "Tien werelden: BRAM als rotskust van de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen, vacht, chroom, drukpers, gelei en sterren.",
     href: "experimenten/in-beweging/",
-    img: "experimenten/in-beweging/air.webp",
-    bg: "#e3e7fb",
-    ink: "#121212"
+    img: "experimenten/in-beweging/day.webp",
+    cover: true,
+    bg: "#102239",
+    ink: "#ffffff"
   }
 ];
 

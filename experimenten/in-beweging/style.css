@@ -71,10 +71,6 @@ h2{font-size:21px}#counter{font-size:12px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 [hidden]{display:none!important}
-.home{display:flex;align-items:center;color:inherit;text-decoration:none}
-.home .back{font-size:.6em;margin-right:.35em;opacity:.55;transition:opacity .2s,transform .2s}
-.home:hover .back{opacity:1;transform:translateX(-3px)}
-.home:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:6px}
 body[data-scene="4"] header{color:#241525}
 body:not([data-scene="0"]) #hint{background:var(--ink);color:var(--paper);padding:9px 16px;border-radius:30px;font-weight:600;bottom:17%}
 body[data-scene="4"] #hint{color:#151441}
@@ -87,3 +83,27 @@ body[data-scene="3"] #art{cursor:ew-resize}
 @media(max-height:600px) and (orientation:landscape){
   body:not([data-scene="0"]) #hint{display:flex;bottom:auto;top:15px;font-size:12px;padding:5px 10px}
 }
+:root{--tile:clamp(38px,3.8vw,64px)}
+#choices{gap:clamp(10px,.87vw,16px);padding:6px;max-width:51vw;overflow:auto;scrollbar-width:none}
+#choices button{flex:none}
+body[data-scene="6"] #art{cursor:ew-resize}
+body[data-scene="7"] #art,body[data-scene="8"] #art{cursor:pointer}
+body[data-scene="9"] #art{cursor:crosshair}
+body[data-scene="6"] #hint,body[data-scene="9"] #hint{background:#07152099;color:white;backdrop-filter:blur(16px);border:1px solid #fff6}
+body[data-scene="6"] header,body[data-scene="6"] footer,body[data-scene="9"] header,body[data-scene="9"] footer{text-shadow:0 1px 5px #0007}
+body[data-scene="6"] #hint,body[data-scene="9"] #hint,body[data-scene="8"] #hint{font-weight:500}
+@media(min-width:941px) and (max-width:1160px){
+  .actions{gap:3px}#remix{padding:0 16px}nav{gap:0}#choices{max-width:50vw}
+}
+@media(max-width:940px),(max-aspect-ratio:1/1){
+  :root{--tile:clamp(40px,7vw,55px)}#choices{max-width:73vw}
+  nav{gap:1vw}
+}
+@media(max-height:600px) and (orientation:landscape){
+  :root{--tile:35px}#choices{max-width:43vw}nav{gap:0}
+}
+
+.home{display:flex;align-items:center;color:inherit;text-decoration:none}
+.home .back{font-size:.6em;margin-right:.35em;opacity:.55;transition:opacity .2s,transform .2s}
+.home:hover .back{opacity:1;transform:translateX(-3px)}
+.home:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:6px}
