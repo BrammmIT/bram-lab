@@ -5,9 +5,9 @@ window.EXPERIMENTS = [
     id: "in-beweging",
     name: { nl: "In beweging", it: "In movimento", en: "In motion" },
     desc: {
-      nl: "Vijftien werelden: sonar in de diepzee, een mobiel, een sneltrein vol letters, een rozet, een zwerm, de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen en meer.",
-      it: "Quindici mondi: sonar negli abissi, un mobile, un rapido pieno di lettere, una rosetta, uno stormo, la Riviera, una poesia, un carillon, un giardino notturno, palloncini e altro.",
-      en: "Fifteen worlds: sonar in the deep sea, a mobile, an express train full of letters, a rosette, a flock, the Riviera, a poem, a music box, a night garden, balloons and more."
+      nl: "Tweeëntwintig werelden: een loopstation, een flipperkast, een moiré, een kermis, een sterrenkluis, vuurwerk boven de haven, sonar in de diepzee, een mobiel, een sneltrein vol letters, een rozet, een zwerm, de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen en meer.",
+      it: "Ventidue mondi: una loop station, un flipper, un moiré, un luna park, una cassaforte stellare, fuochi sul porto, sonar negli abissi, un mobile, un rapido pieno di lettere, una rosetta, uno stormo, la Riviera, una poesia, un carillon, un giardino notturno, palloncini e altro.",
+      en: "Twenty-two worlds: a loop station, a pinball table, a moiré, a funfair, a star vault, fireworks over the harbour, sonar in the deep sea, a mobile, an express train full of letters, a rosette, a flock, the Riviera, a poem, a music box, a night garden, balloons and more."
     },
     href: "experimenten/in-beweging/",
     img: "experimenten/in-beweging/deep.webp",

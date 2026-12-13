@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BRAM — In beweging</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ff3b1f%22/%3E%3Ctext x=%2232%22 y=%2248%22 font-family=%22Impact,sans-serif%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23fff4e0%22%3EB%3C/text%3E%3C/svg%3E">
-<meta name="description" content="Speel met vier letters in vijftien scènes. Trek, vervorm en remix BRAM.">
+<meta name="description" content="Speel met vier letters in tweeëntwintig scènes. Trek, vervorm en remix BRAM.">
 <link rel="preload" as="image" href="deep.webp">
 <link rel="stylesheet" href="style.css">
 <script defer src="../../engine/i18n.js"></script>
@@ -25,9 +25,16 @@
 </div>
 </header>
 <canvas id="art" aria-label="BRAM. Sleep over de letters om met het materiaal te spelen." data-i18n-attr="aria-label=exp.canvas"></canvas>
-<div id="hint"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-6 1 4 7-3 1-4-7-4 4z"/></svg>Tik voor sonar · Vind vier parels</div>
+<div id="hint"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-6 1 4 7-3 1-4-7-4 4z"/></svg>Speel op de snaren · Kies daarna een ander spoor</div>
+<section id="deck" aria-label="Loopstation" data-i18n-attr="aria-label=deck.label">
+<div id="parts"></div>
+<div id="bar"><i id="cursor"></i></div>
+<div id="panel8">
+<p id="loopmsg" data-i18n="deck.msg">Speel op de snaren · Kies daarna een ander spoor</p>
+<div id="control8"><button id="transport">▶ Start</button><button id="write"></button><button id="micPart"></button><button id="mutePart"></button><button id="clearPart" data-i18n="deck.clear">Wis spoor</button><button id="undoPart" aria-label="Ongedaan maken" title="Ongedaan maken" data-i18n-attr="aria-label=deck.undo,title=deck.undo">↶</button><button id="jam">✦ BRAM speelt mee</button><button id="studio">Mixer · 120 BPM</button><button id="mix" title="Download één lus als WAV" data-i18n-attr="title=deck.wav">↓ WAV</button></div>
+</div></section>
 <footer>
-<div class="meta"><div><span id="counter">01 / 15</span><button id="auto" aria-label="Automatisch wisselen" aria-pressed="true" title="Automatisch wisselen" data-i18n-attr="aria-label=exp.auto,title=exp.auto"><i></i></button></div><h2 id="name" aria-live="polite">Sonar</h2></div>
+<div class="meta"><div><span id="counter">01 / 22</span><button id="auto" aria-label="Automatisch wisselen" aria-pressed="true" title="Automatisch wisselen" data-i18n-attr="aria-label=exp.auto,title=exp.auto"><i></i></button></div><h2 id="name" aria-live="polite">Klankgolf</h2></div>
 <nav aria-label="Scènes" data-i18n-attr="aria-label=exp.scenes">
 <button id="prev" aria-label="Vorige" data-i18n-attr="aria-label=exp.prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
 <div id="choices"></div>
@@ -42,8 +49,16 @@
 <dialog>
 <form method="dialog"><button aria-label="Sluiten" data-i18n-attr="aria-label=exp.close">×</button></form>
 <h2 data-i18n="exp.title">BRAM in beweging</h2>
-<p data-i18n="exp.about">Vind de vier parels met sonar, draai het mobiel tot je BRAM leest of tik op de ramen van de sneltrein: raak B, R, A en M in die volgorde voor een punt. Een verkeerde letter breekt de reeks, een B begint meteen een nieuwe, en met Remix zet je de teller op nul. Teken in Rozet met zestien pennen en leid in Zwerm de vogels met je hand. Laat de avond vallen boven de Riviera, dicht vier regels of componeer een melodie in de speeldoos (zet daarvoor het geluid aan). Schilder met licht in de nachttuin, prik de ballonnen lek, vang de pluizige letters, versnel door de nacht, kantel de drukpers, maak golven of laat BRAM uiteenspatten in sterren.</p>
+<p data-i18n="exp.about">.</p>
+<p data-i18n="exp.aboutNew">.</p>
+<p data-i18n="exp.aboutLoop">.</p>
 <dl><dt>B R A M</dt><dd data-i18n="exp.keys.letters">Speel met de letters</dd><dt>← →</dt><dd data-i18n="exp.keys.arrows">Kies een scène</dd><dt data-i18n="exp.keys.space">Spatie</dt><dd data-i18n="exp.keys.spaceDo">Start of stop de reeks</dd><dt>Enter</dt><dd data-i18n="exp.keys.enterDo">Remix de compositie</dd><dt>P</dt><dd data-i18n="photo.key">Poster van dit moment</dd></dl>
 <p data-i18n="exp.about2">Met de downloadknop maak je van dit moment een poster.</p>
 </dialog>
-</body></html>
+<dialog id="desk">
+<div class="top9"><h2>Studio</h2><button id="done9" aria-label="Sluiten" data-i18n-attr="aria-label=exp.close">×</button></div>
+<label id="tempo9"><span data-i18n="deck.tempo">Tempo</span> <input type="range" min="80" max="160" step="1" value="120" id="speed"><output id="bpm">120 BPM</output></label>
+<div id="channels"></div>
+<p id="info9" data-i18n="deck.info">De snaren spelen je gekozen instrument. Microfoonopnames veranderen van toonhoogte als je het tempo wijzigt.</p>
+<div class="files9"><button id="save9" data-i18n="deck.save">Project bewaren</button><button id="open9" data-i18n="deck.open">Project openen</button><input id="file9" type="file" accept=".bram,application/json" hidden></div>
+</dialog></body></html>

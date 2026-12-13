@@ -15,7 +15,7 @@ EXP = ROOT / "experimenten" / "in-beweging"
 POSTER_FONTS = ["Anton-Regular.woff2", "SpaceGrotesk-Variable.woff2",
                 "InstrumentSerif-Regular.woff2", "InstrumentSerif-Italic.woff2", "OFL.txt"]
 # Beelden per scène (moet overeenkomen met 'need' in bram.js)
-IMAGES = {0: ["air", "star", "blue", "ring", "ball"], 1: ["fur"], 2: ["metal"], 4: ["jelly"],
+IMAGES = {15: ["riviera"], 0: ["air", "star", "blue", "ring", "ball"], 1: ["fur"], 2: ["metal"], 4: ["jelly"],
           6: ["day", "night"], 9: ["garden"]}  # Sonar tekent de zee zelf als het woord niet BRAM is
 
 
