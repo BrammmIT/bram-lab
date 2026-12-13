@@ -27,6 +27,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:16px;pa
 .year{font-family:"TL Anton",Impact,sans-serif;font-size:clamp(84px,16vw,210px);line-height:.82;letter-spacing:-.01em;text-align:right;position:relative;height:1em;min-width:3.2ch}
 .year span{position:absolute;right:0;bottom:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
 .year span.out{opacity:0}
+/* Speurtocht, stap 2: piepklein sterretje bij het geboortejaar */
+.ster{position:absolute;top:-6px;right:-30px;width:28px;height:28px;display:grid;place-items:center;font:13px/1 Arial,sans-serif;color:#e8594a;opacity:.6;text-decoration:none;animation:twinkle 2.8s ease-in-out infinite}
+.ster:hover,.ster:focus-visible{opacity:1}
+@keyframes twinkle{50%{opacity:.25;transform:scale(.8)}}
+@media (prefers-reduced-motion:reduce){.ster{animation:none}}
 main{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.5vw,32px);padding:18px clamp(16px,4vw,44px) 150px}
 .lane h2{display:flex;align-items:center;gap:10px;font:700 13px "TL Grotesk";letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
 .flag{width:28px;height:18px;border-radius:3px;display:flex;overflow:hidden;box-shadow:0 0 0 1px #0002}
@@ -101,6 +106,7 @@ I.add({
  'tl.nl':{nl:'Nederland',it:'Paesi Bassi',en:'Netherlands'},
  'tl.back':{nl:'Terug naar RAFAELA',it:'Torna a RAFAELA',en:'Back to RAFAELA'},
  'tl.keys':{nl:'← → of sleep',it:'← → o trascina',en:'← → or drag'},
+ 'tl.star':{nl:'Een klein geheim',it:'Un piccolo segreto',en:'A small secret'},
  'tl.prev':{nl:'Vorig jaar',it:'Anno precedente',en:'Previous year'},
  'tl.next':{nl:'Volgend jaar',it:'Anno successivo',en:'Next year'},
  'tl.src':{nl:'Lees meer',it:'Per saperne di più',en:'Read more'},
@@ -138,6 +144,12 @@ function render(){
   // preload next year
   const n=YEARS[idx+1];if(n)D.filter(e=>e.y===n).forEach(e=>{const im=new Image();im.src="img/"+e.id+".webp"});
 }
+function star(){
+  document.querySelectorAll(".ster").forEach(a=>a.remove());
+  const el=$("year");if(!el||el.textContent!=="2012")return;
+  const a=document.createElement("a");a.className="ster";a.href="../quattordici/";a.textContent="✦";
+  a.setAttribute("aria-label",I.t("tl.star"));el.append(a);
+}
 function setYear(dir){
   const el=$("year"),old=el.textContent,ny=String(YEARS[idx]);
   if(old===ny)return;
@@ -145,6 +157,7 @@ function setYear(dir){
   nx.style.transform="translateY("+(dir>0?"60%":"-60%")+")";nx.style.opacity=0;box.append(nx);
   requestAnimationFrame(()=>{nx.style.transform="";nx.style.opacity=1;el.style.transform="translateY("+(dir>0?"-60%":"60%")+")";el.classList.add("out")});
   setTimeout(()=>el.remove(),560);
+  star();
 }
 function go(i){i=Math.max(0,Math.min(YEARS.length-1,i));if(i===idx&&track.dataset.ready)return;const d=i-idx;idx=i;track.dataset.ready=1;setYear(d);render();if(scrollY>160)scrollTo({top:0,behavior:"smooth"})}
 $("prev").onclick=()=>go(idx-1);$("next").onclick=()=>go(idx+1);
@@ -161,7 +174,7 @@ addEventListener("touchstart",e=>{if(!e.target.closest(".ruler"))sx=e.touches[0]
 addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)go(idx+(dx<0?1:-1))},{passive:true});
 I.switcher($("lang"));I.apply();I.onChange(()=>{I.apply();render()});
 const h=parseInt(location.hash.slice(1));
-idx=Math.max(0,YEARS.indexOf(h));$("year").textContent=YEARS[idx];render();track.dataset.ready=1;
+idx=Math.max(0,YEARS.indexOf(h));$("year").textContent=YEARS[idx];star();render();track.dataset.ready=1;
 })();
 </script>
 </body>

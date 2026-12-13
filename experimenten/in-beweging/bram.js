@@ -2385,6 +2385,27 @@ function remix(){
   if(scene===9)wipeGarden();
   art.style.filter="hue-rotate("+((variant*79)%360)+"deg)";
 }
+/* Geheim (alleen naamsites met CFG.secret): wie het zonnetje taps× snel achter elkaar aantikt, krijgt een boodschap.
+   Elke tik draait het zonnetje een stukje mee, zodat je merkt dat er iets telt. CFG.secret={taps:14,msg:{nl,it,en}} */
+function secret(){
+  const S2=CFG.secret,mark=$("mark");if(!S2||!mark)return;
+  let n=0,lastTap=0;
+  (mark.closest("h1")||mark).addEventListener("click",()=>{
+    const now=performance.now();n=now-lastTap<1600?n+1:1;lastTap=now;
+    mark.style.transform="rotate("+(scene*50+variant*75+n*360/S2.taps)+"deg)";
+    if(n<S2.taps)return;
+    n=0;
+    const card=document.createElement("div");
+    card.setAttribute("role","status");
+    card.style.cssText="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);z-index:50;max-width:min(86vw,420px);padding:22px 24px;border-radius:18px;background:#fff8ec;color:#1b1b1b;font:600 17px/1.45 Arial,sans-serif;text-align:center;box-shadow:0 18px 60px #0006;opacity:0;transition:opacity .35s,transform .35s;cursor:pointer";
+    card.textContent="✦ "+pickL(S2.msg)+" ✦";
+    document.body.append(card);
+    requestAnimationFrame(()=>{card.style.opacity=1;card.style.transform="translate(-50%,-50%) scale(1)"});
+    if(enabled&&S)fx("bell",[0,2,4,7],{gap:.12,vel:.6});
+    const close=()=>{card.style.opacity=0;setTimeout(()=>card.remove(),400)};
+    card.onclick=close;setTimeout(close,30000);
+  });
+}
 let keyTurn=-1;
 function bind(){
   $("prev").onclick=()=>choose(order[(order.indexOf(scene)+order.length-1)%order.length]);
@@ -2514,7 +2535,7 @@ async function start(){
   await Promise.all([...new Set(order.flatMap(i=>need[i]||[]))].map(load));
   if(assets.air)assets.parts=cutAir();
   order.forEach(preview);
-  resize();setAuto(auto);bind();bindDeck();choose(order[0]);
+  resize();setAuto(auto);bind();bindDeck();secret();choose(order[0]);
   if(I18N){
     const relabel=()=>{
       hints=wordHints(I18N.t("exp.hints"));lines=versesFor()||lines;

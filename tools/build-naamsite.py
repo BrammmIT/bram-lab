@@ -48,8 +48,9 @@ def main(name, out):
     for f in POSTER_FONTS:
         shutil.copy(ROOT / "fonts" / f, out / "fonts" / f)
     shutil.copy(src / "config.js", out / "config.js")
-    if (src / "tijdlijn").is_dir():         # extra pagina's van de naamsite
-        shutil.copytree(src / "tijdlijn", out / "tijdlijn", ignore=shutil.ignore_patterns("*.json"))
+    for page in sorted(p for p in src.iterdir() if p.is_dir() and p.name != "beelden"):
+        # extra pagina's van de naamsite (tijdlijn/, quattordici/ …); *.json zijn werkbestanden
+        shutil.copytree(page, out / page.name, ignore=shutil.ignore_patterns("*.json"))
     for extra in src.iterdir():
         if extra.name not in ("config.js",) and extra.is_file():  # o.a. CNAME
             shutil.copy(extra, out / extra.name)

@@ -9,6 +9,11 @@ window.EXP_CONFIG={
   images:["air","fur","metal","jelly","day","night","garden","deep"],
   airCuts:[0,206,455,651,898,1088,1284,1536],
   place:"",
+  /* Speurtocht, stap 1: 14× snel op het zonnetje tikken. Stap 2 zit in tijdlijn/ (2012), stap 3 in quattordici/. */
+  secret:{taps:14,msg:{
+    nl:"Veertien! Ga naar de Tijdlijn en zoek het jaar waarin jij begon. Kijk daar heel goed naar het jaartal.",
+    it:"Quattordici! Vai alla Linea del tempo e cerca l'anno in cui sei cominciata tu. Lì guarda molto bene il numero dell'anno.",
+    en:"Fourteen! Go to the Timeline and find the year you began. Look very closely at the year number there."}},
   series:{nl:"RAFAELA · In beweging",it:"RAFAELA · In movimento",en:"RAFAELA · In motion"},
   hints:{
     0:{nl:"Sleep de letters, of prik ze lek met drie tikken",it:"Trascina le lettere o falle scoppiare con tre tocchi",en:"Drag the letters, or pop them with three taps"},
