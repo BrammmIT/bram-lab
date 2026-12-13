@@ -27,6 +27,8 @@ Twee soorten inhoud:
 - **Thema** = instellingen voor de motor. Snel te maken in het Lab.
 - **Experiment** = een eigen werk met eigen code en beelden. Map in `experimenten/`, regel in `EXPERIMENTS` in `themes/themes.js`.
 
+Een nieuwe versie van een experiment is een **aanvulling**, geen vervanging: bestaande scènes blijven, en teksten (infovenster, beschrijving op het overzicht, vertalingen) worden bijgewerkt naar het geheel.
+
 ## Nieuw thema toevoegen
 
 1. Open `/#lab`, stel woord, lettertype, paletten, modi en tempo in.
