@@ -35,6 +35,16 @@ Al overgenomen in de motor: geluid, poster opslaan, remix.
 Twee lagen (`engine/sound.js`): **synthese** voor elke tik (eigen instrument, toonladder en positie per scène, nooit twee keer gelijk) en **opnames** voor sfeer en karakter (ElevenLabs, in `experimenten/in-beweging/sounds/`). Een opname vervangt de synthese zodra hij in `SAMPLES` staat; ontbreekt hij, dan klinkt de synthese.
 Opnames zijn bewerkt tot naadloze loops van 18 s (2 s gelijkvermogen-overvloei) en op gelijk niveau gebracht.
 
+## Typografische modi (thema's)
+
+Thema's krijgen typografie zelf als onderwerp. Zes voorstellen, geschetst op 13-12-2026:
+- **Metamorfose** ✔ live: BRAM vloeit door Fraktur, Garalde, Didone, script en grotesk (afstandsvelden per letter, gemengd). Tijdlijn om te slepen.
+- **Spatiëring** ✔ live: de motor meet de witruimte per letterpaar en spatieert optisch; jij sleept, hij oordeelt.
+- **Adem**: variabele letter (gewicht/breedte) reageert op de cursor. Als HTML-laag i.p.v. canvas.
+- **Proefblad**: levend letterproefblad met hulplijnen en maten. Sterkste kandidaat voor een A3-poster.
+- **Zwitsers raster**: stroken in een Müller-Brockmann-raster die meeverspringen.
+- **Kalligram**: BRAM opgebouwd uit woorden die als zwerm op hun plek vallen.
+
 ## Backlog
 
 Gesorteerd op hefboom (impact per uur werk).

@@ -63,6 +63,17 @@ const D={
 'mode.stuiter':{nl:'Stuiter',it:'Rimbalzo',en:'Bounce'},
 'mode.glitch':{nl:'Glitch',it:'Glitch',en:'Glitch'},
 'mode.confetti':{nl:'Confetti',it:'Coriandoli',en:'Confetti'},
+'mode.metamorfose':{nl:'Metamorfose',it:'Metamorfosi',en:'Metamorphosis'},
+'mode.spatiering':{nl:'Spatiëring',it:'Spaziatura',en:'Spacing'},
+'era.fraktur':{nl:'Fraktur',it:'Fraktur',en:'Blackletter'},
+'era.garalde':{nl:'Garalde',it:'Garalda',en:'Garalde'},
+'era.didone':{nl:'Didone',it:'Didone',en:'Didone'},
+'era.script':{nl:'Script',it:'Corsivo',en:'Script'},
+'era.grotesk':{nl:'Grotesk',it:'Grottesco',en:'Grotesque'},
+'meta.hint':{nl:'Sleep door de tijd · klik voor het volgende tijdperk',it:"Trascina nel tempo · clicca per l'epoca successiva",en:'Drag through time · click for the next era'},
+'kern.balanced':{nl:'in balans',it:'in equilibrio',en:'balanced'},
+'kern.balance':{nl:'optische balans',it:'equilibrio ottico',en:'optical balance'},
+'kern.hint':{nl:'Sleep een letter · klik ernaast: optisch spatiëren',it:'Trascina una lettera · clicca accanto: spaziatura ottica',en:'Drag a letter · click beside it: optical spacing'},
 
 /* ---------- lab ---------- */
 'lab.intro':{nl:'Alles wat je hier verandert zie je meteen. Bevalt het? Kopieer de thema-code.',

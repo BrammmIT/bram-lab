@@ -23,6 +23,25 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "letterwerk",
+    name: { nl: "Letterwerk", it: "Bottega tipografica", en: "Type workshop" },
+    desc: {
+      nl: "Typografie als onderwerp: BRAM vloeit door vijf eeuwen lettervormen, en je spatieert zelf zoals een letterontwerper.",
+      it: "La tipografia come soggetto: BRAM scorre attraverso cinque secoli di forme e tu lo spazi come un type designer.",
+      en: "Type as the subject: BRAM flows through five centuries of letterforms, and you space it like a type designer."
+    },
+    word: "BRAM",
+    font: "Playfair Display",
+    weight: 700,
+    duration: 16,
+    modes: ["metamorfose", "spatiering"],
+    palettes: [
+      ["#f3eee4", "#141210", "#d42a1f", "#1590b8"],
+      ["#141210", "#f3eee4", "#ff5a36", "#5ec8e5"],
+      ["#1d2b53", "#f3eee4", "#ffc24b", "#8fd3ff"]
+    ]
+  },
+  {
     id: "origineel",
     name: { nl: "Origineel", it: "Originale", en: "Original" },
     desc: { nl: "Het begin: zes modi, acht felle paletten.", it: "L'inizio: sei modalità, otto palette accese.", en: "Where it began: six modes, eight bold palettes." },

@@ -167,7 +167,7 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FONTS=['Anton','Abril Fatface','Rubik Mono One','Bungee','Bebas Neue','Archivo Black','Righteous','Monoton','Shrikhand','Syne'];
+const FONTS=['Anton','Playfair Display','EB Garamond','Inter','UnifrakturMaguntia','Pacifico','Abril Fatface','Rubik Mono One','Bungee','Bebas Neue','Archivo Black','Righteous','Monoton','Shrikhand','Syne'];
 const I=BramI18n,T=I.t,P=I.pick;
 const modeName=id=>T('mode.'+id);
 let curMode='';
@@ -175,7 +175,7 @@ const THEMES=window.THEMES||[];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const eng=BramEngine($('c'),{
-  onMode:(n,id)=>{curMode=id;$('mode').textContent=id?modeName(id):n},
+  onMode:(n,id)=>{curMode=id;$('mode').textContent=id?modeName(id):n;$('hint').style.visibility=(id==='metamorfose'||id==='spatiering')?'hidden':''},
   onPal:c=>{const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--fg',c[1]);r.setProperty('--acc',c[2]);r.setProperty('--alt',c[3])},
   onProgress:p=>{$('prog').style.width=(p*100)+'%'}
 });
@@ -222,7 +222,7 @@ function renderLab(){
   writeCode();
 }
 function writeCode(){
-  const out={id:lab.id,name:lab.name,desc:lab.desc,word:lab.word,font:lab.font,duration:lab.duration,modes:lab.modes,palettes:lab.palettes};
+  const out={id:lab.id,name:lab.name,desc:lab.desc,word:lab.word,font:lab.font,weight:lab.weight,duration:lab.duration,modes:lab.modes,palettes:lab.palettes};
   $('code').value=JSON.stringify(out,null,2).replace(/\[\n\s+("#[0-9a-f]{6}"),\n\s+("#[0-9a-f]{6}"),\n\s+("#[0-9a-f]{6}"),\n\s+("#[0-9a-f]{6}")\n\s+\]/gi,'[$1, $2, $3, $4]')+',';
 }
 let tmo;
