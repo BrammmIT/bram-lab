@@ -121,14 +121,14 @@ expo(g,W,H,o){
   const tg=g.createLinearGradient(0,0,0,H*.18);tg.addColorStop(0,rgba(dark,.55));tg.addColorStop(1,rgba(dark,0));
   g.fillStyle=tg;g.fillRect(0,0,W,H*.18);
   g.fillStyle='#fff';g.textBaseline='alphabetic';
-  font(g,28*u,GR,600);g.textAlign='left';g.fillText(o.place+' · '+today(o.date),m,m+24*u);
+  font(g,28*u,GR,600);g.textAlign='left';g.fillText((o.place?o.place+' · ':'')+today(o.date),m,m+24*u);
   // titelblok van onder naar boven
   font(g,30*u,GR,500);g.fillStyle=rgba('#ffffff',.85);
   g.fillText(tr('poster.tagline'),m,H-m);
   font(g,40*u,GR,700);g.fillStyle='#fff';g.fillText(s.name,m,H-m-50*u);
-  const size=fit(g,'BRAM',AN,W-2*m,H*.32);font(g,size,AN);
-  const base=H-m-118*u;g.fillText('BRAM',m-size*.03,base);
-  const capH=ascent(g,'BRAM');
+  const size=fit(g,o.word,AN,W-2*m,H*.32);font(g,size,AN);
+  const base=H-m-118*u;g.fillText(o.word,m-size*.03,base);
+  const capH=ascent(g,o.word);
   font(g,76*u,SE,'','italic');g.fillStyle=acc;
   g.fillText(tr('poster.motion'),m,base-capH-22*u);
   // sticker
@@ -151,7 +151,7 @@ vers(g,W,H,o){
   const sh=g.createLinearGradient(0,0,0,split*.3);sh.addColorStop(0,'rgba(0,0,0,.45)');sh.addColorStop(1,'rgba(0,0,0,0)');
   g.fillStyle=sh;g.fillRect(0,0,W,split*.3);
   g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';
-  font(g,84*u,AN);g.fillText('BRAM',m,m+64*u);
+  font(g,84*u,AN);g.fillText(o.word,m,m+64*u);
   font(g,26*u,GR,600);g.textAlign='right';g.fillText('Nº '+o.edition+' · '+today(o.date),W-m,m+24*u);
   g.fillText(s.name,W-m,m+60*u);
   // gedicht
@@ -188,7 +188,7 @@ detail(g,W,H,o){
   g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';
   font(g,96*u,AN);g.fillText(s.name.toUpperCase(),m+24*u,H-m-70*u);
   font(g,26*u,GR,500);
-  g.fillText(tr('poster.detail')+' · x '+fx.toFixed(2)+' · y '+fy.toFixed(2)+' · Nº '+o.edition+' · BRAM',m+24*u,H-m-24*u);
+  g.fillText(tr('poster.detail')+' · x '+fx.toFixed(2)+' · y '+fy.toFixed(2)+' · Nº '+o.edition+' · '+o.word,m+24*u,H-m-24*u);
 }
 };
 
@@ -197,8 +197,9 @@ async function render(opts){
   const f=FORMATS[opts.format]||FORMATS['4x5'],[W,H]=f;
   const c=document.createElement('canvas');c.width=W;c.height=H;
   const g=c.getContext('2d');
-  const o=Object.assign({place:'Sanremo',edition:Math.floor(1000+Math.random()*9000),date:new Date(),index:1,total:1},opts);
-  o.scene=Object.assign({name:'BRAM',bg:'#111111',ink:'#ffffff'},opts.scene||{});
+  const o=Object.assign({word:'BRAM',place:'Sanremo',edition:Math.floor(1000+Math.random()*9000),date:new Date(),index:1,total:1},opts);
+  if(opts.place==null)o.place='Sanremo';if(!opts.word)o.word='BRAM';
+  o.scene=Object.assign({name:o.word,bg:'#111111',ink:'#ffffff'},opts.scene||{});
   (DRAW[opts.layout]||DRAW.affiche)(g,W,H,o);
   return c;
 }

@@ -50,3 +50,10 @@ Een nieuwe versie van een experiment is een **aanvulling**, geen vervanging: bes
 ## Nieuwe modus toevoegen
 
 Voeg in `engine/bram.js` een object toe aan `ALL` met `name`, `init()`, `draw()` en `click(x, y)`, en zet de id in `MODE_IDS`. Elk thema kan hem daarna gebruiken.
+
+## Naamsites
+Het experiment *In beweging* werkt met elk woord. `naamsites/<naam>/config.js` bepaalt woord, scènes, dichtregels (acrostichon per taal) en naamgebonden teksten; `python3 tools/build-naamsite.py <naam> <uitvoermap>` bouwt daar een zelfstandige site van (noindex, eigen CNAME).
+- Zonder configuratie blijft het gewoon BRAM met alle vijftien scènes.
+- Woordonafhankelijk: Sonar (tekent de zee zelf als het woord geen BRAM is), Mobiel, Sneltrein, Rozet, Zwerm, Vers, Speeldoos, Drukpers, Kosmos.
+- Beeldscènes (Lucht, Pluis, Turbo, Vloed, Riviera, Nachttuin) hebben beelden met de naam erin nodig.
+- Eerste naamsite: RAFAELA → rafaelavandenboom.com (repo BrammmIT/rafaela).
