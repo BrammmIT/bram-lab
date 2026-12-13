@@ -3,7 +3,7 @@
 
    Gebruik:
      const S = BramSound.create();
-     S.enable();                                   // na een klik (browserregel)
+     S.enable();                                   // synchroon in een klik/tik (browserregel, ontgrendelt ook iOS)
      S.play('pluck', {note: 2, scale: 'riviera', x: .7, vel: .9});
      S.ambient('riviera');                         // sfeerlaag, kruislings overvloeien
      S.param('riviera', 'dusk', .8);               // sfeer bijsturen (dag → nacht)
@@ -23,13 +23,43 @@ const SCALES={
 const hz=m=>440*Math.pow(2,(m-69)/12);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 
+/* Mobiel (iOS/Safari): geluid moet synchroon in een tik of klik worden ontgrendeld.
+   - één gedeelde AudioContext voor de hele pagina (iOS staat er maar een paar toe)
+   - unlock(): resume() plus een stille buffer van één sample, binnen de tik
+   - session(true): laat Web Audio klinken ondanks de stille modus van iOS
+     (Audio Session API in Safari 16.4+, anders een stil <audio>-element als terugval)
+   - een context die is onderbroken (telefoontje, app op de achtergrond) wordt bij de volgende tik hervat
+   Let op: iOS telt touchend/pointerup/click/keydown als gebruikersgebaar, niet pointerdown/touchstart. */
+const SILENT='data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA';
+let shared=null,tag=null;const live=new Set();
+function sharedCtx(){const C=window.AudioContext||window.webkitAudioContext;if(!shared&&C)shared=new C();return shared}
+function unlock(c){
+  c=c||shared;if(!c)return;
+  try{c.resume&&c.resume()}catch(_){}
+  try{const s=c.createBufferSource();s.buffer=c.createBuffer(1,1,c.sampleRate);s.connect(c.destination);s.start(0)}catch(_){}
+}
+function session(on){
+  try{if(navigator.audioSession){navigator.audioSession.type=on?'playback':'auto';return}}catch(_){}
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&'ontouchend' in document);
+  if(!ios)return;
+  if(on){
+    if(!tag){tag=document.createElement('audio');tag.src=SILENT;tag.loop=true;tag.setAttribute('playsinline','');tag.setAttribute('x-webkit-airplay','deny')}
+    const p=tag.play();p&&p.catch&&p.catch(()=>{});
+  }else if(tag)tag.pause();
+}
+/* keep(ctx,true): deze context hoort te klinken; hervat hem bij elke volgende tik als hij stilvalt */
+function keep(c,on){if(!c)return;on?live.add(c):live.delete(c)}
+const wake=()=>live.forEach(c=>{if(c.state!=='running')unlock(c)});
+['touchend','pointerup','click','keydown'].forEach(t=>window.addEventListener(t,wake,true));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)live.forEach(c=>{try{c.resume()}catch(_){}})});
+
 function create(){
   let ctx=null,master=null,wet=null,analyser=null,on=false;
   const bufs={},sampleUrls={},gains={},amb={name:null,node:null};
 
   function init(){
     if(ctx)return;
-    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    ctx=sharedCtx();
     const comp=ctx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;
     master=ctx.createGain();master.gain.value=.8;
     analyser=ctx.createAnalyser();analyser.fftSize=1024;
@@ -163,8 +193,8 @@ function create(){
 
   return {
     SCALES,
-    enable(){init();ctx.resume&&ctx.resume();on=true;if(amb.want!==undefined){const w=amb.want;amb.want=undefined;amb.name=null;ambient(w)}return true},
-    disable(){on=false;if(amb.node){const n=amb.node;n.bus.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{try{n.stop&&n.stop();n.bus.disconnect()}catch(_){}},800)}amb.want=amb.name;amb.name=null;amb.node=null},
+    enable(){init();session(true);unlock(ctx);keep(ctx,true);on=true;if(amb.want!==undefined){const w=amb.want;amb.want=undefined;amb.name=null;ambient(w)}return true},
+    disable(){on=false;keep(ctx,false);session(false);if(amb.node){const n=amb.node;n.bus.gain.setTargetAtTime(0,ctx.currentTime,.2);setTimeout(()=>{try{n.stop&&n.stop();n.bus.disconnect()}catch(_){}},800)}amb.want=amb.name;amb.name=null;amb.node=null},
     get on(){return on},
     get context(){return ctx},
     /* huidig niveau (0..1, piek): handig voor een visuele meter */
@@ -187,5 +217,5 @@ function create(){
     samples(map){Object.entries(map).forEach(([k,v])=>{const u=typeof v==='string'?v:v.url;gains[k]=typeof v==='string'?1:(v.gain||1);sampleUrls[k]=u;if(ctx)loadSample(k,u)})}
   };
 }
-window.BramSound={create,SCALES};
+window.BramSound={create,SCALES,shared:sharedCtx,unlock,session,keep};
 })();

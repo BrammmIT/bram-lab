@@ -95,6 +95,9 @@ const pointer = {x:-500,y:-500,held:-1};
 let w,h,size,cx,cy,ratio;
 let scene=10, variant=0, clock=0, elapsed=0, last=0;
 let auto=!reduced, audio=null, enabled=false;
+/* Eén gedeelde AudioContext met de klankmotor (iOS); valt terug op een eigen context als sound.js ontbreekt */
+const newAudio=()=>window.BramSound&&BramSound.shared?BramSound.shared():new (window.AudioContext||window.webkitAudioContext)();
+const unlockAudio=on=>{if(window.BramSound&&audio){BramSound.unlock(audio);BramSound.keep(audio,on)}else if(audio&&on)audio.resume();};
 const tau=Math.PI*2;
 const {sin,cos,min,max,abs}=Math;
 for(let i=0;i<8;i++){
@@ -446,7 +449,7 @@ function drawAir(t){
   });
 }
 const wordHints=a=>a.map((x,i)=>CFG.hints&&CFG.hints[i]?pickL(CFG.hints[i]):String(x).replace("B → R → A → M",[...WORD].join(" → ")));
-let hints=wordHints(I18N?I18N.t("exp.hints"):["Sleep de letters uit elkaar","Tik de letters aan","Houd ingedrukt voor turbo","Sleep om de drukpers te draaien","Tik om een golf te maken","Houd vast om de sterren los te laten","Sleep van dag naar nacht","Tik op een regel voor een ander vers","Tik op de ringen voor je eigen ritme","Schilder met licht","Tik voor sonar · Vind vier parels","Sleep tot de stukken samenvallen","Tik op de ramen · Zoek B → R → A → M","Teken met zestien pennen tegelijk","Houd vast en leid de zwerm"]);
+let hints=wordHints(I18N?I18N.t("exp.hints"):["Sleep de letters uit elkaar","Tik de letters aan","Houd ingedrukt voor turbo","Sleep om de drukpers te draaien","Tik om een golf te maken","Houd vast om de sterren los te laten","Sleep van dag naar nacht","Tik op een regel voor een ander vers","Tik op de ringen voor je eigen ritme","Schilder met licht · Dubbeltik om te wissen","Tik voor sonar · Vind vier parels","Sleep tot de stukken samenvallen","Tik op de ramen · Zoek B → R → A → M","Teken met zestien pennen tegelijk","Houd vast en leid de zwerm"]);
 let score=0, speed=0, distance=0, rotation=0, scatter=0, localTime=0;
 let holes=[], waves=[], caught=Array(NLET).fill(0);
 const random=i=>Math.abs(sin(i*42.73+12.74)*12774)%1;
@@ -709,7 +712,7 @@ function vignette(){
   ctx.fillStyle=shade;ctx.fillRect(-cx,-cy,w,h);
 }
 function riviera(t){
-  if(!manualSky&&!reduced)dusk=.5-.5*cos(t*tau/10);
+  /* Dag en nacht veranderen alleen door slepen of tikken (manualSky); geen automatische cyclus */
   picture(assets.day);
   ctx.globalAlpha=dusk;picture(assets.night);ctx.globalAlpha=1;
   ctx.save();
@@ -821,11 +824,27 @@ function paintLight(x,y,r){
   halo.addColorStop(0,"#fff");halo.addColorStop(.55,"#ffffffec");halo.addColorStop(1,"#fff0");
   g.fillStyle=halo;g.fillRect(x-r,y-r,r*2,r*2);
 }
+/* Nachttuin wissen: dubbeltik, Backspace/Delete of Remix maakt de tuin weer donker */
+function wipeGarden(){
+  brush=surface(w,h);brush.wiped=true;
+  if(enabled&&S)S.play("whoosh",{vel:.45,x:pointer.x>0?pointer.x/w:.5});
+}
+let lastTap=0,tapX=0,tapY=0;
+function gardenDoubleTap(e){
+  const now=performance.now(),hit=now-lastTap<340&&Math.hypot(e.clientX-tapX,e.clientY-tapY)<48;
+  lastTap=hit?0:now;tapX=e.clientX;tapY=e.clientY;
+  if(hit)wipeGarden();
+  return hit;
+}
 function garden(t){
   if(!brush||brush.width!==w||brush.height!==h){
+    const wiped=brush&&brush.wiped;
     brush=surface(w,h);
-    paintLight(w*.26,cy,min(w,h)*.31);
-    paintLight(w*.71,cy-h*.1,min(w,h)*.29);
+    if(wiped)brush.wiped=true;
+    else{
+      paintLight(w*.26,cy,min(w,h)*.31);
+      paintLight(w*.71,cy-h*.1,min(w,h)*.29);
+    }
   }
   picture(assets.garden);
   ctx.save();ctx.globalCompositeOperation="destination-in";
@@ -1702,7 +1721,7 @@ const channel=tr=>{
 };
 function wake(){
   setAuto(false);
-  audio??=new AudioContext();audio.resume();
+  audio??=newAudio();unlockAudio(true);
   if(!deck.bus){deck.bus=audio.createGain();deck.bus.connect(audio.destination)}
   if(!enabled){enabled=true;$("audio").setAttribute("aria-pressed",true);$("sound").textContent=T("stage.sound.on");if(S){S.enable();S.ambient(VOICES[scene].amb)}}
   deck.bus.gain.value=1;
@@ -1981,7 +2000,7 @@ function bindStudio(){
       if(f.size>15000000)throw Error();
       const song=JSON.parse(await f.text());
       if(!$("desk").open)return;
-      audio??=new AudioContext();
+      audio??=newAudio();
       const tracks=decodeSong(song);
       if(deck.tracks.some(t=>t.clip||t.notes.length)&&!confirm(L("Huidige sporen vervangen? Bewaar eerst je project als je het wilt houden.")))return;
       halt();deck.bpm=song.bpm;deck.sel=0;deck.write=true;
@@ -2353,6 +2372,7 @@ function setAuto(value){
 }
 function remix(){
   choose(scene,true);
+  if(scene===9)wipeGarden();
   art.style.filter="hue-rotate("+((variant*79)%360)+"deg)";
 }
 let keyTurn=-1;
@@ -2365,7 +2385,7 @@ function bind(){
   $("audio").onclick=()=>{
     enabled=!enabled;
     if(S){if(enabled){S.enable();S.ambient(VOICES[scene].amb);}else S.disable();}
-    audio??=new AudioContext();if(enabled)audio.resume();
+    audio??=newAudio();unlockAudio(enabled);
     if(deck.bus)deck.bus.gain.value=enabled?1:0;
     $("sound").textContent=T(enabled?"stage.sound.on":"stage.sound.off");
     $("audio").setAttribute("aria-pressed",enabled);
@@ -2427,6 +2447,7 @@ function bind(){
     if(event.target.closest("button"))return;
     if(event.key===" "){event.preventDefault();setAuto(!auto);}
     if(event.key==="Enter")remix();
+    if(scene===9&&(event.key==="Backspace"||event.key==="Delete")){event.preventDefault();wipeGarden();}
   });
   art.onpointerdown=e=>{
     if(!e.isPrimary)return;
@@ -2434,6 +2455,7 @@ function bind(){
     pointer.x=pointer.startX=e.clientX;pointer.y=pointer.startY=e.clientY;
     pointer.held=max(0,min(NLET-1,Math.floor(((pointer.x-cx)/size+.5)*NLET)));
     elapsed=0;
+    if(scene===9&&gardenDoubleTap(e)){pointer.held=-1;return;}
     if(scene>=6)interact();
     if(scene===14&&enabled&&S)S.play("whoosh",{vel:.6,x:pointer.x/w});
     else if(scene===1){
