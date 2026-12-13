@@ -8,38 +8,41 @@
 <meta name="description" content="Speel met vier letters in tien scènes. Trek, vervorm en remix BRAM.">
 <link rel="preload" as="image" href="day.webp">
 <link rel="stylesheet" href="style.css">
+<script defer src="../../engine/i18n.js"></script>
+<script defer src="../../engine/poster.js"></script>
 <script defer src="bram.js"></script>
 </head>
 <body>
 <main>
 <header>
-<h1><a href="../../" class="home" title="Terug naar BRAM lab"><span class="back" aria-hidden="true">←</span><span id="mark" aria-hidden="true"></span>BRAM</a></h1>
+<h1><a href="../../" class="home" title="Terug naar BRAM lab" data-i18n-attr="title=exp.back,aria-label=exp.back"><span class="back" aria-hidden="true">←</span><span id="mark" aria-hidden="true"></span>BRAM</a></h1>
 <div class="tools">
-<button id="audio" aria-pressed="false" aria-label="Geluid"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">Geluid uit</span></button>
-<button id="full" aria-label="Volledig scherm" title="Volledig scherm"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
-<button id="help" aria-label="Informatie" title="Informatie">i</button>
+<div id="lang"></div>
+<button id="audio" aria-pressed="false" aria-label="Geluid" data-i18n-attr="aria-label=exp.sound"><span class="wave"><i></i><i></i><i></i><i></i><i></i></span><span id="sound">Geluid uit</span></button>
+<button id="full" aria-label="Volledig scherm" title="Volledig scherm" data-i18n-attr="aria-label=exp.full,title=exp.full"><svg viewBox="0 0 24 24"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
+<button id="help" aria-label="Informatie" title="Informatie" data-i18n-attr="aria-label=exp.info,title=exp.info">i</button>
 </div>
 </header>
-<canvas id="art" aria-label="BRAM. Sleep over de letters om met het materiaal te spelen."></canvas>
+<canvas id="art" aria-label="BRAM. Sleep over de letters om met het materiaal te spelen." data-i18n-attr="aria-label=exp.canvas"></canvas>
 <div id="hint"><svg viewBox="0 0 24 24"><path d="m5 3 14 9-6 1 4 7-3 1-4-7-4 4z"/></svg>Sleep van dag naar nacht</div>
 <footer>
-<div class="meta"><div><span id="counter">01 / 10</span><button id="auto" aria-label="Automatisch wisselen" aria-pressed="true" title="Automatisch wisselen"><i></i></button></div><h2 id="name" aria-live="polite">Riviera</h2></div>
-<nav aria-label="Scènes">
-<button id="prev" aria-label="Vorige"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="meta"><div><span id="counter">01 / 10</span><button id="auto" aria-label="Automatisch wisselen" aria-pressed="true" title="Automatisch wisselen" data-i18n-attr="aria-label=exp.auto,title=exp.auto"><i></i></button></div><h2 id="name" aria-live="polite">Riviera</h2></div>
+<nav aria-label="Scènes" data-i18n-attr="aria-label=exp.scenes">
+<button id="prev" aria-label="Vorige" data-i18n-attr="aria-label=exp.prev"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
 <div id="choices"></div>
-<button id="next" aria-label="Volgende"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+<button id="next" aria-label="Volgende" data-i18n-attr="aria-label=exp.next"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
 </nav>
 <div class="actions">
-<button id="save" aria-label="Bewaar als afbeelding" title="Bewaar als afbeelding"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
+<button id="save" aria-label="Maak een poster van dit moment" title="Maak een poster van dit moment" data-i18n-attr="aria-label=stage.poster.title,title=stage.poster.title"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg></button>
 <button id="remix"><svg viewBox="0 0 24 24"><path d="M3 6h3c6 0 6 12 12 12h3m-3-3 3 3-3 3M3 18h3q2 0 4-3m4-6q2-3 4-3h3m-3-3 3 3-3 3"/></svg>Remix</button>
 </div>
 </footer>
 </main>
 <dialog>
-<form method="dialog"><button aria-label="Sluiten">×</button></form>
-<h2>BRAM in beweging</h2>
-<p>Laat de avond vallen, dicht vier regels of componeer een melodie. Zet voor de speeldoos het geluid aan. Vang de pluizige letters, versnel door de nacht, kantel de drukpers, maak golven of laat BRAM uiteenspatten in sterren.</p>
-<dl><dt>B R A M</dt><dd>Speel met de letters</dd><dt>← →</dt><dd>Kies een scène</dd><dt>Spatie</dt><dd>Start of stop de reeks</dd><dt>Enter</dt><dd>Remix de compositie</dd></dl>
-<p>Met de downloadknop bewaar je het beeld van dit moment als poster.</p>
+<form method="dialog"><button aria-label="Sluiten" data-i18n-attr="aria-label=exp.close">×</button></form>
+<h2 data-i18n="exp.title">BRAM in beweging</h2>
+<p data-i18n="exp.about">Laat de avond vallen, dicht vier regels of componeer een melodie. Zet voor de speeldoos het geluid aan. Vang de pluizige letters, versnel door de nacht, kantel de drukpers, maak golven of laat BRAM uiteenspatten in sterren.</p>
+<dl><dt>B R A M</dt><dd data-i18n="exp.keys.letters">Speel met de letters</dd><dt>← →</dt><dd data-i18n="exp.keys.arrows">Kies een scène</dd><dt data-i18n="exp.keys.space">Spatie</dt><dd data-i18n="exp.keys.spaceDo">Start of stop de reeks</dd><dt>Enter</dt><dd data-i18n="exp.keys.enterDo">Remix de compositie</dd></dl>
+<p data-i18n="exp.about2">Met de downloadknop maak je van dit moment een poster.</p>
 </dialog>
 </body></html>

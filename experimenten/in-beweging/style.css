@@ -107,3 +107,9 @@ body[data-scene="6"] #hint,body[data-scene="9"] #hint,body[data-scene="8"] #hint
 .home .back{font-size:.6em;margin-right:.35em;opacity:.55;transition:opacity .2s,transform .2s}
 .home:hover .back{opacity:1;transform:translateX(-3px)}
 .home:focus-visible{outline:2px solid currentColor;outline-offset:6px;border-radius:6px}
+
+.bram-lang{display:flex;gap:2px;margin-right:6px}
+.bram-lang button{min-width:30px;font-size:13px;font-weight:700;opacity:.45}
+.bram-lang button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
+@media(max-width:600px){.bram-lang button{min-width:26px;font-size:12px}}
+@media(max-width:600px){.bram-lang{margin:0 2px 0 8px}.bram-lang button{min-width:22px;font-size:11px}.home .back{display:none}}

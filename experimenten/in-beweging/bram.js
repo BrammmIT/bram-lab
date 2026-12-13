@@ -1,4 +1,6 @@
 "use strict";
+const I18N=window.BramI18n,T=k=>I18N?I18N.t(k):k;
+const sceneName=i=>(I18N?I18N.t("exp.names")[i]:scenes[i][0]);
 const $ = id => document.getElementById(id);
 const art = $("art"), ctx = art.getContext("2d");
 const dialog = document.querySelector("dialog");
@@ -80,7 +82,7 @@ const grid=mg.getImageData(0,0,148,46).data;
 function preview(i){
   const b=document.createElement("button"),c=surface(160,160),g=c.getContext("2d");
   b.style.background=scenes[i][4];
-  b.dataset.index=i;b.title=scenes[i][0];b.setAttribute("aria-label",b.title);
+  b.dataset.index=i;b.title=sceneName(i);b.setAttribute("aria-label",b.title);
   b.onclick=()=>choose(i);
   if(i===6||i===9){
     const pic=assets[scenes[i][3]];
@@ -136,7 +138,7 @@ function choose(index,remixing=false){
   document.documentElement.style.setProperty("--paper",paper);
   document.documentElement.style.setProperty("--ink",ink);
   $("counter").textContent=String(order.indexOf(scene)+1).padStart(2,"0")+" / 10";
-  $("name").textContent=title;
+  $("name").textContent=sceneName(scene);
   $("mark").style.transform="rotate("+(scene*50+variant*75)+"deg)";
   [...$("choices").children].forEach((b,i)=>b.setAttribute("aria-pressed",Number(b.dataset.index)===scene));
   $("choices").children[order.indexOf(scene)].scrollIntoView({block:"nearest",inline:"center"});
@@ -178,7 +180,7 @@ function drawAir(t){
     ctx.restore();
   });
 }
-const hints=["Sleep de letters uit elkaar","Tik de letters aan","Houd ingedrukt voor turbo","Sleep om de drukpers te draaien","Tik om een golf te maken","Houd vast om de sterren los te laten","Sleep van dag naar nacht","Tik op een regel voor een ander vers","Tik op de ringen voor je eigen ritme","Schilder met licht"];
+let hints=I18N?I18N.t("exp.hints"):["Sleep de letters uit elkaar","Tik de letters aan","Houd ingedrukt voor turbo","Sleep om de drukpers te draaien","Tik om een golf te maken","Houd vast om de sterren los te laten","Sleep van dag naar nacht","Tik op een regel voor een ander vers","Tik op de ringen voor je eigen ritme","Schilder met licht"];
 let score=0, speed=0, distance=0, rotation=0, scatter=0, localTime=0;
 let holes=[], waves=[], caught=[0,0,0,0];
 const random=i=>Math.abs(sin(i*42.73+12.74)*12774)%1;
@@ -203,7 +205,7 @@ function play(i){
     if(!target||target.rise<.33||caught[i]>clock)return;
     caught[i]=clock+.85;
     score++;
-    $("hint").lastChild.textContent=score+" gevangen";
+    $("hint").lastChild.textContent=I18N?I18N.t("exp.caught",{n:score}):score+" gevangen";
   }
   if(scene===4){
     if(pointer.x<0){pointer.x=cx;pointer.y=cy;}
@@ -388,7 +390,7 @@ function galaxy(t,dt){
 }
 const order=[6,7,8,9,0,1,2,3,4,5];
 let dusk=0,manualSky=false,brush,beat=-1,notes=[],rows=[],lastRow=-1;
-const lines=[
+let lines=I18N?I18N.t("exp.verses"):[
   ["Boven de daken","Bij de vuurtoren","Buiten de tijd","Boven Sanremo","Bij laagwater","Binnen in een schelp"],
   ["reist de maan","ruist de stad","rust de stilte","ritselt de nacht","rolt de zee","roept een merel"],
   ["als een brief","als een lied","als een geheim","als een schip","als een herinnering","als een veertje"],
@@ -396,7 +398,7 @@ const lines=[
 ];
 function initNew(){
   art.setAttribute("aria-label",hints[scene]);
-  if(scene===8&&!enabled)$("hint").lastChild.textContent="Zet geluid aan en tik op de ringen";
+  if(scene===8&&!enabled)$("hint").lastChild.textContent=T("exp.soundRings");
   manualSky=false;dusk=0;beat=-1;lastRow=-1;
   rows=lines.map((l,i)=>variant?Math.floor(random(variant*5+i)*l.length):0);
   notes=Array.from({length:4},(_,i)=>Array.from({length:16},(_,j)=>
@@ -620,9 +622,9 @@ function bind(){
   $("audio").onclick=()=>{
     audio??=new AudioContext();audio.resume();
     enabled=!enabled;
-    $("sound").textContent=enabled?"Geluid aan":"Geluid uit";
+    $("sound").textContent=T(enabled?"stage.sound.on":"stage.sound.off");
     $("audio").setAttribute("aria-pressed",enabled);
-    if(scene===8)$("hint").lastChild.textContent=enabled?hints[8]:"Zet geluid aan en tik op de ringen";
+    if(scene===8)$("hint").lastChild.textContent=enabled?hints[8]:T("exp.soundRings");
     tone(0);
   };
   if(!document.fullscreenEnabled)$("full").hidden=true;
@@ -635,7 +637,7 @@ function bind(){
     g.filter=art.style.filter||"none";
     g.drawImage(art,0,0);
     const link=document.createElement("a");
-    link.download="BRAM-"+scenes[scene][0]+".png";
+    link.download="BRAM-"+sceneName(scene)+".png";
     poster.toBlob(blob=>{
       if(!blob)return;
       link.href=URL.createObjectURL(blob);
@@ -696,6 +698,18 @@ async function start(){
   assets.parts=cutAir();
   order.forEach(preview);
   resize();setAuto(auto);bind();choose(6);
+  if(I18N){
+    const relabel=()=>{
+      hints=I18N.t("exp.hints");lines=I18N.t("exp.verses");
+      [...$("choices").children].forEach(b=>{const i=Number(b.dataset.index);b.title=sceneName(i);b.setAttribute("aria-label",b.title);});
+      $("name").textContent=sceneName(scene);
+      $("hint").lastChild.textContent=scene===8&&!enabled?T("exp.soundRings"):hints[scene];
+      art.setAttribute("aria-label",hints[scene]);
+      $("sound").textContent=T(enabled?"stage.sound.on":"stage.sound.off");
+      document.title="BRAM — "+T("exp.title").replace(/^BRAM\s*/,"");
+    };
+    I18N.switcher($("lang"));I18N.apply();relabel();I18N.onChange(relabel);
+  }
   $("choices").firstChild.setAttribute("aria-pressed",true);
   requestAnimationFrame(frame);
 }

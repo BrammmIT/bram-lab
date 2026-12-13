@@ -3,8 +3,12 @@
 window.EXPERIMENTS = [
   {
     id: "in-beweging",
-    name: "In beweging",
-    desc: "Tien werelden: BRAM als rotskust van de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen, vacht, chroom, drukpers, gelei en sterren.",
+    name: { nl: "In beweging", it: "In movimento", en: "In motion" },
+    desc: {
+      nl: "Tien werelden: BRAM als rotskust van de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen, vacht, chroom, drukpers, gelei en sterren.",
+      it: "Dieci mondi: BRAM come scogliera della Riviera, una poesia, un carillon, un giardino notturno, palloncini, pelo, cromo, tipografia, gelatina e stelle.",
+      en: "Ten worlds: BRAM as a Riviera clifftop, a poem, a music box, a night garden, balloons, fur, chrome, a press, jelly and stars."
+    },
     href: "experimenten/in-beweging/",
     img: "experimenten/in-beweging/day.webp",
     cover: true,
@@ -15,12 +19,13 @@ window.EXPERIMENTS = [
 
 /* Thema's — één object per pagina. Nieuw thema? Maak het in het Lab, kopieer de code en plak hem hieronder.
    id: kort, kleine letters, koppeltekens (wordt het adres: /#id)
+   name en desc: gewone tekst, of { nl, it, en } voor alle drie de talen
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
     id: "origineel",
-    name: "Origineel",
-    desc: "Het begin: zes modi, acht felle paletten.",
+    name: { nl: "Origineel", it: "Originale", en: "Original" },
+    desc: { nl: "Het begin: zes modi, acht felle paletten.", it: "L'inizio: sei modalità, otto palette accese.", en: "Where it began: six modes, eight bold palettes." },
     word: "BRAM",
     font: "Anton",
     duration: 8,
@@ -39,7 +44,7 @@ window.THEMES = [
   {
     id: "riviera",
     name: "Riviera",
-    desc: "Zee, citroen en zon. Rustiger tempo, zachte bewegingen.",
+    desc: { nl: "Zee, citroen en zon. Rustiger tempo, zachte bewegingen.", it: "Mare, limoni e sole. Ritmo più calmo, movimenti morbidi.", en: "Sea, lemons and sun. Slower tempo, gentle motion." },
     word: "BRAM",
     font: "Abril Fatface",
     duration: 11,
@@ -54,7 +59,7 @@ window.THEMES = [
   {
     id: "riso",
     name: "Riso",
-    desc: "Risografie-druk: roze, blauw, geel op wit. Snel en grafisch.",
+    desc: { nl: "Risografie-druk: roze, blauw, geel op wit. Snel en grafisch.", it: "Stampa risograph: rosa, blu, giallo su bianco. Veloce e grafica.", en: "Risograph print: pink, blue, yellow on white. Fast and graphic." },
     word: "BRAM",
     font: "Rubik Mono One",
     duration: 5,

@@ -1,0 +1,169 @@
+/* BRAM i18n — alle teksten op één plek, in het Nederlands, Italiaans en Engels.
+   Gebruik:
+     BramI18n.t('hub.exps')            → tekst in de huidige taal
+     BramI18n.t('toast.saved')         → idem; {n} in de tekst wordt vervangen via t(key,{n:3})
+     BramI18n.pick({nl,it,en} | 'tekst') → voor teksten die in data staan (thema's)
+     BramI18n.apply()                   → vult elk element met data-i18n="sleutel"
+                                          en data-i18n-attr="aria-label=sleutel,title=sleutel"
+     BramI18n.switcher(element)          → zet NL · IT · EN-knoppen in het element
+     BramI18n.onChange(fn)               → fn(lang) bij elke taalwissel
+   Nieuwe tekst? Voeg een sleutel toe met nl, it en en. */
+(function(){
+const LANGS=['nl','it','en'];
+const KEY='bram-lang';
+function detect(){
+  try{const s=localStorage.getItem(KEY);if(LANGS.includes(s))return s}catch(_){}
+  const n=(navigator.languages||[navigator.language||'en']).map(x=>String(x).slice(0,2).toLowerCase());
+  return n.find(x=>LANGS.includes(x))||'en';
+}
+let lang=detect();
+const subs=[];
+
+const D={
+/* ---------- overzicht ---------- */
+'hub.intro':{nl:"Een speeltuin voor bewegende typografie. Experimenten zijn losse werken; thema's zijn één motor met andere instellingen. In het Lab maak je zelf een nieuw thema.",
+  it:"Un parco giochi per la tipografia in movimento. Gli esperimenti sono opere a sé; i temi sono un unico motore con impostazioni diverse. Nel Lab crei il tuo tema.",
+  en:"A playground for moving type. Experiments are standalone works; themes are one engine with different settings. In the Lab you make your own theme."},
+'hub.exps':{nl:'Experimenten',it:'Esperimenti',en:'Experiments'},
+'hub.themes':{nl:"Thema's",it:'Temi',en:'Themes'},
+'hub.themes.sub':{nl:'dezelfde motor, andere instellingen',it:'stesso motore, impostazioni diverse',en:'same engine, different settings'},
+'hub.foot':{nl:'Klik, sleep en typ op elke pagina. Pijltjes wisselen van modus, spatie pauzeert.',
+  it:'Clicca, trascina e digita su ogni pagina. Le frecce cambiano modalità, lo spazio mette in pausa.',
+  en:'Click, drag and type on every page. Arrows switch mode, space pauses.'},
+'hub.lab.title':{nl:'Maak je eigen thema',it:'Crea il tuo tema',en:'Make your own theme'},
+'hub.lab.desc':{nl:'Woord, lettertype, kleuren, modi en tempo. Live bewerken, code kopiëren.',
+  it:'Parola, carattere, colori, modalità e ritmo. Modifica dal vivo, copia il codice.',
+  en:'Word, typeface, colours, modes and tempo. Edit live, copy the code.'},
+'lang.label':{nl:'Taal',it:'Lingua',en:'Language'},
+
+/* ---------- podium ---------- */
+'stage.auto':{nl:'Auto',it:'Auto',en:'Auto'},
+'stage.paused':{nl:'Pauze',it:'Pausa',en:'Paused'},
+'stage.prev':{nl:'Vorige modus',it:'Modalità precedente',en:'Previous mode'},
+'stage.next':{nl:'Volgende modus',it:'Modalità successiva',en:'Next mode'},
+'stage.remix':{nl:'Remix',it:'Remix',en:'Remix'},
+'stage.remix.title':{nl:'Nieuw kleurpalet (Enter)',it:'Nuova palette (Invio)',en:'New colour palette (Enter)'},
+'stage.settings':{nl:'Instellingen',it:'Impostazioni',en:'Settings'},
+'stage.sound.on':{nl:'Geluid aan',it:'Audio attivo',en:'Sound on'},
+'stage.sound.off':{nl:'Geluid uit',it:'Audio spento',en:'Sound off'},
+'stage.poster':{nl:'Poster',it:'Poster',en:'Poster'},
+'stage.poster.title':{nl:'Maak een poster van dit moment',it:'Crea un poster di questo momento',en:'Make a poster of this moment'},
+'stage.hint':{nl:'Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt',
+  it:'Clicca o tocca per uno spruzzo · trascina per giocare · digita le lettere · spazio per la pausa · Invio per il remix',
+  en:'Click or tap for a splash · drag to play · type the letters · space pauses · Enter remixes'},
+'stage.canvas':{nl:'Interactief typografie-canvas',it:'Tela tipografica interattiva',en:'Interactive type canvas'},
+'toast.saved':{nl:'Poster opgeslagen',it:'Poster salvato',en:'Poster saved'},
+'toast.failed':{nl:'Opslaan lukte niet',it:'Salvataggio non riuscito',en:"Couldn't save"},
+'mode.deeltjes':{nl:'Deeltjes',it:'Particelle',en:'Particles'},
+'mode.echo':{nl:'Echo',it:'Eco',en:'Echo'},
+'mode.raster':{nl:'Raster',it:'Griglia',en:'Grid'},
+'mode.stuiter':{nl:'Stuiter',it:'Rimbalzo',en:'Bounce'},
+'mode.glitch':{nl:'Glitch',it:'Glitch',en:'Glitch'},
+'mode.confetti':{nl:'Confetti',it:'Coriandoli',en:'Confetti'},
+
+/* ---------- lab ---------- */
+'lab.intro':{nl:'Alles wat je hier verandert zie je meteen. Bevalt het? Kopieer de thema-code.',
+  it:'Ogni modifica si vede subito. Ti piace? Copia il codice del tema.',
+  en:'Every change shows instantly. Like it? Copy the theme code.'},
+'lab.word':{nl:'Woord',it:'Parola',en:'Word'},
+'lab.font':{nl:'Lettertype',it:'Carattere',en:'Typeface'},
+'lab.palettes':{nl:'Paletten',it:'Palette',en:'Palettes'},
+'lab.palettes.sub':{nl:'achtergrond · tekst · accent · extra',it:'sfondo · testo · accento · extra',en:'background · text · accent · extra'},
+'lab.addpal':{nl:'+ Palet',it:'+ Palette',en:'+ Palette'},
+'lab.rndpal':{nl:'Willekeurig palet',it:'Palette casuale',en:'Random palette'},
+'lab.modes':{nl:'Modi',it:'Modalità',en:'Modes'},
+'lab.tempo':{nl:'Tempo: {n} s per modus',it:'Ritmo: {n} s per modalità',en:'Tempo: {n} s per mode'},
+'lab.code':{nl:'Thema-code',it:'Codice del tema',en:'Theme code'},
+'lab.copy':{nl:'Kopieer code',it:'Copia codice',en:'Copy code'},
+'lab.reset':{nl:'Opnieuw',it:'Ricomincia',en:'Start over'},
+'lab.copied':{nl:'Gekopieerd',it:'Copiato',en:'Copied'},
+'lab.selected':{nl:'Geselecteerd, druk Ctrl/Cmd+C',it:'Selezionato, premi Ctrl/Cmd+C',en:'Selected, press Ctrl/Cmd+C'},
+'lab.delpal':{nl:'Palet {n} verwijderen',it:'Elimina palette {n}',en:'Remove palette {n}'},
+
+/* ---------- experiment: In beweging ---------- */
+'exp.title':{nl:'BRAM in beweging',it:'BRAM in movimento',en:'BRAM in motion'},
+'exp.back':{nl:'Terug naar BRAM lab',it:'Torna a BRAM lab',en:'Back to BRAM lab'},
+'exp.sound':{nl:'Geluid',it:'Audio',en:'Sound'},
+'exp.full':{nl:'Volledig scherm',it:'Schermo intero',en:'Full screen'},
+'exp.info':{nl:'Informatie',it:'Informazioni',en:'About'},
+'exp.auto':{nl:'Automatisch wisselen',it:'Cambio automatico',en:'Auto-advance'},
+'exp.scenes':{nl:'Scènes',it:'Scene',en:'Scenes'},
+'exp.prev':{nl:'Vorige',it:'Precedente',en:'Previous'},
+'exp.next':{nl:'Volgende',it:'Successiva',en:'Next'},
+'exp.close':{nl:'Sluiten',it:'Chiudi',en:'Close'},
+'exp.canvas':{nl:'BRAM. Sleep over de letters om met het materiaal te spelen.',it:'BRAM. Trascina sulle lettere per giocare con il materiale.',en:'BRAM. Drag across the letters to play with the material.'},
+'exp.about':{nl:'Laat de avond vallen, dicht vier regels of componeer een melodie. Zet voor de speeldoos het geluid aan. Vang de pluizige letters, versnel door de nacht, kantel de drukpers, maak golven of laat BRAM uiteenspatten in sterren.',
+  it:"Fai calare la sera, scrivi quattro versi o componi una melodia. Per il carillon attiva l'audio. Acchiappa le lettere pelose, accelera nella notte, inclina la tipografia, crea onde o fai esplodere BRAM in stelle.",
+  en:'Let the evening fall, write four lines or compose a melody. Turn on sound for the music box. Catch the fluffy letters, speed through the night, tilt the press, make waves or burst BRAM into stars.'},
+'exp.keys.letters':{nl:'Speel met de letters',it:'Gioca con le lettere',en:'Play with the letters'},
+'exp.keys.arrows':{nl:'Kies een scène',it:'Scegli una scena',en:'Choose a scene'},
+'exp.keys.space':{nl:'Spatie',it:'Spazio',en:'Space'},
+'exp.keys.spaceDo':{nl:'Start of stop de reeks',it:'Avvia o ferma la sequenza',en:'Start or stop the sequence'},
+'exp.keys.enterDo':{nl:'Remix de compositie',it:'Remixa la composizione',en:'Remix the composition'},
+'exp.about2':{nl:'Met de downloadknop maak je van dit moment een poster.',it:'Con il pulsante di download trasformi questo momento in un poster.',en:'The download button turns this moment into a poster.'},
+'exp.caught':{nl:'{n} gevangen',it:'{n} presi',en:'{n} caught'},
+'exp.soundRings':{nl:'Zet geluid aan en tik op de ringen',it:"Attiva l'audio e tocca gli anelli",en:'Turn on sound and tap the rings'},
+'exp.names':{
+  nl:['Lucht','Pluis','Turbo','Drukpers','Vloed','Kosmos','Riviera','Vers','Speeldoos','Nachttuin'],
+  it:['Aria','Peluche','Turbo','Tipografia','Marea','Cosmo','Riviera','Versi','Carillon','Giardino notturno'],
+  en:['Air','Fluff','Turbo','Press','Tide','Cosmos','Riviera','Verse','Music box','Night garden']},
+'exp.hints':{
+  nl:['Sleep de letters uit elkaar','Tik de letters aan','Houd ingedrukt voor turbo','Sleep om de drukpers te draaien','Tik om een golf te maken','Houd vast om de sterren los te laten','Sleep van dag naar nacht','Tik op een regel voor een ander vers','Tik op de ringen voor je eigen ritme','Schilder met licht'],
+  it:['Trascina le lettere per separarle','Tocca le lettere','Tieni premuto per il turbo','Trascina per far girare la tipografia','Tocca per creare un’onda','Tieni premuto per liberare le stelle','Trascina dal giorno alla notte','Tocca un verso per cambiarlo','Tocca gli anelli per il tuo ritmo','Dipingi con la luce'],
+  en:['Drag the letters apart','Tap the letters','Hold for turbo','Drag to turn the press','Tap to make a wave','Hold to set the stars free','Drag from day to night','Tap a line for a new verse','Tap the rings for your own rhythm','Paint with light']},
+/* Vers: elke regel begint met B, R, A of M. Zes keuzes per regel; elke combinatie moet lezen. */
+'exp.verses':{
+  nl:[["Boven de daken","Bij de vuurtoren","Buiten de tijd","Boven Sanremo","Bij laagwater","Binnen in een schelp"],
+      ["reist de maan","ruist de stad","rust de stilte","ritselt de nacht","rolt de zee","roept een merel"],
+      ["als een brief","als een lied","als een geheim","als een schip","als een herinnering","als een veertje"],
+      ["met de wind mee.","midden in juni.","met jouw stem.","mij tegemoet.","met gesloten ogen.","mijlenver weg."]],
+  it:[["Bianca sui tetti","Brilla il faro","Buio sul porto","Bella Sanremo","Bassa la marea","Bagnata di sole"],
+      ["ride la città","respira il mare","risuona il vento","riposa la notte","rotola l’onda","resta il silenzio"],
+      ["allegra come un canto","azzurra come un segreto","attesa come una lettera","antica come una nave","accesa come un ricordo","aerea come una piuma"],
+      ["mentre passa il vento.","morbida e lieve.","mano nella mano.","mai più lontana.","mentre chiudo gli occhi.","mille miglia lontano."]],
+  en:[["Beyond the rooftops","By the lighthouse","Beyond all time","Below Sanremo","By low tide","Bright in a seashell"],
+      ["rises the moon","roars the city","rests the silence","rustles the night","rolls the sea","rings a blackbird"],
+      ["as a letter","as a song","as a secret","as a ship","as a memory","as a feather"],
+      ["moving with the wind.","midway through June.","made of your voice.","meeting me halfway.","my eyes closed.","miles and miles away."]]},
+
+/* ---------- poster ---------- */
+'poster.series':{nl:'BRAM · In beweging',it:'BRAM · In movimento',en:'BRAM · In motion'},
+'poster.place':{nl:'Plaats',it:'Luogo',en:'Place'},
+'poster.date':{nl:'Datum',it:'Data',en:'Date'},
+'poster.scene':{nl:'Scène',it:'Scena',en:'Scene'},
+'poster.of':{nl:'{a} van {b}',it:'{a} di {b}',en:'{a} of {b}'},
+'poster.edition':{nl:'Editie',it:'Edizione',en:'Edition'},
+'poster.motion':{nl:'in beweging',it:'in movimento',en:'in motion'},
+'poster.tagline':{nl:'Een experiment in bewegende letters',it:'Un esperimento di lettere in movimento',en:'An experiment in moving letters'},
+'poster.verseBy':{nl:'Een vers van BRAM',it:'Una poesia di BRAM',en:'A verse by BRAM'},
+'poster.detail':{nl:'Detail',it:'Dettaglio',en:'Detail'}
+};
+
+function t(key,vars){
+  const e=D[key];if(!e)return key;
+  let v=e[lang]!==undefined?e[lang]:e.nl;
+  if(typeof v==='string'&&vars)v=v.replace(/\{(\w+)\}/g,(_,k)=>vars[k]!==undefined?vars[k]:'');
+  return v;
+}
+function pick(v){if(v&&typeof v==='object')return v[lang]!==undefined?v[lang]:(v.nl||v.en||'');return v==null?'':String(v)}
+function apply(root=document){
+  document.documentElement.lang=lang;
+  root.querySelectorAll('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+  root.querySelectorAll('[data-i18n-attr]').forEach(el=>{
+    el.dataset.i18nAttr.split(',').forEach(p=>{const [a,k]=p.split('=').map(s=>s.trim());if(a&&k)el.setAttribute(a,t(k))});
+  });
+  root.querySelectorAll('.bram-lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+}
+function set(l){
+  if(!LANGS.includes(l)||l===lang)return;
+  lang=l;try{localStorage.setItem(KEY,l)}catch(_){}
+  apply();subs.forEach(fn=>{try{fn(lang)}catch(e){console.error(e)}});
+}
+function switcher(el){
+  if(!el)return;
+  el.classList.add('bram-lang');el.setAttribute('role','group');el.setAttribute('aria-label',t('lang.label'));
+  el.innerHTML=LANGS.map(l=>`<button type="button" data-lang="${l}" aria-pressed="${l===lang}">${l.toUpperCase()}</button>`).join('');
+  el.addEventListener('click',e=>{const b=e.target.closest('button[data-lang]');if(b)set(b.dataset.lang)});
+}
+window.BramI18n={langs:LANGS,get lang(){return lang},set,t,pick,apply,switcher,onChange:fn=>subs.push(fn),add:d=>Object.assign(D,d)};
+})();

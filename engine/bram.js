@@ -194,7 +194,7 @@ function go(n,px,py,newPal=true){
 function finish(){
   pi=tr.np;applyPal();mi=tr.nm;tr=null;initMode();modeStart=performance.now();tone(mi,.5);
 }
-function initMode(){if(!W||!H||!modes.length)return;modes[mi].init();ui.onMode&&ui.onMode(modes[mi].name)}
+function initMode(){if(!W||!H||!modes.length)return;modes[mi].init();ui.onMode&&ui.onMode(modes[mi].name,modes[mi].id)}
 function resize(){
   D=Math.min(devicePixelRatio||1,1.5);W=cv.clientWidth||innerWidth;H=cv.clientHeight||innerHeight;
   if(!W||!H)return;

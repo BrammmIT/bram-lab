@@ -40,7 +40,11 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 .card.lab{background:var(--ink);color:#fff;border:3px dashed #fff4}
 .hub-foot{padding:0 16px 40px;font-size:14px;opacity:.7}
 .sec{font:400 clamp(32px,4.5vw,48px)/1.05 Anton,Impact,sans-serif;margin:40px 16px -12px}
-.sec span{font:500 16px "Space Grotesk",sans-serif;opacity:.6;margin-left:10px}
+.sec span.t{font:inherit;opacity:1;margin:0}
+.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.bram-lang{display:flex;gap:4px}.bram-lang button{min-height:40px;padding:0 12px;font-size:14px}
+.hub-top .bram-lang button{border-color:#fff4e0;color:#fff4e0}.hub-top .bram-lang button[aria-pressed=true]{background:#fff4e0;color:#ff3b1f}
+.sec span:not(.t){font:500 16px "Space Grotesk",sans-serif;opacity:.6;margin-left:10px}
 .card.exp{min-height:300px;padding:0;overflow:hidden}
 .card.exp .pic{flex:1;display:grid;place-items:center;padding:24px 20px 8px}
 .card.exp img{width:100%;height:auto;max-height:170px;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s}
@@ -53,16 +57,16 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 </style>
 <main id="hub">
   <section class="hub-top"><div class="wrap">
-    <h1>BRAM lab</h1>
-    <p>Een speeltuin voor bewegende typografie. Experimenten zijn losse werken; thema's zijn één motor met andere instellingen. In het Lab maak je zelf een nieuw thema.</p>
+    <div class="toprow"><h1>BRAM lab</h1><div id="langHub"></div></div>
+    <p data-i18n="hub.intro">Een speeltuin voor bewegende typografie. Experimenten zijn losse werken; thema's zijn één motor met andere instellingen. In het Lab maak je zelf een nieuw thema.</p>
   </div></section>
   <div class="wrap">
-    <h2 class="sec">Experimenten</h2>
+    <h2 class="sec" data-i18n="hub.exps">Experimenten</h2>
     <div class="grid" id="exps"></div>
-    <h2 class="sec">Thema's <span>dezelfde motor, andere instellingen</span></h2>
+    <h2 class="sec"><span data-i18n="hub.themes" class="t">Thema's</span> <span data-i18n="hub.themes.sub">dezelfde motor, andere instellingen</span></h2>
     <div class="grid" id="cards"></div>
   </div>
-  <p class="wrap hub-foot">Klik, sleep en typ op elke pagina. Pijltjes wisselen van modus, spatie pauzeert.</p>
+  <p class="wrap hub-foot" data-i18n="hub.foot">Klik, sleep en typ op elke pagina. Pijltjes wisselen van modus, spatie pauzeert.</p>
 </main>
 
 <!-- ============ PODIUM ============ -->
@@ -84,24 +88,25 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 #prog{position:absolute;left:0;bottom:0;height:5px;width:0;background:var(--alt);z-index:3}
 </style>
 <section id="stage" class="hide">
-  <canvas id="c" aria-label="Interactief typografie-canvas"></canvas>
+  <canvas id="c" data-i18n-attr="aria-label=stage.canvas" aria-label="Interactief typografie-canvas"></canvas>
   <div class="bar top">
     <a class="back" href="#" id="back">← <span id="tname">BRAM</span></a>
     <div class="ctl">
-      <button id="prev" aria-label="Vorige modus">←</button>
+      <button id="prev" data-i18n-attr="aria-label=stage.prev" aria-label="Vorige modus">←</button>
       <button id="auto" aria-pressed="true">Auto</button>
-      <button id="next" aria-label="Volgende modus">→</button>
-      <button id="remix" title="Nieuw kleurpalet (Enter)">Remix</button>
-      <button id="tlab" class="hide" aria-pressed="true">Instellingen</button>
+      <button id="next" data-i18n-attr="aria-label=stage.next" aria-label="Volgende modus">→</button>
+      <button id="remix" data-i18n="stage.remix" data-i18n-attr="title=stage.remix.title" title="Nieuw kleurpalet (Enter)">Remix</button>
+      <button id="tlab" class="hide" aria-pressed="true" data-i18n="stage.settings">Instellingen</button>
+      <div id="langStage"></div>
     </div>
   </div>
   <div class="bar bot">
     <h1 id="mode">…</h1>
     <div class="rt">
-      <p class="hint" id="hint">Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt</p>
+      <p class="hint" id="hint" data-i18n="stage.hint">Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt</p>
       <div class="ctl">
         <button id="snd" aria-pressed="false">Geluid uit</button>
-        <button id="save" title="Bewaar dit beeld als poster">Poster</button>
+        <button id="save" data-i18n="stage.poster" data-i18n-attr="title=stage.poster.title" title="Maak een poster van dit moment">Poster</button>
       </div>
       <p class="toast" id="toast" aria-live="polite"></p>
     </div>
@@ -132,23 +137,24 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 </style>
 <aside id="lab" class="hide" aria-label="Lab-instellingen">
   <h2>Lab</h2>
-  <p class="small">Alles wat je hier verandert zie je meteen. Bevalt het? Kopieer de thema-code.</p>
-  <label for="fword">Woord</label>
+  <p class="small" data-i18n="lab.intro">Alles wat je hier verandert zie je meteen. Bevalt het? Kopieer de thema-code.</p>
+  <label for="fword" data-i18n="lab.word">Woord</label>
   <input type="text" id="fword" maxlength="14" autocomplete="off">
-  <label for="ffont">Lettertype</label>
+  <label for="ffont" data-i18n="lab.font">Lettertype</label>
   <select id="ffont"></select>
-  <span class="lbl">Paletten <span class="small">achtergrond · tekst · accent · extra</span></span>
+  <span class="lbl"><span data-i18n="lab.palettes">Paletten</span> <span class="small" data-i18n="lab.palettes.sub">achtergrond · tekst · accent · extra</span></span>
   <div id="pals"></div>
-  <div class="row"><button id="addpal">+ Palet</button><button id="rndpal">Willekeurig palet</button></div>
-  <span class="lbl">Modi</span>
+  <div class="row"><button id="addpal" data-i18n="lab.addpal">+ Palet</button><button id="rndpal" data-i18n="lab.rndpal">Willekeurig palet</button></div>
+  <span class="lbl" data-i18n="lab.modes">Modi</span>
   <div class="chips" id="fmodes"></div>
-  <label for="fdur">Tempo: <span id="durv"></span> s per modus</label>
+  <label for="fdur" id="durl">Tempo</label>
   <input type="range" id="fdur" min="3" max="20" step="1">
-  <span class="lbl">Thema-code</span>
+  <span class="lbl" data-i18n="lab.code">Thema-code</span>
   <textarea id="code" readonly></textarea>
-  <div class="row"><button class="solid" id="copy">Kopieer code</button><button id="reset">Opnieuw</button><span id="copied" aria-live="polite"></span></div>
+  <div class="row"><button class="solid" id="copy" data-i18n="lab.copy">Kopieer code</button><button id="reset" data-i18n="lab.reset">Opnieuw</button><span id="copied" aria-live="polite"></span></div>
 </aside>
 
+<script src="engine/i18n.js"></script>
 <script src="engine/bram.js"></script>
 <script src="themes/themes.js"></script>
 <script>
@@ -156,12 +162,14 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const FONTS=['Anton','Abril Fatface','Rubik Mono One','Bungee','Bebas Neue','Archivo Black','Righteous','Monoton','Shrikhand','Syne'];
-const MODE_NAMES={deeltjes:'Deeltjes',echo:'Echo',raster:'Raster',stuiter:'Stuiter',glitch:'Glitch',confetti:'Confetti'};
+const I=BramI18n,T=I.t,P=I.pick;
+const modeName=id=>T('mode.'+id);
+let curMode='';
 const THEMES=window.THEMES||[];
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 const eng=BramEngine($('c'),{
-  onMode:n=>{$('mode').textContent=n},
+  onMode:(n,id)=>{curMode=id;$('mode').textContent=id?modeName(id):n},
   onPal:c=>{const r=document.documentElement.style;r.setProperty('--bg',c[0]);r.setProperty('--fg',c[1]);r.setProperty('--acc',c[2]);r.setProperty('--alt',c[3])},
   onProgress:p=>{$('prog').style.width=(p*100)+'%'}
 });
@@ -173,17 +181,17 @@ function renderHub(){
   $('exps').innerHTML=EXPS.map(x=>`
     <a class="card exp${x.cover?' cover':''}" href="${esc(x.href)}" style="background:${esc(x.bg)};color:${esc(x.ink)}">
       <div class="pic"><img src="${esc(x.img)}" alt="" loading="lazy"></div>
-      <div><h2>${esc(x.name)}</h2><p>${esc(x.desc)}</p></div>
+      <div><h2>${esc(P(x.name))}</h2><p>${esc(P(x.desc))}</p></div>
     </a>`).join('');
   const fams=[...new Set(THEMES.map(t=>t.font))];fams.forEach(f=>BramEngine.loadFont(f));
   $('cards').innerHTML=THEMES.map(t=>{const p=t.palettes[0];return `
     <a class="card" href="#${esc(t.id)}" style="background:${esc(p[0])};color:${esc(p[1])}">
       <b style="font-family:'${esc(t.font)}',Impact,sans-serif">${esc(t.word)}</b>
-      <div><h2>${esc(t.name)}</h2><p>${esc(t.desc||'')}</p>
+      <div><h2>${esc(P(t.name))}</h2><p>${esc(P(t.desc))}</p>
       <div class="sw">${p.map(c=>`<i style="background:${esc(c)}"></i>`).join('')}</div></div>
     </a>`}).join('')+`
     <a class="card lab" href="#lab"><b style="font-family:Anton,Impact,sans-serif">LAB</b>
-      <div><h2>Maak je eigen thema</h2><p>Woord, lettertype, kleuren, modi en tempo. Live bewerken, code kopiëren.</p></div></a>`;
+      <div><h2>${esc(T('hub.lab.title'))}</h2><p>${esc(T('hub.lab.desc'))}</p></div></a>`;
 }
 
 /* ---- lab ---- */
@@ -196,14 +204,15 @@ if(!lab||!Array.isArray(lab.palettes))lab=defLab();
 const saveLab=()=>{try{localStorage.setItem(LKEY,JSON.stringify(lab))}catch(_){}};
 
 $('ffont').innerHTML=FONTS.map(f=>`<option>${esc(f)}</option>`).join('');
-$('fmodes').innerHTML=BramEngine.MODES.map(m=>`<label><input type="checkbox" value="${m}"> ${MODE_NAMES[m]}</label>`).join('');
+function renderModes(){$('fmodes').innerHTML=BramEngine.MODES.map(m=>`<label><input type="checkbox" value="${m}"${lab.modes.includes(m)?' checked':''}> ${esc(modeName(m))}</label>`).join('')}
+renderModes();
 
 const randomPalette=BramEngine.randomPalette;
 function renderLab(){
-  $('fword').value=lab.word;$('ffont').value=lab.font;$('fdur').value=lab.duration;$('durv').textContent=lab.duration;
+  $('fword').value=lab.word;$('ffont').value=lab.font;$('fdur').value=lab.duration;$('durl').textContent=T('lab.tempo',{n:lab.duration});
   for(const c of $('fmodes').querySelectorAll('input'))c.checked=lab.modes.includes(c.value);
-  $('pals').innerHTML=lab.palettes.map((p,i)=>`<div class="prow">${p.map((c,j)=>`<input type="color" data-i="${i}" data-j="${j}" value="${esc(c)}" aria-label="Palet ${i+1} kleur ${j+1}">`).join('')}
-    ${lab.palettes.length>1?`<button data-del="${i}" aria-label="Palet ${i+1} verwijderen">×</button>`:''}</div>`).join('');
+  $('pals').innerHTML=lab.palettes.map((p,i)=>`<div class="prow">${p.map((c,j)=>`<input type="color" data-i="${i}" data-j="${j}" value="${esc(c)}" aria-label="${esc(T('lab.palettes'))} ${i+1} · ${j+1}">`).join('')}
+    ${lab.palettes.length>1?`<button data-del="${i}" aria-label="${esc(T('lab.delpal',{n:i+1}))}">×</button>`:''}</div>`).join('');
   writeCode();
 }
 function writeCode(){
@@ -214,7 +223,7 @@ let tmo;
 function applyLab(full){saveLab();writeCode();clearTimeout(tmo);tmo=setTimeout(()=>eng.set({...lab,resetMode:!!full,resetPalette:!!full}),full?0:120)}
 $('fword').addEventListener('input',e=>{lab.word=e.target.value.toUpperCase()||'BRAM';applyLab()});
 $('ffont').addEventListener('change',e=>{lab.font=e.target.value;applyLab()});
-$('fdur').addEventListener('input',e=>{lab.duration=+e.target.value;$('durv').textContent=lab.duration;applyLab()});
+$('fdur').addEventListener('input',e=>{lab.duration=+e.target.value;$('durl').textContent=T('lab.tempo',{n:lab.duration});applyLab()});
 $('fmodes').addEventListener('change',()=>{const v=[...$('fmodes').querySelectorAll('input:checked')].map(c=>c.value);lab.modes=v.length?v:['deeltjes'];if(!v.length)renderLab();applyLab(true)});
 $('pals').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;lab.palettes[+t.dataset.i][+t.dataset.j]=t.value;applyLab()});
 $('pals').addEventListener('click',e=>{const d=e.target.dataset.del;if(d==null)return;lab.palettes.splice(+d,1);renderLab();applyLab(true)});
@@ -222,27 +231,28 @@ $('addpal').onclick=()=>{lab.palettes.push(randomPalette());renderLab();applyLab
 $('rndpal').onclick=()=>{lab.palettes[lab.palettes.length-1]=randomPalette();renderLab();applyLab(true)};
 $('reset').onclick=()=>{lab=defLab();renderLab();applyLab(true)};
 $('copy').onclick=async()=>{
-  try{await navigator.clipboard.writeText($('code').value);$('copied').textContent='Gekopieerd'}
-  catch(_){$('code').select();$('copied').textContent='Geselecteerd, druk Ctrl/Cmd+C'}
+  try{await navigator.clipboard.writeText($('code').value);$('copied').textContent=T('lab.copied')}
+  catch(_){$('code').select();$('copied').textContent=T('lab.selected')}
   setTimeout(()=>$('copied').textContent='',2500);
 };
 function setPanel(open){$('lab').classList.toggle('hide',!open);$('stage').classList.toggle('labopen',open);$('tlab').setAttribute('aria-pressed',open);dispatchEvent(new Event('resize'))}
 $('tlab').onclick=()=>setPanel($('lab').classList.contains('hide'));
 
 /* ---- bediening podium ---- */
-function setAuto(v){eng.setAuto(v);$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'Auto':'Pauze'}
+function setAuto(v){eng.setAuto(v);$('auto').setAttribute('aria-pressed',v);$('auto').textContent=T(v?'stage.auto':'stage.paused')}
 $('prev').onclick=()=>eng.prev();
 $('next').onclick=()=>eng.next();
 $('auto').onclick=()=>setAuto(!eng.auto);
 $('remix').onclick=()=>eng.remix();
-$('snd').onclick=()=>{const on=eng.sound(!eng.soundOn);$('snd').setAttribute('aria-pressed',on);$('snd').textContent=on?'Geluid aan':'Geluid uit'};
+$('snd').onclick=()=>{const on=eng.sound(!eng.soundOn);$('snd').setAttribute('aria-pressed',on);sndLabel()};
+function sndLabel(){$('snd').textContent=T(eng.soundOn?'stage.sound.on':'stage.sound.off')}
 const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',3000)};
 $('save').onclick=async()=>{
-  const blob=await eng.poster();if(!blob){toast('Opslaan lukte niet');return}
+  const blob=await eng.poster();if(!blob){toast(T('toast.failed'));return}
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
   a.download=('BRAM-'+($('tname').textContent||'')+'-'+eng.modeName).replace(/[^\w\-]+/g,'-')+'.png';
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  toast('Poster opgeslagen');
+  toast(T('toast.saved'));
 };
 addEventListener('keydown',e=>{
   if($('stage').classList.contains('hide'))return;
@@ -264,13 +274,22 @@ function route(){
   }
   $('hub').classList.add('hide');$('stage').classList.remove('hide');
   const isLab=h==='lab',cfg=isLab?lab:th;
-  $('tname').textContent=isLab?'Lab':th.name;document.title=(isLab?'Lab':th.name)+' · BRAM';
+  curTheme=th;$('tname').textContent=isLab?'Lab':P(th.name);document.title=(isLab?'Lab':P(th.name))+' · BRAM';
   $('tlab').classList.toggle('hide',!isLab);
   setPanel(isLab&&innerWidth>700);
   if(isLab)renderLab();
   setAuto(!reduced);
   eng.set({...cfg,resetMode:true,resetPalette:true}).then(()=>eng.start());
 }
+let curTheme=null;
+I.switcher($('langHub'));I.switcher($('langStage'));I.apply();
+I.onChange(()=>{
+  if(!$('hub').classList.contains('hide'))renderHub();
+  if(curMode)$('mode').textContent=modeName(curMode);
+  $('auto').textContent=T(eng.auto?'stage.auto':'stage.paused');sndLabel();
+  if(curTheme)$('tname').textContent=P(curTheme.name);
+  renderModes();if(!$('lab').classList.contains('hide')||location.hash==='#lab')renderLab();
+});
 addEventListener('hashchange',route);
 route();
 }

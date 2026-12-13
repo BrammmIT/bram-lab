@@ -10,7 +10,18 @@ engine/bram.js      de motor: canvas, 6 modi, interactie, geluid, poster, remix
 themes/themes.js    alle thema's en experimenten als data
 experimenten/<naam>/ losse werken met hun eigen code (bijv. in-beweging = BRAM 3.0)
 IDEEEN.md           lessen per experiment en de backlog
+engine/i18n.js      alle teksten in NL, IT en EN (één plek)
+engine/poster.js    postermaker: layouts Affiche, Tentoonstelling, Vers, Detail; formaten 4:5, 9:16, A3
+fonts/              zelf gehoste open lettertypes (OFL.txt); geen verzoeken naar Google
 ```
+
+## Talen
+
+Elke tekst staat in `engine/i18n.js` met `nl`, `it` en `en`. In HTML koppel je met `data-i18n="sleutel"` (tekst) of `data-i18n-attr="aria-label=sleutel"` (attributen). Thema-namen en -beschrijvingen mogen `{ nl, it, en }` zijn. De taal volgt de browser en wordt onthouden na een keuze.
+
+## Huisletter Jungka
+
+Jungka is commercieel en staat **niet** in deze repository: een openbare site heeft er een webfont-licentie voor nodig. Met licentie: woff2-bestanden in `fonts/` en `BRAND.enabled = true` in `engine/poster.js`.
 
 Twee soorten inhoud:
 - **Thema** = instellingen voor de motor. Snel te maken in het Lab.
