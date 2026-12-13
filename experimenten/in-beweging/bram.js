@@ -146,8 +146,8 @@ const VOICES=[
   {inst:"soft",scale:"major",root:60,amb:null},          // Vers
   {inst:"tine",scale:"bright",root:60,amb:null},         // Speeldoos
   {inst:"glint",scale:"major",root:63,amb:"crickets"},   // Nachttuin
-  {inst:"sonar",scale:"minor",root:57,amb:"deep"},       // Sonar
-  {inst:"tine",scale:"lydian",root:67,amb:"wind"},       // Mobiel
+  {inst:"sonar",scale:"minor",root:57,amb:"deep",pitched:true}, // Sonar
+  {inst:"tine",scale:"lydian",root:67,amb:"chimes"},     // Mobiel
   {inst:"marimba",scale:"major",root:60,amb:"train"},    // De sneltrein
   {inst:"pluck",scale:"lydian",root:62,amb:null},        // Rozet
   {inst:"glint",scale:"major",root:69,amb:"birds"}       // Zwerm
@@ -162,8 +162,14 @@ function tone(i,extra){
   if(!enabled||!S)return;
   const v=VOICES[scene],x=pointer.x>0?pointer.x/w:(i+.5)/4;
   const lift=scene===8?0:(variant%3)*2;
-  S.play(v.inst,Object.assign({note:i*(scene===8?2:1)+lift,scale:v.scale,root:v.root,x,
+  S.play(v.inst,Object.assign({note:i*(scene===8?2:1)+lift,scale:v.scale,root:v.root,x,pitched:v.pitched,
     tension:scene===0?balloons[i]?.hits||0:0},extra));
+}
+/* Beloning: een korte reeks noten (akkoord of loopje) in de toonladder van de scène */
+function fx(inst,notes,o={}){
+  if(!enabled||!S)return;
+  const v=VOICES[scene],x=pointer.x>0?pointer.x/w:.5;
+  notes.forEach((n,k)=>S.play(inst,Object.assign({note:n,scale:v.scale,root:v.root,x,delay:k*(o.gap??.11)},o)));
 }
 /* Lucht: drie tikken op een ballon en hij knapt. Daarna blaast hij zichzelf weer op. */
 const balloons=Array.from({length:4},()=>({hits:0,last:-9,popped:-99,wob:-9}));
@@ -685,6 +691,7 @@ function ping(x,y){
   const count=pearls.filter(p=>p.found).length;
   $("hint").lastChild.textContent=count===4?T("exp.pearls.done"):(I18N?I18N.t("exp.pearls.count",{n:count}):count+" / 4");
   tone(hit<0?0:hit);
+  if(hit>=0)fx("glint",count===4?[0,2,4,7,9]:[hit*2+5,hit*2+7],{gap:count===4?.13:.09,vel:.9});
 }
 function shoals(t){
   const unit=min(w,h),age=pulse?clock-pulse.at:20;
@@ -803,7 +810,7 @@ function mobileArt(t){
 }
 function alignMobile(value){
   const solved=abs(value)<.038;
-  if(solved&&!locked)tone(3);
+  if(solved&&!locked){tone(3);fx("tine",[0,2,4,7],{gap:.09});}
   locked=solved;angle=solved?0:value;
   $("hint").lastChild.textContent=solved?T("exp.mobile.solved"):hints[11];
 }
@@ -817,10 +824,13 @@ function hitWindow(){
   const index=((pane.id%4)+4)%4;
   const letter="BRAM"[index];
   train.used.set(pane.id,letter);
-  tone(index);
+  const good=index===train.progress||index===0;
+  if(good)tone(index);
+  else if(enabled&&S)S.play("clack",{freq:110,vel:.55,x:pointer.x/w});
   train.burst=-10;
   train.progress=index===train.progress?train.progress+1:(index===0?1:0);
   if(train.progress===4){
+    fx("bell",[4,2],{gap:.32,vel:.8});fx("marimba",[0,2,4,7,9],{gap:.07});
     train.points++;
     train.burst=clock;
     train.progress=0;
@@ -1155,6 +1165,7 @@ function bind(){
     pointer.held=max(0,min(3,Math.floor(((pointer.x-cx)/size+.5)*4)));
     elapsed=0;
     if(scene>=6)interact();
+    if(scene===14&&enabled&&S)S.play("whoosh",{vel:.6,x:pointer.x/w});
     else if(scene===1){
       pointer.held=holes.findIndex(p=>abs(pointer.x-cx-p.x)<p.radius&&pointer.y-cy>p.top&&pointer.y-cy<p.y);
       if(pointer.held>=0)play(pointer.held);

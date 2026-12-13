@@ -9,7 +9,8 @@
      S.param('riviera', 'dusk', .8);               // sfeer bijsturen (dag → nacht)
      S.samples({ 'amb:riviera': 'sounds/riviera.mp3', 'pop': 'sounds/pop.mp3' });
    Instrumenten: pluck, bell, marimba, tine, squeak, pop, drip, clack, whoosh, blip, glint, soft, sonar
-   Sferen: wind, engine, press, bubbles, space, riviera, crickets, deep, train, birds */
+   Sferen: wind, engine, press, bubbles, space, riviera, crickets, deep, train, birds, chimes
+   Opties bij play: note, scale, root, x (0..1 links-rechts), vel, delay (s), pitched (opname volgt de noot) */
 (function(){
 const SCALES={
   major:[0,2,4,7,9,12,14,16],          // majeur pentatonisch
@@ -69,7 +70,7 @@ function create(){
   function sample(key,o){
     const b=bufs[key];if(!b)return false;
     const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=o.rate||rnd(.94,1.06);
-    const g=out(o.x,o.rev??.2);g.gain.value=o.vel??.9;s.connect(g);s.start();return true;
+    const g=out(o.x,o.rev??.2);g.gain.value=o.vel??.9;s.connect(g);s.start(ctx.currentTime+(o.delay||0));return true;
   }
 
   const I={
@@ -124,6 +125,8 @@ function create(){
       let alive=true;h.stop=()=>{alive=false};
       const chirp=()=>{if(!alive)return;const t=ctx.currentTime;for(let k=0;k<3;k++){const g=ctx.createGain();g.connect(cri);env(g,t+k*.06,.005,.08,.04);osc('sine',4400,t+k*.06,.06,g)}setTimeout(chirp,rnd(500,900))};chirp();
       h.dusk=v=>{const t=ctx.currentTime;cic.gain.setTargetAtTime(.02*(1-v),t,.3);cri.gain.setTargetAtTime(v,t,.3)}},
+    chimes(bus,h){AMB.wind(bus);let alive=true;h.stop=()=>{alive=false};
+      const c=()=>{if(!alive)return;const n=Math.floor(rnd(0,6));I.tine(hz(72+SCALES.lydian[n]),ctx.currentTime,{x:rnd(.25,.75),vel:.18});setTimeout(c,rnd(1200,3400))};setTimeout(c,800)},
     deep(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lfo(.06,90,lp.frequency,220);noiseSrc(4,ctx.currentTime,lp,true);
       const g=ctx.createGain();g.gain.value=.07;lp.connect(g).connect(bus);AMB.space(bus);
       let alive=true;h.stop=()=>{alive=false};const b=()=>{if(!alive)return;I.drip(hz(60+Math.floor(rnd(0,10))),ctx.currentTime,{x:rnd(.2,.8),vel:.08});setTimeout(b,rnd(900,2600))};b()},
@@ -171,10 +174,13 @@ function create(){
       if(!on||!ctx)return;
       o=Object.assign({note:0,root:60,scale:'major',x:.5,vel:1},o);
       o.vel*=rnd(.82,1);
-      if(sample(o.sample||inst,o))return;
       const sc=SCALES[o.scale]||SCALES.major,n=o.note,oct=Math.floor(n/sc.length);
-      const f=o.freq||hz(o.root+sc[((n%sc.length)+sc.length)%sc.length]+12*oct);
-      (I[inst]||I.marimba)(f*rnd(.997,1.003),ctx.currentTime+.005,o);
+      const semi=sc[((n%sc.length)+sc.length)%sc.length]+12*oct;
+      // een opname mag meespelen in de toonladder: afspeelsnelheid volgt de noot
+      if(o.pitched&&bufs[o.sample||inst])o.rate=Math.pow(2,semi/12)*rnd(.995,1.005);
+      if(sample(o.sample||inst,o))return;
+      const f=o.freq||hz(o.root+semi);
+      (I[inst]||I.marimba)(f*rnd(.997,1.003),ctx.currentTime+.005+(o.delay||0),o);
     },
     ambient,
     param(name,key,v){if(amb.name===name&&amb.node&&amb.node[key])amb.node[key](v)},
