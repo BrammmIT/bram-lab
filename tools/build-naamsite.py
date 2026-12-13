@@ -40,13 +40,16 @@ def main(name, out):
     for i in scenes:
         for img in IMAGES.get(i, []):
             shutil.copy(EXP / f"{img}.webp", out / f"{img}.webp")
+    if (src / "beelden").is_dir():          # eigen beelden van de naamsite gaan voor
+        for f in (src / "beelden").iterdir():
+            shutil.copy(f, out / f.name)
     for f in ["i18n.js", "poster.js", "sound.js"]:
         shutil.copy(ROOT / "engine" / f, out / "engine" / f)
     for f in POSTER_FONTS:
         shutil.copy(ROOT / "fonts" / f, out / "fonts" / f)
     shutil.copy(src / "config.js", out / "config.js")
     for extra in src.iterdir():
-        if extra.name not in ("config.js",) and extra.is_file():
+        if extra.name not in ("config.js",) and extra.is_file():  # o.a. CNAME
             shutil.copy(extra, out / extra.name)
 
     html = (EXP / "index.html").read_text()
@@ -63,6 +66,7 @@ def main(name, out):
         html = re.sub(r'<link rel="preload" as="image" href="deep.webp">\n?', "", html)
     (out / "index.html").write_text(html)
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
+    (out / ".nojekyll").write_text("")
     (out / "README.md").write_text(
         f"# {word}\n\nGegenereerd uit BRAM lab (BrammmIT/bram-lab) met `tools/build-naamsite.py {name}`.\n"
         "Pas niets hier direct aan: wijzig de bron en bouw opnieuw.\n")

@@ -5,6 +5,7 @@ const I18N=window.BramI18n,T=(k,v)=>I18N?I18N.t(k,v):k;
 const CFG=window.EXP_CONFIG||{};
 const WORD=String(CFG.word||"BRAM").toUpperCase(),NLET=WORD.length;
 const GW=37*NLET,GC=GW/2,GU=GW+6;           // letterraster: breedte, midden, schaal (BRAM: 148, 74, 154)
+const OWN=new Set(CFG.images||[]);              // beelden die de naamsite zelf levert (met het woord erin)
 const pickL=v=>v&&typeof v==="object"&&!Array.isArray(v)?(v[I18N?I18N.lang:"nl"]??v.nl):v;
 const sceneName=i=>(I18N?I18N.t("exp.names")[i]:scenes[i][0]);
 const $ = id => document.getElementById(id);
@@ -63,6 +64,14 @@ async function load(key){
   assets[key]=c;
 }
 function cutAir(){
+  if(CFG.airCuts){   // naamsite: rechte sneden tussen de letters
+    const W=assets.air.width,H=assets.air.height,c=CFG.airCuts;
+    return c.slice(0,-1).map((left,i)=>{
+      const right=c[i+1],cv=surface(right-left,H);
+      cv.getContext("2d").drawImage(assets.air,-left,0);
+      return {image:cv,center:(left+right)/2/W-.5};
+    });
+  }
   const cuts=[
     [[0,0],[363,0],[363,270],[372,345],[372,530],[0,530]],
     [[363,0],[736,0],[736,232],[713,407],[713,530],[372,530],[372,345],[363,270]],
@@ -113,8 +122,8 @@ function preview(i){
       g.lineWidth=7;g.beginPath();g.moveTo(15,50);g.quadraticCurveTo(58,46,80,100);g.quadraticCurveTo(100,50,145,35);g.stroke();
     }
   }else if(i===6||i===9){
-    const pic=assets[scenes[i][3]];
-    g.drawImage(pic,i===6?130:85,218,460,460,0,0,160,160);
+    const pic=assets[scenes[i][3]],k=pic.width/1672;
+    g.drawImage(pic,(i===6?130:85)*k,218*k,460*k,460*k,0,0,160,160);
   }else if(i===7){
     g.fillStyle="#fff7db";g.font="bold 148px Georgia";g.fillText(WORD[0],26,132);
   }else if(i===8){
@@ -127,6 +136,10 @@ function preview(i){
   }else if(i===5){
     g.fillStyle="#ff633c";
     for(let y=0;y<46;y+=3)for(let x=0;x<35;x+=3)if(grid[(y*GW+x)*4+3]>100)g.fillRect(26+x*3,13+y*3,6,6);
+  }else if(OWN.has(scenes[i][3])){
+    const img=assets[scenes[i][3]],cut=i===0&&CFG.airCuts?CFG.airCuts[1]:i===1?img.height:img.width/NLET*1.05;
+    const hh=i===1?img.height:img.height,sc=min(144/cut,136/hh);
+    g.drawImage(img,0,0,cut,hh,80-cut*sc/2,80-hh*sc/2,cut*sc,hh*sc);
   }else{
     const img=assets[scenes[i][3]];
     g.drawImage(img,0,0,[370,627,478,0,395][i],i===1?627:img.height,i===0?32:8,12,i===0?96:144,136);
@@ -182,7 +195,7 @@ function fx(inst,notes,o={}){
   notes.forEach((n,k)=>S.play(inst,Object.assign({note:n,scale:v.scale,root:v.root,x,delay:k*(o.gap??.11)},o)));
 }
 /* Lucht: drie tikken op een ballon en hij knapt. Daarna blaast hij zichzelf weer op. */
-const balloons=Array.from({length:4},()=>({hits:0,last:-9,popped:-99,wob:-9}));
+const balloons=Array.from({length:NLET},()=>({hits:0,last:-9,popped:-99,wob:-9}));
 let shreds=[];
 const POP_GONE=2.4,POP_GROW=.7;
 function kick(i){
@@ -286,18 +299,18 @@ function drawAir(t){
     const wob=clock-b.wob<.5?sin((clock-b.wob)*40)*.05*(1-(clock-b.wob)*2):0;
     ctx.save();
     ctx.translate(x+p.x,p.y+size*(.016*sin(phase)+.019*cos(i*2+variant)-.018*near));
-    ctx.rotate(.055*sin(phase)+[-.077,.018,-.042,.059][i]+p.vx/size*3);
+    ctx.rotate(.055*sin(phase)+[-.077,.018,-.042,.059][i%4]+p.vx/size*3);
     ctx.scale(1+tension+wob,1+tension-wob);
-    const scale=size/1536*(1+.048*near)*Math.max(.01,grow);
+    const scale=size/assets.air.width*(1+.048*near)*Math.max(.01,grow);
     ctx.scale(scale,scale);
-    ctx.drawImage(image,-image.width/2,-265);
+    ctx.drawImage(image,-image.width/2,-image.height/2);
     ctx.restore();
   });
 }
 const wordHints=a=>a.map((x,i)=>CFG.hints&&CFG.hints[i]?pickL(CFG.hints[i]):String(x).replace("B → R → A → M",[...WORD].join(" → ")));
 let hints=wordHints(I18N?I18N.t("exp.hints"):["Sleep de letters uit elkaar","Tik de letters aan","Houd ingedrukt voor turbo","Sleep om de drukpers te draaien","Tik om een golf te maken","Houd vast om de sterren los te laten","Sleep van dag naar nacht","Tik op een regel voor een ander vers","Tik op de ringen voor je eigen ritme","Schilder met licht","Tik voor sonar · Vind vier parels","Sleep tot de stukken samenvallen","Tik op de ramen · Zoek B → R → A → M","Teken met zestien pennen tegelijk","Houd vast en leid de zwerm"]);
 let score=0, speed=0, distance=0, rotation=0, scatter=0, localTime=0;
-let holes=[], waves=[], caught=[0,0,0,0];
+let holes=[], waves=[], caught=Array(NLET).fill(0);
 const random=i=>Math.abs(sin(i*42.73+12.74)*12774)%1;
 function disc(x,y,r,color,aspect=1){
   ctx.fillStyle=color;
@@ -316,7 +329,7 @@ function play(i){
   if(scene===12)return;
   if(scene===13){setAuto(false);pen=null;stamp((i+1)*size*.04,size*.075);}
   if(scene===14){pointer.x=w*(i+.5)/NLET;pointer.y=cy;flight=1;}
-  if(scene===6){manualSky=true;dusk=i/3;}
+  if(scene===6){manualSky=true;dusk=i/max(1,NLET-1);}
   if(scene===7){lastRow=i;poemTime=clock;rows[i]=(rows[i]+1)%lines[i].length;}
   if(scene===8)notes[i][(beat+1)%16]=!notes[i][(beat+1)%16];
   if(scene===9&&brush)paintLight(w*(i+.5)/NLET,cy,min(w,h)*.31);
@@ -338,11 +351,13 @@ function play(i){
   kick(i);
 }
 function arcade(t){
-  const unit=min(w*.4,h*.3);
+  const topN=Math.ceil(NLET/2);
+  const unit=NLET===4?min(w*.4,h*.3):min(w*.92/(topN*1.62),h*.3);
   const gap=min(w*.23,unit*.85);
   holes=[];
-  for(let i=0;i<4;i++){
-    const x=(i%2?1:-1)*gap, y=(i<2?-.07:.88)*unit;
+  for(let i=0;i<NLET;i++){
+    const row=i<topN?0:1,col=row?i-topN:i,n=row?NLET-topN:topN;
+    const x=NLET===4?(i%2?1:-1)*gap:(col-(n-1)/2)*unit*1.62, y=(NLET===4?i<2:row===0)?-.07*unit:.88*unit;
     const age=caught[i]-clock;
     const rise=age>0?0:reduced?.87:min(1,max(.02,1.15+sin(t*2.7+i*4.4+variant)*.93+.37*cos(t*4+i)));
     const radius=unit*.57;
@@ -356,8 +371,9 @@ function arcade(t){
     ctx.lineTo(x-radius,y-unit*1.25);ctx.lineTo(x+radius,y-unit*1.25);ctx.clip();
     ctx.translate(x,top+unit*.435);
     ctx.rotate(.13*sin(t*3+i));
-    const side=assets.fur.width/2;
-    ctx.drawImage(assets.fur,i%2*side,Math.floor(i/2)*side,side,side,-unit*.444,-unit*.444,unit*.888,unit*.888);
+    if(OWN.has("fur")){const side=assets.fur.height;ctx.drawImage(assets.fur,i*side,0,side,side,-unit*.444,-unit*.444,unit*.888,unit*.888);}
+    else{const side=assets.fur.width/2;
+    ctx.drawImage(assets.fur,i%2*side,Math.floor(i/2)*side,side,side,-unit*.444,-unit*.444,unit*.888,unit*.888);}
     ctx.restore();
     if(age>0){
       ctx.fillStyle="#13261c";ctx.textAlign="center";ctx.font="900 "+unit*.22+"px Arial";
@@ -398,7 +414,8 @@ function turbo(t,dt){
   ctx.translate(sin(t)*size*.04,cos(t*3)*h*.025);
   ctx.rotate(-.11+.045*sin(t*1.8));
   const span=size*(.81+speed*.24);
-  ctx.drawImage(assets.metal,-span/2,-span*.105,span,span*.21);
+  const mar=OWN.has("metal")?assets.metal.height/assets.metal.width:.21;
+  ctx.drawImage(assets.metal,-span/2,-span*mar/2,span,span*mar);
   ctx.restore();
   ctx.textAlign="center";ctx.font="italic 900 "+min(32,w*.051)+"px monospace";
   ctx.fillStyle="#fff";ctx.fillText(Math.round(84+speed*268+sin(t*5)*3)+" KM/U",0,h*.22);
@@ -450,11 +467,12 @@ function lagoon(t){
     disc(x,y,r,"#ffffff28");disc(x-r*.35,y-r*.35,r*.18,"#ffffffbd");
   }
   const span=size*.9;
-  for(let i=0;i<1536;i+=3){
-    const x=(i/1536-.5)*span;
-    const offset=swell(x)*.72+sin(i*.007+t*2)*size*.03;
-    const height=span*(.21+.024*sin(i*.011-t));
-    ctx.drawImage(assets.jelly,i,0,3,306,x,offset-height*.5+h*.05,span/512+.7,height);
+  const JW=assets.jelly.width,JH=assets.jelly.height,jar=OWN.has("jelly")?JH/JW*1.05:.21,js=JW/1536;
+  for(let i=0;i<JW;i+=3){
+    const x=(i/JW-.5)*span;
+    const offset=swell(x)*.72+sin(i/js*.007+t*2)*size*.03;
+    const height=span*(jar+.024*sin(i/js*.011-t));
+    ctx.drawImage(assets.jelly,i,0,3,JH,x,offset-height*.5+h*.05,span*3/JW+.7,height);
   }
   for(const wave of waves){
     const age=max(0,clock-wave.time);
@@ -740,7 +758,7 @@ function shoals(t){
   }
 }
 /* Diepzee zonder foto: het beeld deep.webp bevat BRAM, dus voor andere namen tekenen we de zee zelf. */
-const DEEP_IMG=WORD==="BRAM";
+const DEEP_IMG=WORD==="BRAM"||OWN.has("deep");
 let bed=null,bedKey="";
 function seabed(t){
   const key=w+"x"+h;

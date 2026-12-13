@@ -1,13 +1,17 @@
 /* Naamsite: RAFAELA.
    Dit bestand bepaalt woord, scènes, dichtregels en teksten. De code zelf is dezelfde als op bramvandenboom.com.
    Scènenummers: 3 Drukpers · 5 Kosmos · 7 Vers · 8 Speeldoos · 10 Sonar · 11 Mobiel · 12 Sneltrein · 13 Rozet · 14 Zwerm
-   (beeldscènes 0 Lucht · 1 Pluis · 2 Turbo · 4 Vloed · 6 Riviera · 9 Nachttuin volgen zodra er beelden met RAFAELA zijn) */
+   Beeldscènes: 0 Lucht · 1 Pluis · 2 Turbo · 4 Vloed · 6 Riviera · 9 Nachttuin */
 window.EXP_CONFIG={
   word:"RAFAELA",
-  scenes:[10,11,12,13,14,7,8,3,5],
+  scenes:[10,11,12,13,14,6,7,8,9,0,1,2,3,4,5],
+  /* Eigen beelden met RAFAELA erin (naamsites/rafaela/beelden, gemaakt met Magnific) */
+  images:["air","fur","metal","jelly","day","night","garden","deep"],
+  airCuts:[0,134,289,383,536,656,775,930],
   place:"",
   series:{nl:"RAFAELA · In beweging",it:"RAFAELA · In movimento",en:"RAFAELA · In motion"},
   hints:{
+    0:{nl:"Sleep de letters, of prik ze lek met drie tikken",it:"Trascina le lettere o falle scoppiare con tre tocchi",en:"Drag the letters, or pop them with three taps"},
     10:{nl:"Tik voor sonar · Vind zeven parels",it:"Tocca per il sonar · Trova sette perle",en:"Tap for sonar · Find seven pearls"},
     11:{nl:"Sleep tot je RAFAELA leest",it:"Trascina finché leggi RAFAELA",en:"Drag until you read RAFAELA"}
   },
@@ -47,9 +51,9 @@ window.BramI18n&&BramI18n.add({
   'exp.title':{nl:'RAFAELA in beweging',it:'RAFAELA in movimento',en:'RAFAELA in motion'},
   'exp.canvas':{nl:'RAFAELA. Sleep over de letters om ermee te spelen.',it:'RAFAELA. Trascina sulle lettere per giocarci.',en:'RAFAELA. Drag across the letters to play with them.'},
   'exp.about':{
-    nl:"Zeven letters, negen werelden. Zoek met sonar de zeven parels in de diepzee, draai het mobiel tot je RAFAELA leest of tik op de ramen van de sneltrein: raak R, A, F, A, E, L en A in die volgorde voor een punt. Een verkeerde letter breekt de reeks, een R begint meteen een nieuwe. Teken in Rozet met zestien pennen tegelijk en leid in Zwerm de vogels met je hand. Dicht in Vers je eigen gedicht van zeven regels, componeer een melodie in de speeldoos (zet daarvoor het geluid aan), kantel de drukpers of laat je naam uiteenspatten in sterren.",
-    it:"Sette lettere, nove mondi. Trova con il sonar le sette perle negli abissi, gira il mobile finché leggi RAFAELA o tocca i finestrini del rapido: colpisci R, A, F, A, E, L e A in quest'ordine per un punto. Una lettera sbagliata spezza la serie, una R ne inizia subito una nuova. Disegna nella Rosetta con sedici penne insieme e guida gli uccelli dello Stormo con la mano. Scrivi in Versi la tua poesia di sette righe, componi una melodia nel carillon (prima accendi l'audio), inclina la stampa o fai esplodere il tuo nome in stelle.",
-    en:"Seven letters, nine worlds. Use sonar to find the seven pearls in the deep sea, turn the mobile until you read RAFAELA, or tap the windows of the express: hit R, A, F, A, E, L and A in that order to score a point. A wrong letter breaks the run, an R starts a new one straight away. Draw with sixteen pens at once in Rosette and lead the birds in Flock with your hand. Write your own seven-line poem in Verse, compose a melody in the music box (turn the sound on first), tilt the press or burst your name into stars."
+    nl:"Zeven letters, vijftien werelden. Zoek met sonar de zeven parels in de diepzee, draai het mobiel tot je RAFAELA leest of tik op de ramen van de sneltrein: raak R, A, F, A, E, L en A in die volgorde voor een punt. Een verkeerde letter breekt de reeks, een R begint meteen een nieuwe. Teken in Rozet met zestien pennen tegelijk en leid in Zwerm de vogels met je hand. Dicht in Vers je eigen gedicht van zeven regels, componeer een melodie in de speeldoos (zet daarvoor het geluid aan), laat de avond vallen boven de Riviera of schilder met licht in de nachttuin. Prik de ballonnen lek, vang de pluizige letters, versnel door de nacht, kantel de drukpers, maak golven of laat je naam uiteenspatten in sterren.",
+    it:"Sette lettere, quindici mondi. Trova con il sonar le sette perle negli abissi, gira il mobile finché leggi RAFAELA o tocca i finestrini del rapido: colpisci R, A, F, A, E, L e A in quest'ordine per un punto. Una lettera sbagliata spezza la serie, una R ne inizia subito una nuova. Disegna nella Rosetta con sedici penne insieme e guida gli uccelli dello Stormo con la mano. Scrivi in Versi la tua poesia di sette righe, componi una melodia nel carillon (prima accendi l'audio), fai calare la sera sulla Riviera o dipingi con la luce nel giardino notturno. Fai scoppiare i palloncini, acchiappa le lettere pelose, accelera nella notte, inclina la stampa, crea onde o fai esplodere il tuo nome in stelle.",
+    en:"Seven letters, fifteen worlds. Use sonar to find the seven pearls in the deep sea, turn the mobile until you read RAFAELA, or tap the windows of the express: hit R, A, F, A, E, L and A in that order to score a point. A wrong letter breaks the run, an R starts a new one straight away. Draw with sixteen pens at once in Rosette and lead the birds in Flock with your hand. Write your own seven-line poem in Verse, compose a melody in the music box (turn the sound on first), let the evening fall over the Riviera or paint with light in the night garden. Pop the balloons, catch the fluffy letters, speed through the night, tilt the press, make waves or burst your name into stars."
   },
   'exp.about2':{nl:'Met de downloadknop maak je van dit moment een poster.',it:'Con il pulsante di download trasformi questo momento in un poster.',en:'Use the download button to turn this moment into a poster.'}
 });
