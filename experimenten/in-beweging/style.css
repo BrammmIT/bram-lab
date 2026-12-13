@@ -113,3 +113,9 @@ body[data-scene="6"] #hint,body[data-scene="9"] #hint,body[data-scene="8"] #hint
 .bram-lang button[aria-pressed=true]{opacity:1;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:600px){.bram-lang button{min-width:26px;font-size:12px}}
 @media(max-width:600px){.bram-lang{margin:0 2px 0 8px}.bram-lang button{min-width:22px;font-size:11px}.home .back{display:none}}
+/* fotomodus */
+body.photo #art{cursor:crosshair}
+body.photo::after{content:"";position:fixed;inset:10px;border:3px dashed var(--ink);border-radius:18px;pointer-events:none;z-index:20;opacity:.7}
+body.photo #save{background:var(--ink);color:var(--paper);border-radius:50%}
+body.flash::before{content:"";position:fixed;inset:0;background:#fff;pointer-events:none;z-index:30;animation:flash .45s ease-out forwards}
+@keyframes flash{from{opacity:.9}to{opacity:0}}

@@ -125,9 +125,53 @@ function tone(i){
   gain.gain.exponentialRampToValueAtTime(.0001,now+.55);
   osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.6);
 }
+/* Lucht: drie tikken op een ballon en hij knapt. Daarna blaast hij zichzelf weer op. */
+const balloons=Array.from({length:4},()=>({hits:0,last:-9,popped:-99,wob:-9}));
+let shreds=[];
+const POP_GONE=2.4,POP_GROW=.7;
 function kick(i){
+  const b=balloons[i];
+  if(clock-b.popped<POP_GONE+POP_GROW)return;
+  if(clock-b.last>1.6)b.hits=0;
+  b.hits++;b.last=clock;b.wob=clock;
+  if(b.hits>=3){pop(i);return;}
   letters[i].vy=-size*.011;letters[i].vx=size*.004*(i%2?1:-1);
   tone(i);
+}
+function pop(i){
+  const b=balloons[i];b.hits=0;b.popped=clock;
+  const part=assets.parts[i],p=letters[i];
+  const x=part.center*size+p.x,y=p.y-size*.02;
+  for(let n=0;n<26;n++){
+    const a=random(n+i*31+clock)*tau,v=size*(.006+random(n*7+i)*.016);
+    shreds.push({x,y,vx:cos(a)*v,vy:sin(a)*v-size*.006,r:random(n)*tau,vr:(random(n+3)-.5)*.5,
+      s:size*(.012+random(n+9)*.022),c:["#1626d9","#2f45ff","#0b17a8","#5d6dff"][n%4],life:1});
+  }
+  shreds.push({ring:true,x,y,life:1});
+  popSound();
+}
+function popSound(){
+  if(!enabled||!audio)return;
+  const now=audio.currentTime,len=.18,buf=audio.createBuffer(1,Math.floor(audio.sampleRate*len),audio.sampleRate),d=buf.getChannelData(0);
+  for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,5);
+  const src=audio.createBufferSource(),hp=audio.createBiquadFilter(),gain=audio.createGain();
+  src.buffer=buf;hp.type="highpass";hp.frequency.value=900;gain.gain.value=.5;
+  src.connect(hp).connect(gain).connect(audio.destination);src.start(now);
+}
+function drawShreds(dt){
+  shreds=shreds.filter(q=>(q.life-=dt*(q.ring?3.2:.7))>0);
+  for(const q of shreds){
+    if(q.ring){
+      ctx.strokeStyle="rgba(22,38,217,"+(q.life*.6)+")";ctx.lineWidth=size*.006*q.life;
+      ctx.beginPath();ctx.arc(q.x,q.y,size*(.05+(1-q.life)*.22),0,tau);ctx.stroke();continue;
+    }
+    q.vy+=size*.0006;q.vx*=.985;q.x+=q.vx;q.y+=q.vy;q.r+=q.vr;
+    ctx.save();ctx.translate(q.x,q.y);ctx.rotate(q.r);ctx.globalAlpha=min(1,q.life*1.6);
+    ctx.fillStyle=q.c;ctx.beginPath();
+    ctx.moveTo(-q.s,-q.s*.25);ctx.quadraticCurveTo(0,-q.s*.9,q.s,-q.s*.2);ctx.quadraticCurveTo(q.s*.2,q.s*.5,-q.s,-q.s*.25);
+    ctx.fill();ctx.restore();
+  }
+  ctx.globalAlpha=1;
 }
 function choose(index,remixing=false){
   const next=index;
@@ -171,10 +215,17 @@ function drawAir(t){
     const p=letters[i],x=center*size;
     const near=max(0,1-Math.hypot(cx+x-pointer.x,cy-pointer.y)/(size*.23));
     const phase=t*1.35+i*2+variant*3;
+    const b=balloons[i],since=clock-b.popped;
+    if(since<POP_GONE)return;
+    let grow=1;
+    if(since<POP_GONE+POP_GROW){const k=(since-POP_GONE)/POP_GROW,c=1.7;grow=1+(c+1)*Math.pow(k-1,3)+c*Math.pow(k-1,2);}
+    const tension=(clock-b.last<1.6?b.hits:0)*.085;
+    const wob=clock-b.wob<.5?sin((clock-b.wob)*40)*.05*(1-(clock-b.wob)*2):0;
     ctx.save();
     ctx.translate(x+p.x,p.y+size*(.016*sin(phase)+.019*cos(i*2+variant)-.018*near));
     ctx.rotate(.055*sin(phase)+[-.077,.018,-.042,.059][i]+p.vx/size*3);
-    const scale=size/1536*(1+.048*near);
+    ctx.scale(1+tension+wob,1+tension-wob);
+    const scale=size/1536*(1+.048*near)*Math.max(.01,grow);
     ctx.scale(scale,scale);
     ctx.drawImage(image,-image.width/2,-265);
     ctx.restore();
@@ -190,7 +241,7 @@ function disc(x,y,r,color,aspect=1){
 }
 function resetScene(){
   score=speed=distance=rotation=scatter=localTime=0;
-  caught.fill(0);holes=[];waves=[];
+  caught.fill(0);holes=[];waves=[];shreds=[];balloons.forEach(b=>{b.hits=0;b.popped=-99;});
   $("hint").lastChild.textContent=hints[scene];
   $("hint").style.opacity=1;
   document.body.dataset.scene=scene;
@@ -571,7 +622,7 @@ function render(dt){
   if(scene===7)poem(t);
   if(scene===8)musicBox(t);
   if(scene===9)garden(t);
-  if(scene===0){ornaments(t);drawAir(t);}
+  if(scene===0){ornaments(t);drawAir(t);drawShreds(dt);}
   if(scene===1)arcade(t);
   if(scene===2)turbo(t,dt);
   if(scene===3)press(t);
@@ -632,34 +683,45 @@ function bind(){
     if(document.fullscreenElement)await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   };
-  $("save").onclick=async()=>{
-    const btn=$("save");
-    if(window.BramPoster&&!btn.dataset.busy){
-      btn.dataset.busy=1;btn.style.opacity=.4;
-      try{
-        const src=surface(art.width,art.height),sg=src.getContext("2d");
-        sg.filter=art.style.filter||"none";sg.drawImage(art,0,0);
-        const s=scenes[scene];
-        await BramPoster.download({source:src,scene:{name:sceneName(scene),bg:s[1],ink:s[2],panel:s[4]},
-          index:order.indexOf(scene)+1,total:order.length,
-          lines:scene===7?lines.map((l,i)=>l[rows[i]]):null},"BRAM-"+sceneName(scene)+"-A3");
-      }finally{delete btn.dataset.busy;btn.style.opacity="";}
-      return;
-    }
-    const poster=surface(art.width,art.height),g=poster.getContext("2d");
-    g.filter=art.style.filter||"none";
-    g.drawImage(art,0,0);
-    const link=document.createElement("a");
-    link.download="BRAM-"+sceneName(scene)+".png";
-    poster.toBlob(blob=>{
-      if(!blob)return;
-      link.href=URL.createObjectURL(blob);
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(()=>URL.revokeObjectURL(link.href),60000);
-    },"image/png");
+  /* Poster: de knop zet de fotomodus aan. Je speelt door, stelt het beeld samen met je cursor,
+     en een klik op het beeld legt precies dat moment vast. Toets P doet het direct. Esc annuleert. */
+  let photo=false;
+  const snapshot=()=>{const src=surface(art.width,art.height),sg=src.getContext("2d");sg.filter=art.style.filter||"none";sg.drawImage(art,0,0);return src;};
+  const restHint=()=>scene===8&&!enabled?T("exp.soundRings"):hints[scene];
+  let wasAuto=false;
+  const setPhoto=on=>{
+    if(on===photo)return;
+    if(on){wasAuto=auto;if(auto)setAuto(false);}else if(wasAuto)setAuto(true);
+    photo=on;document.body.classList.toggle("photo",on);
+    $("save").setAttribute("aria-pressed",on);
+    $("hint").lastChild.textContent=on?T("photo.hint"):restHint();$("hint").style.opacity=1;
   };
+  const flash=()=>{document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");};
+  const posterFrom=async src=>{
+    const btn=$("save");if(btn.dataset.busy)return;
+    btn.dataset.busy=1;btn.style.opacity=.4;
+    try{
+      const s=scenes[scene];
+      await BramPoster.download({source:src,scene:{name:sceneName(scene),bg:s[1],ink:s[2],panel:s[4]},
+        index:order.indexOf(scene)+1,total:order.length,
+        lines:scene===7?lines.map((l,i)=>l[rows[i]]):null},"BRAM-"+sceneName(scene)+"-A3");
+    }finally{delete btn.dataset.busy;btn.style.opacity="";}
+  };
+  const capture=()=>{const src=snapshot();flash();setPhoto(false);posterFrom(src);};
+  $("save").onclick=()=>{
+    if(!window.BramPoster){const a=document.createElement("a");a.download="BRAM-"+sceneName(scene)+".png";
+      snapshot().toBlob(b=>{if(!b)return;a.href=URL.createObjectURL(b);document.body.append(a);a.click();a.remove();},"image/png");return;}
+    setPhoto(!photo);
+  };
+  document.addEventListener("pointerdown",e=>{
+    if(!photo||e.target!==art)return;
+    e.stopPropagation();e.preventDefault();capture();
+  },true);
+  document.addEventListener("keydown",e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||e.repeat)return;
+    if(e.key==="Escape"&&photo){setPhoto(false);return;}
+    if((e.key==="p"||e.key==="P")&&window.BramPoster){e.preventDefault();capture();}
+  });
   document.addEventListener("keydown",event=>{
     if(event.ctrlKey||event.metaKey||event.altKey||dialog.open||event.repeat)return;
     const i="BRAM".indexOf(event.key.toUpperCase());
@@ -700,7 +762,7 @@ function bind(){
   art.onlostpointercapture=()=>{
     const i=pointer.held;
     if(scene===3&&abs(pointer.x-pointer.startX)<5)rotation+=.2;
-    if(scene===0&&i>=0&&Math.hypot(letters[i].x,letters[i].y)<6)kick(i);
+    if(scene===0&&i>=0&&Math.hypot(pointer.x-pointer.startX,pointer.y-pointer.startY)<8)kick(i);
     pointer.held=-1;
   };
   art.onpointerleave=()=>{pointer.x=pointer.y=-500;};

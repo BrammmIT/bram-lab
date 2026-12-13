@@ -48,11 +48,13 @@ const D={
 'stage.sound.off':{nl:'Geluid uit',it:'Audio spento',en:'Sound off'},
 'stage.poster':{nl:'Poster',it:'Poster',en:'Poster'},
 'stage.poster.title':{nl:'Maak een poster van dit moment',it:'Crea un poster di questo momento',en:'Make a poster of this moment'},
-'stage.hint':{nl:'Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt',
-  it:'Clicca o tocca per uno spruzzo · trascina per giocare · digita le lettere · spazio per la pausa · Invio per il remix',
-  en:'Click or tap for a splash · drag to play · type the letters · space pauses · Enter remixes'},
+'stage.hint':{nl:'Klik of tik voor een spetter · sleep om te spelen · typ de letters · spatie pauzeert · Enter remixt · P maakt een poster',
+  it:'Clicca o tocca per uno spruzzo · trascina per giocare · digita le lettere · spazio per la pausa · Invio per il remix · P crea un poster',
+  en:'Click or tap for a splash · drag to play · type the letters · space pauses · Enter remixes · P makes a poster'},
 'stage.canvas':{nl:'Interactief typografie-canvas',it:'Tela tipografica interattiva',en:'Interactive type canvas'},
 'toast.making':{nl:'Poster wordt gemaakt…',it:'Creazione del poster…',en:'Making your poster…'},
+'photo.hint':{nl:'Kies je moment: klik of tik op het beeld · Esc annuleert',it:"Scegli il momento: clicca o tocca l'immagine · Esc per annullare",en:'Pick your moment: click or tap the image · Esc cancels'},
+'photo.key':{nl:'Poster van dit moment',it:'Poster di questo momento',en:'Poster of this moment'},
 'toast.saved':{nl:'Poster opgeslagen',it:'Poster salvato',en:'Poster saved'},
 'toast.failed':{nl:'Opslaan lukte niet',it:'Salvataggio non riuscito',en:"Couldn't save"},
 'mode.deeltjes':{nl:'Deeltjes',it:'Particelle',en:'Particles'},
@@ -101,7 +103,7 @@ const D={
 'exp.keys.space':{nl:'Spatie',it:'Spazio',en:'Space'},
 'exp.keys.spaceDo':{nl:'Start of stop de reeks',it:'Avvia o ferma la sequenza',en:'Start or stop the sequence'},
 'exp.keys.enterDo':{nl:'Remix de compositie',it:'Remixa la composizione',en:'Remix the composition'},
-'exp.about2':{nl:'Met de downloadknop maak je van dit moment een poster.',it:'Con il pulsante di download trasformi questo momento in un poster.',en:'The download button turns this moment into a poster.'},
+'exp.about2':{nl:'Met de downloadknop maak je een poster: klik daarna op het beeld op het moment dat je wilt bewaren.',it:"Con il pulsante di download crei un poster: poi clicca sull'immagine nel momento che vuoi conservare.",en:'The download button makes a poster: then click the image at the moment you want to keep.'},
 'exp.caught':{nl:'{n} gevangen',it:'{n} presi',en:'{n} caught'},
 'exp.soundRings':{nl:'Zet geluid aan en tik op de ringen',it:"Attiva l'audio e tocca gli anelli",en:'Turn on sound and tap the rings'},
 'exp.names':{
@@ -109,9 +111,9 @@ const D={
   it:['Aria','Peluche','Turbo','Tipografia','Marea','Cosmo','Riviera','Versi','Carillon','Giardino notturno'],
   en:['Air','Fluff','Turbo','Press','Tide','Cosmos','Riviera','Verse','Music box','Night garden']},
 'exp.hints':{
-  nl:['Sleep de letters uit elkaar','Tik de letters aan','Houd ingedrukt voor turbo','Sleep om de drukpers te draaien','Tik om een golf te maken','Houd vast om de sterren los te laten','Sleep van dag naar nacht','Tik op een regel voor een ander vers','Tik op de ringen voor je eigen ritme','Schilder met licht'],
-  it:['Trascina le lettere per separarle','Tocca le lettere','Tieni premuto per il turbo','Trascina per far girare la tipografia','Tocca per creare un’onda','Tieni premuto per liberare le stelle','Trascina dal giorno alla notte','Tocca un verso per cambiarlo','Tocca gli anelli per il tuo ritmo','Dipingi con la luce'],
-  en:['Drag the letters apart','Tap the letters','Hold for turbo','Drag to turn the press','Tap to make a wave','Hold to set the stars free','Drag from day to night','Tap a line for a new verse','Tap the rings for your own rhythm','Paint with light']},
+  nl:['Sleep de letters, of prik ze lek met drie tikken','Tik de letters aan','Houd ingedrukt voor turbo','Sleep om de drukpers te draaien','Tik om een golf te maken','Houd vast om de sterren los te laten','Sleep van dag naar nacht','Tik op een regel voor een ander vers','Tik op de ringen voor je eigen ritme','Schilder met licht'],
+  it:['Trascina le lettere o bucale con tre tocchi','Tocca le lettere','Tieni premuto per il turbo','Trascina per far girare la tipografia','Tocca per creare un’onda','Tieni premuto per liberare le stelle','Trascina dal giorno alla notte','Tocca un verso per cambiarlo','Tocca gli anelli per il tuo ritmo','Dipingi con la luce'],
+  en:['Drag the letters, or pop them with three taps','Tap the letters','Hold for turbo','Drag to turn the press','Tap to make a wave','Hold to set the stars free','Drag from day to night','Tap a line for a new verse','Tap the rings for your own rhythm','Paint with light']},
 /* Vers: elke regel begint met B, R, A of M. Zes keuzes per regel; elke combinatie moet lezen. */
 'exp.verses':{
   nl:[["Boven de daken","Bij de vuurtoren","Buiten de tijd","Boven Sanremo","Bij laagwater","Binnen in een schelp"],
