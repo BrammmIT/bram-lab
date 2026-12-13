@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>RAFAELA — Tijdlijn 2012–2026</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%23ff3b1f%22/%3E%3Ctext x=%2232%22 y=%2248%22 font-family=%22Impact,sans-serif%22 font-size=%2244%22 text-anchor=%22middle%22 fill=%22%23fff4e0%22%3ER%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"TL Anton";src:url(../fonts/Anton-Regular.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"TL Grotesk";src:url(../fonts/SpaceGrotesk-Variable.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"TL Serif";src:url(../fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+:root{--bg:#f6efe2;--ink:#1d1a2b;--soft:#6c6473;--it:#1f8a4c;--it2:#d8352a;--nl:#f26a1b;--nl2:#1d4fa3;--card:#fffaf1}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"TL Grotesk",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,44px)}
+.home{display:flex;align-items:center;gap:.4em;color:inherit;text-decoration:none;font-family:"TL Anton",Impact,sans-serif;font-size:26px;letter-spacing:.02em}
+.home .back{font-family:"TL Grotesk";font-size:.62em;opacity:.55;transition:transform .2s,opacity .2s}
+.home:hover .back{opacity:1;transform:translateX(-3px)}
+.bram-lang{display:flex;gap:2px}
+.bram-lang button{border:0;background:none;font:600 12px "TL Grotesk";color:var(--soft);padding:6px 7px;border-radius:6px;cursor:pointer;letter-spacing:.06em}
+.bram-lang button[aria-pressed=true]{color:var(--ink);background:#0000000d}
+.intro{padding:0 clamp(16px,4vw,44px);display:grid;grid-template-columns:1fr auto;align-items:end;gap:12px}
+.intro h1{font-family:"TL Serif",Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(22px,3vw,34px);line-height:1.1}
+.intro p{color:var(--soft);font-size:14px;max-width:46ch;margin-top:6px}
+.year{font-family:"TL Anton",Impact,sans-serif;font-size:clamp(84px,16vw,210px);line-height:.82;letter-spacing:-.01em;text-align:right;position:relative;height:1em;min-width:3.2ch}
+.year span{position:absolute;right:0;bottom:0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .4s}
+.year span.out{opacity:0}
+main{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,2.5vw,32px);padding:18px clamp(16px,4vw,44px) 150px}
+.lane h2{display:flex;align-items:center;gap:10px;font:700 13px "TL Grotesk";letter-spacing:.14em;text-transform:uppercase;margin-bottom:12px}
+.flag{width:28px;height:18px;border-radius:3px;display:flex;overflow:hidden;box-shadow:0 0 0 1px #0002}
+.flag i{flex:1}
+.flag.v{flex-direction:column}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,1.6vw,20px)}
+.card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 1px 0 #0000000d,0 14px 30px -18px #3a2a1a55;display:flex;flex-direction:column;opacity:0;transform:translateY(18px) scale(.98);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+.card.in{opacity:1;transform:none}
+.card figure{aspect-ratio:4/3;background:#e9dfcc;overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 6s ease-out}
+.card:hover img{transform:scale(1.05)}
+.card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.month{font:600 11px "TL Grotesk";letter-spacing:.14em;text-transform:uppercase}
+.it .month{color:var(--it)}.nl .month{color:var(--nl)}
+.card h3{font:700 clamp(16px,1.5vw,19px)/1.18 "TL Grotesk"}
+.card p{font-size:14px;line-height:1.45;color:#3b3546}
+.card a.src{margin-top:auto;padding-top:6px;font-size:12px;color:var(--soft);text-decoration:none;align-self:flex-start;border-bottom:1px solid #0002}
+.card a.src:hover{color:var(--ink)}
+/* tijdbalk */
+.ruler{position:fixed;left:0;right:0;bottom:0;padding:14px clamp(16px,4vw,44px) 18px;background:linear-gradient(#f6efe200,var(--bg) 35%);user-select:none;-webkit-user-select:none;touch-action:none}
+.track{position:relative;height:58px;cursor:grab}
+.track:active{cursor:grabbing}
+.line{position:absolute;left:0;right:0;top:22px;height:2px;background:#1d1a2b22;border-radius:2px}
+.fill{position:absolute;left:0;top:22px;height:2px;background:var(--ink);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.tick{position:absolute;top:0;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;cursor:pointer;color:var(--soft);font:600 12px "TL Grotesk";padding:0 2px}
+.tick i{width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid #1d1a2b55;margin-top:16px;transition:all .3s}
+.tick.past i{background:var(--ink);border-color:var(--ink)}
+.tick[aria-current=true]{color:var(--ink)}
+.tick[aria-current=true] i{width:20px;height:20px;margin-top:12px;background:var(--nl);border-color:var(--ink);box-shadow:0 0 0 4px #f26a1b33}
+.nav{position:fixed;bottom:86px;right:clamp(16px,4vw,44px);display:flex;gap:8px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:18px;cursor:pointer;box-shadow:0 8px 20px -10px #000a}
+.nav button:disabled{opacity:.25;cursor:default}
+.hint{position:fixed;bottom:96px;left:clamp(16px,4vw,44px);font-size:12px;color:var(--soft)}
+@media (max-width:980px){main{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr}
+  .intro{grid-template-columns:1fr}.year{text-align:left}.year span{left:0;right:auto}
+  .tick{font-size:0}.tick:nth-child(4n+3),.tick[aria-current=true]{font-size:11px}
+  .hint{display:none}.nav{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="home" href="../" data-i18n-attr="title=tl.back,aria-label=tl.back"><span class="back" aria-hidden="true">←</span>RAFAELA</a>
+  <div id="lang"></div>
+</header>
+<section class="intro">
+  <div>
+    <h1 data-i18n="tl.title">De wereld van 2012 tot 2026</h1>
+    <p data-i18n="tl.sub">Elk jaar twee momenten uit Italië en twee uit Nederland. Sleep over de tijdlijn of gebruik de pijltjes.</p>
+  </div>
+  <div class="year" aria-live="polite"><span id="year">2012</span></div>
+</section>
+<main>
+  <section class="lane it"><h2><span class="flag"><i style="background:#1f8a4c"></i><i style="background:#fff"></i><i style="background:#d8352a"></i></span><span data-i18n="tl.it">Italië</span></h2><div class="cards" id="it"></div></section>
+  <section class="lane nl"><h2><span class="flag v"><i style="background:#c8102e"></i><i style="background:#fff"></i><i style="background:#1d4fa3"></i></span><span data-i18n="tl.nl">Nederland</span></h2><div class="cards" id="nl"></div></section>
+</main>
+<div class="hint" data-i18n="tl.keys">← → of sleep</div>
+<div class="nav"><button id="prev" data-i18n-attr="aria-label=tl.prev">←</button><button id="next" data-i18n-attr="aria-label=tl.next">→</button></div>
+<div class="ruler"><div class="track" id="track"><div class="line"></div><div class="fill" id="fill"></div></div></div>
+<script src="../engine/i18n.js"></script>
+<script src="data.js"></script>
+<script>
+(()=>{
+const I=window.BramI18n;
+I.add({
+ 'tl.title':{nl:'De wereld van 2012 tot 2026',it:'Il mondo dal 2012 al 2026',en:'The world from 2012 to 2026'},
+ 'tl.sub':{nl:'Elk jaar twee momenten uit Italië en twee uit Nederland. Sleep over de tijdlijn of gebruik de pijltjes.',it:"Ogni anno due momenti dall'Italia e due dai Paesi Bassi. Trascina sulla linea del tempo o usa le frecce.",en:'Each year, two moments from Italy and two from the Netherlands. Drag along the timeline or use the arrows.'},
+ 'tl.it':{nl:'Italië',it:'Italia',en:'Italy'},
+ 'tl.nl':{nl:'Nederland',it:'Paesi Bassi',en:'Netherlands'},
+ 'tl.back':{nl:'Terug naar RAFAELA',it:'Torna a RAFAELA',en:'Back to RAFAELA'},
+ 'tl.keys':{nl:'← → of sleep',it:'← → o trascina',en:'← → or drag'},
+ 'tl.prev':{nl:'Vorig jaar',it:'Anno precedente',en:'Previous year'},
+ 'tl.next':{nl:'Volgend jaar',it:'Anno successivo',en:'Next year'},
+ 'tl.src':{nl:'Lees meer',it:'Per saperne di più',en:'Read more'},
+ 'tl.page':{nl:'RAFAELA — Tijdlijn 2012–2026',it:'RAFAELA — Linea del tempo 2012–2026',en:'RAFAELA — Timeline 2012–2026'}
+});
+const D=window.TIJDLIJN, YEARS=[...new Set(D.map(e=>e.y))].sort();
+const $=id=>document.getElementById(id), track=$("track");
+let idx=0;
+YEARS.forEach((y,i)=>{
+  const b=document.createElement("button");b.className="tick";b.style.left=(i/(YEARS.length-1)*100)+"%";
+  b.innerHTML="<i></i>"+y;b.onclick=()=>go(i);b.setAttribute("aria-label",y);track.append(b);
+});
+const month=m=>new Intl.DateTimeFormat(I.lang==="nl"?"nl-NL":I.lang==="it"?"it-IT":"en-GB",{month:"long"}).format(new Date(2020,m-1,1));
+function card(e,k){
+  const a=document.createElement("article");a.className="card";
+  a.innerHTML='<figure><img alt="" loading="lazy" src="img/'+e.id+'.webp"></figure><div class="body"><span class="month"></span><h3></h3><p></p><a class="src" target="_blank" rel="noopener"></a></div>';
+  a.querySelector(".month").textContent=month(e.m)+" "+e.y;
+  a.querySelector("h3").textContent=I.pick(e.t);
+  a.querySelector("p").textContent=I.pick(e.d);
+  const s=a.querySelector(".src");s.href=e.src;s.textContent=I.t("tl.src")+" ↗";
+  setTimeout(()=>a.classList.add("in"),60+k*90);
+  return a;
+}
+function render(){
+  const y=YEARS[idx];
+  for(const c of ["it","nl"]){
+    const box=$(c);box.innerHTML="";
+    D.filter(e=>e.y===y&&e.c===c).sort((a,b)=>a.m-b.m).forEach((e,k)=>box.append(card(e,k+(c==="nl"?2:0))));
+  }
+  [...track.querySelectorAll(".tick")].forEach((t,i)=>{t.classList.toggle("past",i<idx);t.setAttribute("aria-current",i===idx)});
+  $("fill").style.width=(idx/(YEARS.length-1)*100)+"%";
+  $("prev").disabled=idx===0;$("next").disabled=idx===YEARS.length-1;
+  document.title=I.t("tl.page");
+  try{history.replaceState(null,"","#"+y)}catch(_){}
+  // preload next year
+  const n=YEARS[idx+1];if(n)D.filter(e=>e.y===n).forEach(e=>{const im=new Image();im.src="img/"+e.id+".webp"});
+}
+function setYear(dir){
+  const el=$("year"),old=el.textContent,ny=String(YEARS[idx]);
+  if(old===ny)return;
+  const box=el.parentNode,nx=document.createElement("span");nx.textContent=ny;el.removeAttribute("id");nx.id="year";
+  nx.style.transform="translateY("+(dir>0?"60%":"-60%")+")";nx.style.opacity=0;box.append(nx);
+  requestAnimationFrame(()=>{nx.style.transform="";nx.style.opacity=1;el.style.transform="translateY("+(dir>0?"-60%":"60%")+")";el.classList.add("out")});
+  setTimeout(()=>el.remove(),560);
+}
+function go(i){i=Math.max(0,Math.min(YEARS.length-1,i));if(i===idx&&track.dataset.ready)return;const d=i-idx;idx=i;track.dataset.ready=1;setYear(d);render();if(scrollY>160)scrollTo({top:0,behavior:"smooth"})}
+$("prev").onclick=()=>go(idx-1);$("next").onclick=()=>go(idx+1);
+addEventListener("keydown",e=>{if(e.key==="ArrowLeft")go(idx-1);if(e.key==="ArrowRight")go(idx+1)});
+// slepen over de tijdbalk
+let drag=false;
+const at=x=>{const r=track.getBoundingClientRect();return Math.round((x-r.left)/r.width*(YEARS.length-1))};
+track.addEventListener("pointerdown",e=>{drag=true;track.setPointerCapture(e.pointerId);go(at(e.clientX))});
+track.addEventListener("pointermove",e=>{if(drag)go(at(e.clientX))});
+track.addEventListener("pointerup",()=>drag=false);
+// vegen op telefoon
+let sx=null;
+addEventListener("touchstart",e=>{if(!e.target.closest(".ruler"))sx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)>70)go(idx+(dx<0?1:-1))},{passive:true});
+I.switcher($("lang"));I.apply();I.onChange(()=>{I.apply();render()});
+const h=parseInt(location.hash.slice(1));
+idx=Math.max(0,YEARS.indexOf(h));$("year").textContent=YEARS[idx];render();track.dataset.ready=1;
+})();
+</script>
+</body>
+</html>

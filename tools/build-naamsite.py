@@ -48,6 +48,8 @@ def main(name, out):
     for f in POSTER_FONTS:
         shutil.copy(ROOT / "fonts" / f, out / "fonts" / f)
     shutil.copy(src / "config.js", out / "config.js")
+    if (src / "tijdlijn").is_dir():         # extra pagina's van de naamsite
+        shutil.copytree(src / "tijdlijn", out / "tijdlijn", ignore=shutil.ignore_patterns("*.json"))
     for extra in src.iterdir():
         if extra.name not in ("config.js",) and extra.is_file():  # o.a. CNAME
             shutil.copy(extra, out / extra.name)
@@ -61,6 +63,12 @@ def main(name, out):
                   f'<meta name="description" content="{word} in beweging.">\n<meta name="robots" content="noindex,nofollow">', html)
     html = re.sub(r'<h1><a href="../../".*?</a></h1>',
                   f'<h1><span class="home"><span id="mark" aria-hidden="true"></span>{word}</span></h1>', html, flags=re.S)
+    if (src / "tijdlijn").is_dir():
+        html = html.replace('<div id="lang"></div>',
+            '<a class="tl-link" href="tijdlijn/" data-i18n="exp.timeline">Tijdlijn</a>\n<div id="lang"></div>')
+        html = html.replace("</head>", "<style>.tl-link{font:600 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;"
+            "color:inherit;text-decoration:none;padding:8px 12px;border-radius:99px;border:1.5px solid currentColor;opacity:.85}"
+            ".tl-link:hover{opacity:1}@media(max-width:600px){.tl-link{padding:6px 8px;font-size:10px}}</style>\n</head>")
     html = re.sub(r"%3EB%3C/text%3E", f"%3E{word[0]}%3C/text%3E", html)
     if True:
         html = re.sub(r'<link rel="preload" as="image" href="deep.webp">\n?', "", html)
