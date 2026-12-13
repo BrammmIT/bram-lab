@@ -5,14 +5,14 @@ window.EXPERIMENTS = [
     id: "in-beweging",
     name: { nl: "In beweging", it: "In movimento", en: "In motion" },
     desc: {
-      nl: "Tien werelden: BRAM als rotskust van de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen, vacht, chroom, drukpers, gelei en sterren.",
-      it: "Dieci mondi: BRAM come scogliera della Riviera, una poesia, un carillon, un giardino notturno, palloncini, pelo, cromo, tipografia, gelatina e stelle.",
-      en: "Ten worlds: BRAM as a Riviera clifftop, a poem, a music box, a night garden, balloons, fur, chrome, a press, jelly and stars."
+      nl: "Vijftien werelden: sonar in de diepzee, een mobiel, een sneltrein vol letters, een rozet, een zwerm, de Riviera, een gedicht, een speeldoos, een nachttuin, ballonnen en meer.",
+      it: "Quindici mondi: sonar negli abissi, un mobile, un rapido pieno di lettere, una rosetta, uno stormo, la Riviera, una poesia, un carillon, un giardino notturno, palloncini e altro.",
+      en: "Fifteen worlds: sonar in the deep sea, a mobile, an express train full of letters, a rosette, a flock, the Riviera, a poem, a music box, a night garden, balloons and more."
     },
     href: "experimenten/in-beweging/",
-    img: "experimenten/in-beweging/day.webp",
+    img: "experimenten/in-beweging/deep.webp",
     cover: true,
-    bg: "#102239",
+    bg: "#052433",
     ink: "#ffffff"
   }
 ];

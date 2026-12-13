@@ -8,8 +8,8 @@
      S.ambient('riviera');                         // sfeerlaag, kruislings overvloeien
      S.param('riviera', 'dusk', .8);               // sfeer bijsturen (dag → nacht)
      S.samples({ 'amb:riviera': 'sounds/riviera.mp3', 'pop': 'sounds/pop.mp3' });
-   Instrumenten: pluck, bell, marimba, tine, squeak, pop, drip, clack, whoosh, blip, glint, soft
-   Sferen: wind, engine, press, bubbles, space, riviera, crickets */
+   Instrumenten: pluck, bell, marimba, tine, squeak, pop, drip, clack, whoosh, blip, glint, soft, sonar
+   Sferen: wind, engine, press, bubbles, space, riviera, crickets, deep, train, birds */
 (function(){
 const SCALES={
   major:[0,2,4,7,9,12,14,16],          // majeur pentatonisch
@@ -96,6 +96,7 @@ function create(){
       const ring=out(o.x,.3);env(ring,t+.01,.002,.05*o.vel,.4);osc('square',f*2,t+.01,.45,ring)},
     whoosh(f,t,o){const g=out(o.x,.4);env(g,t,.12,.25*o.vel,.5);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=1.4;
       bp.frequency.setValueAtTime(300,t);bp.frequency.exponentialRampToValueAtTime(2400,t+.35);noiseSrc(.7,t,bp);bp.connect(g)},
+    sonar(f,t,o){[0,.38].forEach((d,k)=>{const g=out(o.x,.75);env(g,t+d,.004,(k?.05:.2)*o.vel,1.6);const v=osc('sine',f*2,t+d,1.7,g);v.frequency.exponentialRampToValueAtTime(f*1.94,t+d+1.2)})},
     blip(f,t,o){const g=out(o.x,.1);env(g,t,.001,.12*o.vel,.09);const v=osc('square',f*2,t,.1,g);v.frequency.setValueAtTime(f*3,t+.03);v.frequency.setValueAtTime(f*1.5,t+.06)}
   };
 
@@ -123,6 +124,17 @@ function create(){
       let alive=true;h.stop=()=>{alive=false};
       const chirp=()=>{if(!alive)return;const t=ctx.currentTime;for(let k=0;k<3;k++){const g=ctx.createGain();g.connect(cri);env(g,t+k*.06,.005,.08,.04);osc('sine',4400,t+k*.06,.06,g)}setTimeout(chirp,rnd(500,900))};chirp();
       h.dusk=v=>{const t=ctx.currentTime;cic.gain.setTargetAtTime(.02*(1-v),t,.3);cri.gain.setTargetAtTime(v,t,.3)}},
+    deep(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lfo(.06,90,lp.frequency,220);noiseSrc(4,ctx.currentTime,lp,true);
+      const g=ctx.createGain();g.gain.value=.07;lp.connect(g).connect(bus);AMB.space(bus);
+      let alive=true;h.stop=()=>{alive=false};const b=()=>{if(!alive)return;I.drip(hz(60+Math.floor(rnd(0,10))),ctx.currentTime,{x:rnd(.2,.8),vel:.08});setTimeout(b,rnd(900,2600))};b()},
+    train(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=140;noiseSrc(4,ctx.currentTime,lp,true);
+      const g=ctx.createGain();g.gain.value=.12;lp.connect(g).connect(bus);
+      let alive=true;h.stop=()=>{alive=false};
+      const clack=()=>{if(!alive)return;const t=ctx.currentTime;[0,.13].forEach(d=>{const gg=ctx.createGain();gg.connect(bus);env(gg,t+d,.002,.12,.09);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=2;noiseSrc(.1,t+d,bp);bp.connect(gg)});setTimeout(clack,rnd(820,900))};clack()},
+    birds(bus,h){AMB.wind(bus);let alive=true;h.stop=()=>{alive=false};
+      const chirp=()=>{if(!alive)return;const t=ctx.currentTime,x=rnd(.1,.9),n=1+Math.floor(rnd(0,3));
+        for(let k=0;k<n;k++){const g=out(x,.35);env(g,t+k*.09,.005,.05,.07);const v=osc('sine',rnd(2600,3400),t+k*.09,.09,g);v.frequency.exponentialRampToValueAtTime(rnd(3600,4400),t+k*.09+.06)}
+        setTimeout(chirp,rnd(400,1500))};chirp()},
     crickets(bus,h){let alive=true;h.stop=()=>{alive=false};
       const chirp=()=>{if(!alive)return;const t=ctx.currentTime,x=rnd(.1,.9);for(let k=0;k<3;k++){const g=out(x,.4);env(g,t+k*.055,.004,.035,.035);osc('sine',rnd(4300,4700),t+k*.055,.05,g)}setTimeout(chirp,rnd(250,700))};chirp();
       AMB.wind(bus)}
@@ -137,7 +149,7 @@ function create(){
     const h={bus};
     if(bufs['amb:'+name]){
       // opname als sfeerlaag; met een '-night'-variant schuiven dag en nacht in elkaar over (param 'dusk')
-      const loop=(b,v)=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;const g=ctx.createGain();g.gain.value=v;s.connect(g).connect(bus);s.start();return {s,g}};
+      const loop=(b,v)=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=Math.max(.1,b.duration-.06);const g=ctx.createGain();g.gain.value=v;s.connect(g).connect(bus);s.start(0,.06);return {s,g}};
       const day=loop(bufs['amb:'+name],.6),night=bufs['amb:'+name+'-night']?loop(bufs['amb:'+name+'-night'],0):null;
       h.stop=()=>{day.s.stop();night&&night.s.stop()};
       if(night)h.dusk=v=>{const t=ctx.currentTime;day.g.gain.setTargetAtTime(.6*(1-v),t,.3);night.g.gain.setTargetAtTime(.6*v,t,.3)};

@@ -30,6 +30,11 @@ Al overgenomen in de motor: geluid, poster opslaan, remix.
 
 **Kernles:** van *spelen met* BRAM naar *maken met* BRAM. De beste scènes laten de bezoeker iets eigens achterlaten: een vers, een ritme, een beeld.
 
+## Geluid
+
+Twee lagen (`engine/sound.js`): **synthese** voor elke tik (eigen instrument, toonladder en positie per scène, nooit twee keer gelijk) en **opnames** voor sfeer en karakter (ElevenLabs, in `experimenten/in-beweging/sounds/`). Een opname vervangt de synthese zodra hij in `SAMPLES` staat; ontbreekt hij, dan klinkt de synthese.
+Opnames zijn bewerkt tot naadloze loops van 18 s (2 s gelijkvermogen-overvloei) en op gelijk niveau gebracht.
+
 ## Backlog
 
 Gesorteerd op hefboom (impact per uur werk).
