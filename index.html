@@ -307,7 +307,7 @@ function route(){
   setPanel(isLab&&innerWidth>700);
   if(isLab)renderLab();
   setAuto(!reduced);
-  eng.set({...cfg,resetMode:true,resetPalette:true}).then(()=>eng.start());
+  eng.set({...cfg,resetMode:true,resetPalette:true}).then(()=>{eng.start();const one=eng.modeCount<2;['prev','next','auto'].forEach(id=>$(id).classList.toggle('hide',one));$('prog').style.display=one?'none':''});
 }
 let curTheme=null;
 I.switcher($('langHub'));I.switcher($('langStage'));I.apply();

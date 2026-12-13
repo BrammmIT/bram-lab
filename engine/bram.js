@@ -15,7 +15,17 @@ const LOCAL={
   'EB Garamond':[['EBGaramond-Variable.woff2',{weight:'400 800'}]],
   'Playfair Display':[['PlayfairDisplay-Variable.woff2',{weight:'400 900'}]],
   'Pacifico':[['Pacifico-Regular.woff2',{}]],
-  'Inter':[['Inter-Variable.woff2',{weight:'100 900'}]]
+  'Inter':[['Inter-Variable.woff2',{weight:'100 900'}]],
+  'EB Garamond Italic':[['EBGaramond-Italic-Variable.woff2',{weight:'400 800',style:'italic'}]],
+  'Cinzel':[['Cinzel-Variable.woff2',{weight:'400 900'}]],
+  'Uncial Antiqua':[['UncialAntiqua-Regular.woff2',{}]],
+  'Libre Baskerville':[['LibreBaskerville-Variable.woff2',{weight:'400 700'}]],
+  'Alfa Slab One':[['AlfaSlabOne-Regular.woff2',{}]],
+  'Rye':[['Rye-Regular.woff2',{}]],
+  'Poiret One':[['PoiretOne-Regular.woff2',{}]],
+  'Jost':[['Jost-Variable.woff2',{weight:'100 900'}]],
+  'Silkscreen':[['Silkscreen-Regular.woff2',{}]],
+  'Roboto Flex':[['RobotoFlex-Variable.woff2',{weight:'100 1000'}]]
 };
 function loadFont(family){
   if(fontCache[family])return fontCache[family];
@@ -50,14 +60,26 @@ const NOTES=[196,220,261.63,293.66,329.63,392,440,523.25];
 
 /* ---------- typografie: hulpfuncties ---------- */
 const TYPO_ERAS=[
-  {fam:'UnifrakturMaguntia',w:400,year:1455,key:'fraktur',label:'Fraktur'},
-  {fam:'EB Garamond',w:700,year:1530,key:'garalde',label:'Garalde'},
-  {fam:'Playfair Display',w:900,year:1784,key:'didone',label:'Didone'},
-  {fam:'Pacifico',w:400,year:1952,key:'script',label:'Script'},
-  {fam:'Inter',w:900,year:1957,key:'grotesk',label:'Grotesk'}
+  {key:'roman',year:113,fam:'Cinzel',w:700,label:'Romeinse kapitaal'},
+  {key:'uncial',year:600,fam:'Uncial Antiqua',w:400,label:'Unciaal'},
+  {key:'gothic',year:1455,fam:'UnifrakturMaguntia',w:400,label:'Gotisch'},
+  {key:'italic',year:1501,fam:'EB Garamond Italic',w:600,style:'italic',label:'Cursief'},
+  {key:'garalde',year:1530,fam:'EB Garamond',w:700,label:'Garalde'},
+  {key:'transitional',year:1757,fam:'Libre Baskerville',w:700,label:'Overgangsletter'},
+  {key:'didone',year:1784,fam:'Playfair Display',w:900,label:'Didone'},
+  {key:'slab',year:1815,fam:'Alfa Slab One',w:400,label:'Egyptienne'},
+  {key:'woodtype',year:1850,fam:'Rye',w:400,label:'Houtletter'},
+  {key:'deco',year:1925,fam:'Poiret One',w:400,label:'Art deco'},
+  {key:'geometric',year:1927,fam:'Jost',w:600,label:'Geometrisch'},
+  {key:'script',year:1942,fam:'Pacifico',w:400,label:'Penseelschrift'},
+  {key:'grotesk',year:1957,fam:'Inter',w:900,label:'Neo-grotesk'},
+  {key:'pixel',year:1984,fam:'Silkscreen',w:400,label:'Pixel'},
+  {key:'variable',year:2016,fam:'Roboto Flex',w:1000,label:'Variabel'}
 ];
 const SDF_N=240;
+const TYPO_CACHE={};
 const typoT=(k,f)=>{if(window.BramI18n){const v=BramI18n.t(k);if(v!==k)return v}return f};
+function wrapText(g,text,maxW){const out=[];let line='';for(const w of String(text).split(' ')){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line);return out}
 const smooth01=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};
 function hexRGB(c){c=String(c||'#000').replace('#','');if(c.length===3)c=[...c].map(q=>q+q).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)||0)}
 /* afstandstransformatie (Felzenszwalb & Huttenlocher), in één dimensie en dan in twee */
@@ -76,9 +98,9 @@ function edt2d(g,N){
   for(let y=0;y<N;y++){for(let x=0;x<N;x++)f[x]=g[y*N+x];edt1d(f,d,v,z,N);for(let x=0;x<N;x++)g[y*N+x]=d[x]}
 }
 /* afstandsveld van één letter: negatief binnen, positief buiten (in pixels van het N×N-raster) */
-function glyphSDF(ch,fam,weight,N){
+function glyphSDF(ch,fam,weight,N,style){
   const c=document.createElement('canvas');c.width=c.height=N;const g=c.getContext('2d',{willReadFrequently:true});
-  const F=s=>`${weight} ${s}px "${fam}", serif`;
+  const F=s=>`${style||''} ${weight} ${s}px "${fam}", serif`.trim();
   g.font=F(100);const h=g.measureText('H').actualBoundingBoxAscent||70;let size=N*.5*100/h;
   g.font=F(size);let m=g.measureText(ch);let wd=(m.actualBoundingBoxLeft+m.actualBoundingBoxRight)||size*.6;
   const ht=(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent)||size*.7;
@@ -290,63 +312,82 @@ confetti:{name:'Confetti',
    overgang, ook als de vormen andere gaten of uitlopers hebben. */
 metamorfose:{name:'Metamorfose',quiet:true,
  init(){
-  const E=TYPO_ERAS;this.ready=false;this.T=this.T??.0;this.dir=1;this.idle=9;this.lt=0;this.jump=null;this.stop=-1;this.cache=this.cache||{};
-  this.word=WORD;
-  const key=WORD+'|'+E.map(e=>e.fam).join(',');
-  const build=()=>{
-    if(this.word!==WORD)return;
-    if(!this.cache[key])this.cache[key]=CH.map(ch=>E.map(e=>glyphSDF(ch,e.fam,e.w,SDF_N)));
-    this.fields=this.cache[key];this.imgs=CH.map(()=>({c:document.createElement('canvas'),t:-1,col:''}));this.ready=true;
+  const E=TYPO_ERAS;this.T=this.T??0;this.idle=0;this.lt=0;this.jump=null;this.stop=-1;this.hold=0;
+  this.word=WORD;const word=WORD,key=WORD;
+  TYPO_CACHE[key]=TYPO_CACHE[key]||CH.map(()=>E.map(()=>null));
+  this.fields=TYPO_CACHE[key];this.imgs=CH.map(()=>({c:document.createElement('canvas'),t:''}));
+  loadFont('Space Grotesk');loadFont('Instrument Serif');
+  // velden stap voor stap opbouwen, het tijdperk waar je bent eerst
+  const start=Math.round(this.T*(E.length-1)),order=E.map((_,k)=>k).sort((a,b)=>Math.abs(a-start)-Math.abs(b-start));
+  const next=()=>{
+    if(this.word!==word||!order.length)return;
+    const k=order.shift();
+    if(this.fields[0][k]){next();return}
+    loadFont(E[k].fam).then(()=>{
+      if(this.word!==word)return;
+      CH.forEach((ch,i)=>{this.fields[i][k]=glyphSDF(ch,E[k].fam,E[k].w,SDF_N,E[k].style)});
+      setTimeout(next,0);
+    },()=>setTimeout(next,0));
   };
-  Promise.all([...E.map(e=>loadFont(e.fam)),loadFont('Space Grotesk'),loadFont('Instrument Serif')]).then(build,build);
+  next();
  },
  draw(){
   bg();
   const now=t,dt=Math.min(.05,Math.max(0,now-this.lt));this.lt=now;
-  const E=TYPO_ERAS,n=CH.length,x0=W*.12,x1=W*.88,ty=H*.74;
-  // tijd sturen: slepen = scrubben, klik = volgend tijdperk, stil = langzaam heen en weer
+  const E=TYPO_ERAS,S=E.length-1,n=CH.length,narrow=W<700;
+  const x0=W*(narrow?.07:.1),x1=W*(narrow?.93:.9),ty=H*(narrow?.76:.8);
+  const toT=k=>k/S;
+  // tijd: slepen = scrubben, klik = volgend tijdperk, lang stil = rondleiding langs de tijdperken
   if(M.down){const tg=Math.max(0,Math.min(1,(M.x-x0)/(x1-x0)));this.T+=(tg-this.T)*Math.min(1,dt*10);this.idle=0;this.jump=null}
-  else if(this.jump!=null){this.T+=(this.jump-this.T)*Math.min(1,dt*4);if(Math.abs(this.jump-this.T)<.002){this.T=this.jump;this.jump=null;this.idle=0}}
-  else{this.idle+=dt;if(this.idle>2.5){this.T+=this.dir*dt*.035;if(this.T>1){this.T=1;this.dir=-1}if(this.T<0){this.T=0;this.dir=1}}}
-  const st=Math.round(this.T*(E.length-1));
-  if(Math.abs(this.T*(E.length-1)-st)<.06&&st!==this.stop){this.stop=st;tone(st)}
+  else if(this.jump!=null){this.T+=(this.jump-this.T)*Math.min(1,dt*3);if(Math.abs(this.jump-this.T)<.001){this.T=this.jump;this.jump=null;this.hold=0}}
+  else{this.idle+=dt;this.hold+=dt;
+    if(this.idle>15&&this.hold>9){const k=Math.round(this.T*S)+1;this.jump=toT(k>S?0:k)}}
+  const u=this.T*S,near=Math.round(u);
+  if(Math.abs(u-near)<.08&&near!==this.stop){this.stop=near;tone(near%8)}
   // letters
-  const L=Math.min(H*.6,W*.92/(n*.6+.42)),cellW=L*.6,cy=H*.4,startX=W/2-cellW*n/2;
-  if(!this.ready){x.fillStyle=C[1];x.globalAlpha=.4;word(Math.min(W,H)*.2,W/2,cy,C[1]);x.globalAlpha=1}
-  else{
-    const ink=hexRGB(C[1]);
-    for(let i=0;i<n;i++){
-      // letters veranderen iets na elkaar, behalve aan de uiteinden van de tijdlijn
-      const tt=Math.max(0,Math.min(1,this.T+(i-(n-1)/2)*.07*Math.sin(Math.PI*this.T)));
-      const u=tt*(E.length-1),k=Math.min(E.length-2,Math.floor(u)),fr=u-k,f=smooth01((fr-.12)/.76);
-      const im=this.imgs[i],R=Math.max(64,Math.min(360,Math.round(L*D)));
-      const key=(k+f).toFixed(3)+'|'+R,col=C[1];
-      if(im.t!==key||im.col!==col){renderBlend(im.c,this.fields[i][k],this.fields[i][k+1],f,R,ink);im.t=key;im.col=col}
-      x.drawImage(im.c,startX+i*cellW+cellW/2-L/2,cy-L/2,L,L);
-    }
+  const L=Math.min(H*(narrow?.36:.44),W*.94/(n*.6+.42)),cellW=L*.6,cy=H*(narrow?.5:.47),startX=W/2-cellW*n/2;
+  const ink=hexRGB(C[1]);
+  for(let i=0;i<n;i++){
+    // tussen twee tijdperken golven de letters na elkaar; op een tijdperk staan ze alle vier zuiver
+    const fr=u-Math.floor(u),v=Math.max(0,Math.min(S,u+(i-(n-1)/2)*.32*Math.sin(Math.PI*fr)));let k=Math.min(S-1,Math.floor(v)),f=smooth01((v-k-.15)/.7);
+    let A=this.fields[i][k],B=this.fields[i][k+1];
+    if(!A&&!B)continue;if(!A){A=B;f=1}if(!B){B=A;f=0}
+    const im=this.imgs[i],R=Math.max(64,Math.min(360,Math.round(L*D))),key=k+':'+f.toFixed(3)+'|'+R+'|'+C[1]+(A===B?'s':'');
+    if(im.t!==key){renderBlend(im.c,A,B,f,R,ink);im.t=key}
+    x.drawImage(im.c,startX+i*cellW+cellW/2-L/2,cy-L/2,L,L);
   }
-  // tijdlijn
-  const fs=Math.max(12,Math.min(17,W*.012));
-  x.strokeStyle=C[1];x.globalAlpha=.85;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,ty);x.lineTo(x1,ty);x.stroke();
+  // tijdlijn: alle jaren, de naam alleen bij het actieve tijdperk (die staat in de kaart)
+  const fs=Math.max(12,Math.min(16,W*.0115));
+  x.strokeStyle=C[1];x.globalAlpha=.8;x.lineWidth=1.5;x.beginPath();x.moveTo(x0,ty);x.lineTo(x1,ty);x.stroke();
   x.textAlign='center';x.textBaseline='top';
-  E.forEach((e,i)=>{const px=x0+(x1-x0)*i/(E.length-1);
-    x.fillStyle=C[1];x.globalAlpha=.85;x.beginPath();x.arc(px,ty,5,0,7);x.fill();
-    x.font=`500 ${fs}px "Space Grotesk", sans-serif`;x.fillText(typoT('era.'+e.key,e.label),px,ty+14);
-    x.globalAlpha=.6;x.font=`italic ${fs*1.15}px "Instrument Serif", serif`;x.fillText(String(e.year),px,ty+14+fs*1.5)});
+  E.forEach((e,k)=>{const px=x0+(x1-x0)*k/S,on=k===near;
+    x.globalAlpha=on?1:.75;x.fillStyle=C[1];x.beginPath();x.arc(px,ty,on?6:4,0,7);x.fill();
+    if(!narrow||on||k%2===0){x.globalAlpha=on?1:.55;x.font=`italic ${fs*(on?1.25:1.05)}px "Instrument Serif", serif`;x.fillText(String(e.year),px,ty+12)}});
   x.globalAlpha=1;
   const kx=x0+(x1-x0)*this.T;
-  x.fillStyle=C[2];x.globalAlpha=.25;x.beginPath();x.arc(kx,ty,20,0,7);x.fill();x.globalAlpha=1;x.beginPath();x.arc(kx,ty,12,0,7);x.fill();
-  // jaartal en naam van het tijdperk
-  const u=this.T*(E.length-1),k=Math.min(E.length-2,Math.floor(u)),yr=Math.round(E[k].year+(E[k+1].year-E[k].year)*(u-k));
-  x.textAlign='right';x.textBaseline='alphabetic';x.fillStyle=C[1];
-  const topY=W<700?Math.max(H*.16,180):H*.16;
-  x.font=`italic ${Math.min(H*.09,W*.07)}px "Instrument Serif", serif`;x.fillText(String(yr),W*.94,topY);
-  x.textAlign='left';x.font=`500 ${fs}px "Space Grotesk", sans-serif`;x.globalAlpha=.7;
-  if(W<700){x.textBaseline='top';x.fillText(typoT('meta.hint','Sleep door de tijd · klik voor het volgende tijdperk'),W*.06,ty+fs*4.2);x.textBaseline='alphabetic'}
-  else x.fillText(typoT('meta.hint','Sleep door de tijd · klik voor het volgende tijdperk'),W*.06,topY);
-  x.globalAlpha=1;
+  x.fillStyle=C[2];x.globalAlpha=.25;x.beginPath();x.arc(kx,ty,20,0,7);x.fill();x.globalAlpha=1;x.beginPath();x.arc(kx,ty,11,0,7);x.fill();
+  // kaart met weetje, zichtbaar rond een tijdperk
+  const e=E[near],al=smooth01(1-Math.abs(u-near)*2.6);
+  const top=narrow?Math.max(H*.2,168):H*.13,lx=W*(narrow?.07:.06),maxW=narrow?W*.86:Math.min(W*.5,620);
+  const yr=Math.round(E[Math.min(S-1,Math.floor(u))].year+(E[Math.min(S,Math.floor(u)+1)].year-E[Math.min(S-1,Math.floor(u))].year)*(u-Math.min(S-1,Math.floor(u))));
+  x.textBaseline='alphabetic';x.fillStyle=C[1];
+  x.textAlign='right';x.font=`italic ${Math.min(H*.1,W*(narrow?.12:.075))}px "Instrument Serif", serif`;x.fillText(String(yr),W*(narrow?.93:.94),top+Math.min(H*.06,W*.05));
+  x.textAlign='left';
+  if(al>.02){
+    x.globalAlpha=al;
+    const big=Math.max(20,Math.min(34,W*.024));
+    x.font=`600 ${big}px "Space Grotesk", sans-serif`;x.fillText(typoT('era.'+e.key,e.label),lx,top+big*.9);
+    const bs=Math.max(14,Math.min(18,W*.0125));x.font=`400 ${bs}px "Space Grotesk", sans-serif`;
+    const lines=wrapText(x,typoT('fact.'+e.key,''),maxW).slice(0,narrow?5:4);
+    lines.forEach((ln,q)=>x.fillText(ln,lx,top+big*.9+bs*1.7+q*bs*1.45));
+    x.globalAlpha=al*.6;x.font=`500 ${bs*.85}px "Space Grotesk", sans-serif`;
+    x.fillText(typoT('meta.shown','Getoond in')+' '+e.fam.replace(' Italic',' (cursief)'),lx,top+big*.9+bs*1.7+lines.length*bs*1.45+bs*.6);
+    x.globalAlpha=1;
+  }
+  x.globalAlpha=.6;x.font=`500 ${fs}px "Space Grotesk", sans-serif`;x.textBaseline='top';
+  x.fillText(typoT('meta.hint','Sleep door de tijd · klik voor het volgende tijdperk'),x0,ty+fs*2.9);x.globalAlpha=1;x.textBaseline='alphabetic';
  },
- click(){const E=TYPO_ERAS,s=Math.floor(this.T*(E.length-1)+.02)+1;this.jump=s>=E.length?0:s/(E.length-1)}
+ click(){const S=TYPO_ERAS.length-1,k=Math.round(this.T*S)+1;this.jump=(k>S?0:k)/S;this.idle=0}
 },
 
 /* Spatiëring: de motor meet de witruimte tussen elk letterpaar (profielen op kapitaalhoogte, met
@@ -480,7 +521,7 @@ function frame(now){
   if(tr){const k=Math.max(0,Math.min(1,(now-tr.t0)/650)),e=k<.5?4*k*k*k:1-(-2*k+2)**3/2;
     x.fillStyle=PAL[tr.np][0];x.beginPath();x.arc(tr.x,tr.y,Math.max(0,e*Math.hypot(W,H)*1.05),0,7);x.fill();
     if(k>=1)finish()}
-  if(auto&&!tr){const p=(now-modeStart)/DUR;ui.onProgress&&ui.onProgress(Math.min(1,p));if(p>=1)go(mi+1)}
+  if(auto&&!tr&&modes.length>1){const p=(now-modeStart)/DUR;ui.onProgress&&ui.onProgress(Math.min(1,p));if(p>=1)go(mi+1)}
   else if(!auto)ui.onProgress&&ui.onProgress(0);
 }
 

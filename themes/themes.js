@@ -23,22 +23,41 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
-    id: "letterwerk",
-    name: { nl: "Letterwerk", it: "Bottega tipografica", en: "Type workshop" },
+    id: "metamorfose",
+    name: { nl: "Metamorfose", it: "Metamorfosi", en: "Metamorphosis" },
     desc: {
-      nl: "Typografie als onderwerp: BRAM vloeit door vijf eeuwen lettervormen, en je spatieert zelf zoals een letterontwerper.",
-      it: "La tipografia come soggetto: BRAM scorre attraverso cinque secoli di forme e tu lo spazi come un type designer.",
-      en: "Type as the subject: BRAM flows through five centuries of letterforms, and you space it like a type designer."
+      nl: "Reis door negentien eeuwen letters: van de Romeinse kapitaal tot de variabele letter. Bij elk tijdperk een weetje.",
+      it: "Un viaggio in diciannove secoli di lettere: dalla capitale romana al font variabile. Per ogni epoca una curiosità.",
+      en: "Travel through nineteen centuries of letters, from Roman capitals to variable fonts. A short story for every era."
     },
     word: "BRAM",
     font: "Playfair Display",
     weight: 700,
-    duration: 16,
-    modes: ["metamorfose", "spatiering"],
+    duration: 60,
+    modes: ["metamorfose"],
     palettes: [
       ["#f3eee4", "#141210", "#d42a1f", "#1590b8"],
       ["#141210", "#f3eee4", "#ff5a36", "#5ec8e5"],
       ["#1d2b53", "#f3eee4", "#ffc24b", "#8fd3ff"]
+    ]
+  },
+  {
+    id: "spatiering",
+    name: { nl: "Spatiëring", it: "Spaziatura", en: "Spacing" },
+    desc: {
+      nl: "Spatieer zelf zoals een letterontwerper. De motor meet de witruimte tussen elk letterpaar en zegt wanneer het optisch klopt.",
+      it: "Spazia le lettere come un type designer. Il motore misura lo spazio bianco tra ogni coppia e ti dice quando è otticamente giusto.",
+      en: "Space letters like a type designer. The engine measures the white space between each pair and tells you when it is optically right."
+    },
+    word: "BRAM",
+    font: "Playfair Display",
+    weight: 700,
+    duration: 60,
+    modes: ["spatiering"],
+    palettes: [
+      ["#1d2b53", "#f3eee4", "#ffc24b", "#8fd3ff"],
+      ["#f3eee4", "#141210", "#d42a1f", "#1590b8"],
+      ["#141210", "#f3eee4", "#ff5a36", "#5ec8e5"]
     ]
   },
   {

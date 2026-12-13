@@ -38,8 +38,8 @@ Opnames zijn bewerkt tot naadloze loops van 18 s (2 s gelijkvermogen-overvloei) 
 ## Typografische modi (thema's)
 
 Thema's krijgen typografie zelf als onderwerp. Zes voorstellen, geschetst op 13-12-2026:
-- **Metamorfose** ✔ live: BRAM vloeit door Fraktur, Garalde, Didone, script en grotesk (afstandsvelden per letter, gemengd). Tijdlijn om te slepen.
-- **Spatiëring** ✔ live: de motor meet de witruimte per letterpaar en spatieert optisch; jij sleept, hij oordeelt.
+- **Metamorfose** ✔ live als eigen thema: 15 tijdperken van 113 tot 2016, met per tijdperk een weetje (NL/IT/EN) en de vrije letter waarin het getoond wordt. Geen automatische wissel; na 15 s stilte een rondleiding.
+- **Spatiëring** ✔ live als eigen thema: de motor meet de witruimte per letterpaar en spatieert optisch; jij sleept, hij oordeelt.
 - **Adem**: variabele letter (gewicht/breedte) reageert op de cursor. Als HTML-laag i.p.v. canvas.
 - **Proefblad**: levend letterproefblad met hulplijnen en maten. Sterkste kandidaat voor een A3-poster.
 - **Zwitsers raster**: stroken in een Müller-Brockmann-raster die meeverspringen.
