@@ -156,6 +156,7 @@ button{font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radi
 
 <script src="engine/i18n.js"></script>
 <script src="engine/bram.js"></script>
+<script src="engine/poster.js"></script>
 <script src="themes/themes.js"></script>
 <script>
 {
@@ -248,11 +249,14 @@ $('snd').onclick=()=>{const on=eng.sound(!eng.soundOn);$('snd').setAttribute('ar
 function sndLabel(){$('snd').textContent=T(eng.soundOn?'stage.sound.on':'stage.sound.off')}
 const toast=m=>{$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',3000)};
 $('save').onclick=async()=>{
-  const blob=await eng.poster();if(!blob){toast(T('toast.failed'));return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=('BRAM-'+($('tname').textContent||'')+'-'+eng.modeName).replace(/[^\w\-]+/g,'-')+'.png';
-  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-  toast(T('toast.saved'));
+  const btn=$('save');if(btn.disabled)return;btn.disabled=true;toast(T('toast.making'));
+  try{
+    const pal=eng.palette,name=location.hash==='#lab'?(lab.word||'BRAM'):P(curTheme&&curTheme.name);
+    const ok=await BramPoster.download({source:eng.canvas,scene:{name:modeName(curMode),bg:pal[0],ink:pal[1],accent:pal[2]},
+      series:'BRAM lab · '+name,index:eng.modeIndex+1,total:eng.modeCount},'BRAM-'+name+'-'+modeName(curMode)+'-A3');
+    toast(T(ok?'toast.saved':'toast.failed'));
+  }catch(e){console.error(e);toast(T('toast.failed'))}
+  finally{btn.disabled=false}
 };
 addEventListener('keydown',e=>{
   if($('stage').classList.contains('hide'))return;

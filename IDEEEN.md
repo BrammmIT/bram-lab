@@ -39,6 +39,8 @@ Per thema letter-afbeeldingen genereren met AI (bijvoorbeeld via Magnific), wit 
 → Thema = woord + **materiaal** + mechaniek + wereld. Dit is ook de brug naar de showcase: klantnaam in klantmateriaal.
 
 ### 2. Postermaker (eerste showcase-product)
+**Status:** eerste versie live. Downloadknop maakt een Affiche in A3 (2480×3508, JPEG) met scènenaam, plaats, datum en editienummer per bezoeker. Layouts Tentoonstelling, Vers en Detail en formaten 4:5 en 9:16 staan in `engine/poster.js` klaar voor later.
+Volgende stap: eigen naam invoeren in plaats van BRAM.
 Bezoeker typt een naam, kiest een scène, speelt, en slaat een poster op. Voor Altura: een cadeau en een visitekaartje in één.
 Vers en Speeldoos laten zien dat het ook *eigen inhoud* kan zijn: een acrostichon op je eigen naam, een ritme van je eigen letters.
 

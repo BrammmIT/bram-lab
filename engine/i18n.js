@@ -52,6 +52,7 @@ const D={
   it:'Clicca o tocca per uno spruzzo · trascina per giocare · digita le lettere · spazio per la pausa · Invio per il remix',
   en:'Click or tap for a splash · drag to play · type the letters · space pauses · Enter remixes'},
 'stage.canvas':{nl:'Interactief typografie-canvas',it:'Tela tipografica interattiva',en:'Interactive type canvas'},
+'toast.making':{nl:'Poster wordt gemaakt…',it:'Creazione del poster…',en:'Making your poster…'},
 'toast.saved':{nl:'Poster opgeslagen',it:'Poster salvato',en:'Poster saved'},
 'toast.failed':{nl:'Opslaan lukte niet',it:'Salvataggio non riuscito',en:"Couldn't save"},
 'mode.deeltjes':{nl:'Deeltjes',it:'Particelle',en:'Particles'},

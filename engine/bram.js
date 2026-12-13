@@ -271,7 +271,10 @@ return {
   /* Poster: het huidige beeld als PNG. Geeft een Blob terug (of null). */
   poster(){return new Promise(res=>{try{cv.toBlob(b=>res(b),'image/png')}catch(_){res(null)}})},
   get palette(){return C.slice()},
-  get modeName(){return modes.length?modes[mi].name:''}
+  get modeName(){return modes.length?modes[mi].name:''},
+  get modeIndex(){return mi},
+  get modeCount(){return modes.length},
+  get canvas(){return cv}
 };
 }
 BramEngine.loadFont=loadFont;

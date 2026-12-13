@@ -84,12 +84,18 @@ affiche(g,W,H,o){
   const s=o.scene,u=W/1080,m=60*u,ink=s.ink,acc=accentFor(s);
   g.fillStyle=s.bg;g.fillRect(0,0,W,H);
   g.fillStyle=ink;g.textBaseline='alphabetic';
-  font(g,26*u,GR,600);g.textAlign='left';g.fillText(tr('poster.series'),m,m+20*u);
+  font(g,26*u,GR,600);g.textAlign='left';g.fillText(o.series||tr('poster.series'),m,m+20*u);
   g.textAlign='right';g.fillText('Nº '+o.edition,W-m,m+20*u);
-  const imgY=m+52*u,imgH=H*.58;
-  cover(g,o.source,m,imgY,W-2*m,imgH,1,.5,.5);
-  // kolommen onderaan
-  const footTop=H-m-74*u;
+  const footTop=H-m-74*u,boxW=W-2*m,imgY=m+52*u;
+  // titel eerst meten: hij bepaalt hoeveel ruimte het beeld krijgt
+  const title=String(s.name).toUpperCase();
+  let size=fit(g,title,AN,boxW,H*.22);font(g,size,AN);let a=ascent(g,title);
+  const titleBase=footTop-50*u;
+  // beeld: zo hoog als past, maar hooguit 12% van de breedte wegsnijden (geen afgesneden letters)
+  const srcAspect=(o.source.width||16)/(o.source.height||10);
+  const space=titleBase-a-40*u-imgY;
+  const imgH=Math.max(H*.25,Math.min(space,boxW/(srcAspect*.88)));
+  cover(g,o.source,m,imgY,boxW,imgH,1,.5,.5);
   g.fillStyle=acc;g.fillRect(m,footTop-26*u,W-2*m,5*u);
   const cols=[[tr('poster.place'),o.place],[tr('poster.date'),today(o.date)],[tr('poster.scene'),tr('poster.of',{a:String(o.index).padStart(2,'0'),b:String(o.total).padStart(2,'0')})]];
   const cw=(W-2*m)/3;g.textAlign='left';
@@ -97,11 +103,11 @@ affiche(g,W,H,o){
     g.fillStyle=rgba(ink,.6);font(g,22*u,GR,500);g.fillText(k,m+i*cw,footTop+18*u);
     g.fillStyle=ink;font(g,34*u,GR,600);g.fillText(v,m+i*cw,footTop+62*u);
   });
-  // scènenaam: zo groot als past tussen beeld en kolommen
-  const top=imgY+imgH+28*u,avail=footTop-50*u-top;
-  let size=fit(g,s.name.toUpperCase(),AN,W-2*m,H);font(g,size,AN);
-  let a=ascent(g,s.name.toUpperCase());if(a>avail){size*=avail/a;font(g,size,AN);a=ascent(g,s.name.toUpperCase())}
-  g.fillStyle=ink;g.textAlign='left';g.fillText(s.name.toUpperCase(),m-size*.02,top+a);
+  // scènenaam: vast op de lijn boven de gegevens; past hij niet onder het beeld, dan kleiner
+  const avail=titleBase-(imgY+imgH+32*u);
+  font(g,size,AN);
+  if(a>avail){size*=avail/a;font(g,size,AN);a=ascent(g,title)}
+  g.fillStyle=ink;g.textAlign='left';g.fillText(title,m-size*.02,titleBase);
 },
 
 /* Tentoonstelling: beeld over de hele poster, titel onderin, ronde sticker */
@@ -197,5 +203,20 @@ async function render(opts){
   return c;
 }
 
-window.BramPoster={render,loadFonts,FORMATS,LAYOUTS,pickVerse};
+/* Oplopend editienummer per bezoeker (Nº 001, 002 …) */
+function nextEdition(){
+  try{const n=(parseInt(localStorage.getItem('bram-poster-n'),10)||0)+1;localStorage.setItem('bram-poster-n',n);return String(n).padStart(3,'0')}
+  catch(_){return String(Math.floor(100+Math.random()*900))}
+}
+/* Poster maken en downloaden als JPEG (print-klaar, veel kleiner dan PNG) */
+async function download(opts,filename){
+  const c=await render(Object.assign({layout:'affiche',format:'a3',edition:nextEdition()},opts));
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
+  if(!blob)return false;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=(filename||'BRAM-poster').replace(/[^\w\-]+/g,'-').replace(/-+/g,'-')+'.jpg';
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  return true;
+}
+window.BramPoster={render,download,nextEdition,loadFonts,FORMATS,LAYOUTS,pickVerse};
 })();

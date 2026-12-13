@@ -632,7 +632,20 @@ function bind(){
     if(document.fullscreenElement)await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   };
-  $("save").onclick=()=>{
+  $("save").onclick=async()=>{
+    const btn=$("save");
+    if(window.BramPoster&&!btn.dataset.busy){
+      btn.dataset.busy=1;btn.style.opacity=.4;
+      try{
+        const src=surface(art.width,art.height),sg=src.getContext("2d");
+        sg.filter=art.style.filter||"none";sg.drawImage(art,0,0);
+        const s=scenes[scene];
+        await BramPoster.download({source:src,scene:{name:sceneName(scene),bg:s[1],ink:s[2],panel:s[4]},
+          index:order.indexOf(scene)+1,total:order.length,
+          lines:scene===7?lines.map((l,i)=>l[rows[i]]):null},"BRAM-"+sceneName(scene)+"-A3");
+      }finally{delete btn.dataset.busy;btn.style.opacity="";}
+      return;
+    }
     const poster=surface(art.width,art.height),g=poster.getContext("2d");
     g.filter=art.style.filter||"none";
     g.drawImage(art,0,0);
