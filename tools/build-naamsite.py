@@ -56,8 +56,9 @@ def main(name, out):
 
     html = (EXP / "index.html").read_text()
     html = html.replace("../../engine/", "engine/")
-    html = html.replace('<script defer src="bram.js"></script>',
-                        '<script defer src="config.js"></script>\n<script defer src="bram.js"></script>')
+    html = re.sub(r'<script defer src="bram\.js(\?v=[0-9a-f]+)?"></script>',
+                  '<script defer src="config.js"></script>\n<script defer src="bram.js"></script>', html)
+    assert 'src="config.js"' in html, "config.js niet ingevoegd"
     html = re.sub(r"<title>.*?</title>", f"<title>{word}</title>", html)
     html = re.sub(r'<meta name="description"[^>]*>',
                   f'<meta name="description" content="{word} in beweging.">\n<meta name="robots" content="noindex,nofollow">', html)
@@ -72,11 +73,10 @@ def main(name, out):
     html = re.sub(r"%3EB%3C/text%3E", f"%3E{word[0]}%3C/text%3E", html)
     if True:
         html = re.sub(r'<link rel="preload" as="image" href="deep.webp">\n?', "", html)
-    # Cache-busting: elke build krijgt een versie (hash van de scripts en stijl), zodat browsers
-    # na een update niet tien minuten de oude config.js/bram.js van GitHub Pages blijven gebruiken.
-    import hashlib
-    ver = hashlib.sha1(b"".join(f.read_bytes() for f in sorted(out.rglob("*")) if f.suffix in (".js", ".css") and "tijdlijn" not in f.parts)).hexdigest()[:8]
-    html = re.sub(r'((?:src|href)=")((?:engine/)?[\w.-]+\.(?:js|css))(")', r"\1\2?v=" + ver + r"\3", html)
+    # Cache-busting: versie per script/stijl (zie tools/stamp_versions.py)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from stamp_versions import stamp
+    html = stamp(html, out)
     (out / "index.html").write_text(html)
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / ".nojekyll").write_text("")

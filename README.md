@@ -15,6 +15,10 @@ engine/poster.js    postermaker: layouts Affiche, Tentoonstelling, Vers, Detail;
 fonts/              zelf gehoste open lettertypes (OFL.txt); geen verzoeken naar Google
 ```
 
+## Cache-busting
+
+Voor elke commit: `python3 tools/stamp_versions.py`. Dat zet `?v=<hash>` achter alle lokale scripts en stijlen in `index.html` en `experimenten/in-beweging/index.html`, zodat browsers na een update meteen de nieuwe bestanden laden. De naamsite-build doet dit zelf.
+
 ## Talen
 
 Elke tekst staat in `engine/i18n.js` met `nl`, `it` en `en`. In HTML koppel je met `data-i18n="sleutel"` (tekst) of `data-i18n-attr="aria-label=sleutel"` (attributen). Thema-namen en -beschrijvingen mogen `{ nl, it, en }` zijn. De taal volgt de browser en wordt onthouden na een keuze.
