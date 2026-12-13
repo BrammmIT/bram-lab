@@ -155,13 +155,15 @@ const VOICES=[
 /* Opnames (ElevenLabs) vervangen de synthese zodra ze in sounds/ staan. Ontbreekt een bestand, dan klinkt de synthese. */
 const SAMPLES={
   "amb:riviera":"sounds/riviera-dag.mp3", "amb:riviera-night":"sounds/riviera-nacht.mp3",
-  "amb:crickets":"sounds/nachttuin.mp3", "amb:press":"sounds/drukpers.mp3", "pop":"sounds/pop.mp3"
+  "amb:crickets":"sounds/nachttuin.mp3", "amb:press":"sounds/drukpers.mp3", "pop":"sounds/pop.mp3",
+  "amb:deep":"sounds/sonar-diep.mp3", "sonar":"sounds/sonar-ping.mp3",
+  "amb:train":{url:"sounds/trein.mp3",gain:1.6}, "amb:birds":"sounds/zwerm.mp3", "amb:chimes":{url:"sounds/mobiel.mp3",gain:1.4}
 };
 if(S)S.samples(SAMPLES);
 function tone(i,extra){
   if(!enabled||!S)return;
   const v=VOICES[scene],x=pointer.x>0?pointer.x/w:(i+.5)/4;
-  const lift=scene===8?0:(variant%3)*2;
+  const lift=scene===8||VOICES[scene].pitched?0:(variant%3)*2;
   S.play(v.inst,Object.assign({note:i*(scene===8?2:1)+lift,scale:v.scale,root:v.root,x,pitched:v.pitched,
     tension:scene===0?balloons[i]?.hits||0:0},extra));
 }
@@ -683,6 +685,7 @@ function restartFive(){
     y:(random(i+11+variant*7)-.5)*.34,found:false
   }));
   pulse=null;angle=null;locked=false;ink=null;pen=null;flight=0;
+  mobA=null;mobV=0;mobRest=0;mobPrev=null;
 }
 function ping(x,y){
   pulse={x,y,at:clock};
@@ -788,7 +791,7 @@ for(let col=0;col<148;col+=2){
   }
 }
 function mobileArt(t){
-  const turn=angle??(.56*sin(t*.81+.18));
+  const turn=mobileSwing(t)??(.56*sin(t*.81+.18));
   const unit=size/154;
   const pieces=shards.map(p=>({...p,depth:p.z*cos(turn)-p.x*sin(turn)})).sort((a,b)=>a.depth-b.depth);
   ctx.save();
@@ -808,10 +811,29 @@ function mobileArt(t){
   }
   ctx.restore();
 }
+/* Mobiel: na loslaten zwaait het na rond de plek waar je het liet, en blijft daarna zacht deinen.
+   Hangt het precies goed, dan deint het zo licht dat BRAM leesbaar blijft. */
+let mobA=null,mobV=0,mobRest=0,mobT=0,mobPrev=null;
+function mobileSwing(t){
+  const dt=max(0,min(.05,clock-mobT));mobT=clock;
+  if(angle==null)return null;
+  const held=pointer.held>=0&&scene===11;
+  if(mobA==null)mobA=angle;
+  const vmax=locked?.5:1.6;
+  if(held){mobV=dt>0&&mobPrev!=null?(angle-mobPrev)/dt*.6:mobV;mobA=angle;mobRest=angle;}
+  else{
+    mobV+=(-(mobA-mobRest)*7-mobV*(locked?2.6:1.1))*dt;mobA+=mobV*dt;
+  }
+  mobV=max(-vmax,min(vmax,mobV));
+  mobPrev=angle;
+  const amp=locked?.012:.05;
+  return mobA+amp*sin(t*.9+.4)+(locked?0:.02*sin(t*1.7));
+}
 function alignMobile(value){
   const solved=abs(value)<.038;
   if(solved&&!locked){tone(3);fx("tine",[0,2,4,7],{gap:.09});}
   locked=solved;angle=solved?0:value;
+  if(pointer.held<0||scene!==11){mobRest=angle;mobV=max(-1.2,min(1.2,mobV+(angle-(mobA??angle))*2.5));}
   $("hint").lastChild.textContent=solved?T("exp.mobile.solved"):hints[11];
 }
 const train={points:0,progress:0,travel:0,panes:[],used:new Map(),burst:-10};

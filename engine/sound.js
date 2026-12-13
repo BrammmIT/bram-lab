@@ -25,7 +25,7 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 
 function create(){
   let ctx=null,master=null,wet=null,analyser=null,on=false;
-  const bufs={},sampleUrls={},amb={name:null,node:null};
+  const bufs={},sampleUrls={},gains={},amb={name:null,node:null};
 
   function init(){
     if(ctx)return;
@@ -70,7 +70,7 @@ function create(){
   function sample(key,o){
     const b=bufs[key];if(!b)return false;
     const s=ctx.createBufferSource();s.buffer=b;s.playbackRate.value=o.rate||rnd(.94,1.06);
-    const g=out(o.x,o.rev??.2);g.gain.value=o.vel??.9;s.connect(g);s.start(ctx.currentTime+(o.delay||0));return true;
+    const g=out(o.x,o.rev??.2);g.gain.value=(o.vel??.9)*(gains[key]||1);s.connect(g);s.start(ctx.currentTime+(o.delay||0));return true;
   }
 
   const I={
@@ -130,10 +130,10 @@ function create(){
     deep(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lfo(.06,90,lp.frequency,220);noiseSrc(4,ctx.currentTime,lp,true);
       const g=ctx.createGain();g.gain.value=.07;lp.connect(g).connect(bus);AMB.space(bus);
       let alive=true;h.stop=()=>{alive=false};const b=()=>{if(!alive)return;I.drip(hz(60+Math.floor(rnd(0,10))),ctx.currentTime,{x:rnd(.2,.8),vel:.08});setTimeout(b,rnd(900,2600))};b()},
-    train(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=140;noiseSrc(4,ctx.currentTime,lp,true);
-      const g=ctx.createGain();g.gain.value=.12;lp.connect(g).connect(bus);
+    train(bus,h){const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=160;noiseSrc(4,ctx.currentTime,lp,true);
+      const g=ctx.createGain();g.gain.value=.22;lp.connect(g).connect(bus);
       let alive=true;h.stop=()=>{alive=false};
-      const clack=()=>{if(!alive)return;const t=ctx.currentTime;[0,.13].forEach(d=>{const gg=ctx.createGain();gg.connect(bus);env(gg,t+d,.002,.12,.09);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=2;noiseSrc(.1,t+d,bp);bp.connect(gg)});setTimeout(clack,rnd(820,900))};clack()},
+      const clack=()=>{if(!alive)return;const t=ctx.currentTime;[0,.13].forEach(d=>{const gg=ctx.createGain();gg.connect(bus);env(gg,t+d,.002,.24,.09);const bp=ctx.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=2;noiseSrc(.1,t+d,bp);bp.connect(gg)});setTimeout(clack,rnd(820,900))};clack()},
     birds(bus,h){AMB.wind(bus);let alive=true;h.stop=()=>{alive=false};
       const chirp=()=>{if(!alive)return;const t=ctx.currentTime,x=rnd(.1,.9),n=1+Math.floor(rnd(0,3));
         for(let k=0;k<n;k++){const g=out(x,.35);env(g,t+k*.09,.005,.05,.07);const v=osc('sine',rnd(2600,3400),t+k*.09,.09,g);v.frequency.exponentialRampToValueAtTime(rnd(3600,4400),t+k*.09+.06)}
@@ -153,9 +153,9 @@ function create(){
     if(bufs['amb:'+name]){
       // opname als sfeerlaag; met een '-night'-variant schuiven dag en nacht in elkaar over (param 'dusk')
       const loop=(b,v)=>{const s=ctx.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=.06;s.loopEnd=Math.max(.1,b.duration-.06);const g=ctx.createGain();g.gain.value=v;s.connect(g).connect(bus);s.start(0,.06);return {s,g}};
-      const day=loop(bufs['amb:'+name],.6),night=bufs['amb:'+name+'-night']?loop(bufs['amb:'+name+'-night'],0):null;
+      const G=.6*(gains['amb:'+name]||1),day=loop(bufs['amb:'+name],G),night=bufs['amb:'+name+'-night']?loop(bufs['amb:'+name+'-night'],0):null;
       h.stop=()=>{day.s.stop();night&&night.s.stop()};
-      if(night)h.dusk=v=>{const t=ctx.currentTime;day.g.gain.setTargetAtTime(.6*(1-v),t,.3);night.g.gain.setTargetAtTime(.6*v,t,.3)};
+      if(night)h.dusk=v=>{const t=ctx.currentTime;day.g.gain.setTargetAtTime(G*(1-v),t,.3);night.g.gain.setTargetAtTime(.6*v,t,.3)};
     }
     else if(AMB[name])AMB[name](bus,h);
     amb.node=h;
@@ -184,7 +184,7 @@ function create(){
     },
     ambient,
     param(name,key,v){if(amb.name===name&&amb.node&&amb.node[key])amb.node[key](v)},
-    samples(map){Object.assign(sampleUrls,map);if(ctx)Object.entries(map).forEach(([k,u])=>loadSample(k,u))}
+    samples(map){Object.entries(map).forEach(([k,v])=>{const u=typeof v==='string'?v:v.url;gains[k]=typeof v==='string'?1:(v.gain||1);sampleUrls[k]=u;if(ctx)loadSample(k,u)})}
   };
 }
 window.BramSound={create,SCALES};
