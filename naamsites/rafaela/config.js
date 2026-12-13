@@ -7,7 +7,7 @@ window.EXP_CONFIG={
   scenes:[10,11,12,13,14,6,7,8,9,0,1,2,3,4,5],
   /* Eigen beelden met RAFAELA erin (naamsites/rafaela/beelden, gemaakt met Magnific) */
   images:["air","fur","metal","jelly","day","night","garden","deep"],
-  airCuts:[0,221,477,634,884,1083,1280,1536],
+  airCuts:[0,206,455,651,898,1088,1284,1536],
   place:"",
   series:{nl:"RAFAELA · In beweging",it:"RAFAELA · In movimento",en:"RAFAELA · In motion"},
   hints:{
