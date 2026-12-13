@@ -635,9 +635,13 @@ function lagoon(t){
    sprites getekend, in plaats van elke frame duizenden cirkels te tekenen. */
 const COSMOS=["#49bdfa","#8660ff","#ff5be9","#fff6de"];
 let dots=null,sky=null,skyKey="",sprites=null;
-function sprite(color,alpha){
-  const c=surface(64,64),g=c.getContext("2d");
-  g.globalAlpha=alpha;g.fillStyle=color;g.beginPath();g.arc(32,32,31,0,tau);g.fill();
+/* Ster = gloed + kern in één sprite: één tekenopdracht per ster in plaats van twee (Kosmos telt er duizenden).
+   Kerngrootte in CORE_LV stappen (kern .22–.48 van een letterpixel, gloed 1.26). */
+const CORE_LV=6;
+function starSprite(color,core){
+  const c=surface(128,128),g=c.getContext("2d");
+  g.fillStyle=color;g.globalAlpha=.11;g.beginPath();g.arc(64,64,63,0,tau);g.fill();
+  g.globalCompositeOperation="lighter";g.globalAlpha=.9;g.beginPath();g.arc(64,64,63*core/1.26,0,tau);g.fill();
   return c;
 }
 function galaxy(t,dt){
@@ -647,9 +651,9 @@ function galaxy(t,dt){
     for(let y=0;y<46;y++)for(let x=0;x<GW;x++){
       const id=y*GW+x;
       if(grid[id*4+3]<120)continue;
-      dots.push({gx:x-GC,gy:y-23,ph:x*.08,rr:random(id),ang:id*2.4,col:Math.floor(random(id+120)*4),core:.22+.26*random(id+400)});
+      dots.push({gx:x-GC,gy:y-23,ph:x*.08,rr:random(id),ang:id*2.4,col:Math.floor(random(id+120)*4),lvl:Math.min(CORE_LV-1,Math.floor(random(id+400)*CORE_LV))});
     }
-    sprites=COSMOS.map(c=>({glow:sprite(c,.11),core:sprite(c,.9)}));
+    sprites=COSMOS.map(c=>Array.from({length:CORE_LV},(_,k)=>starSprite(c,.22+.26*(k+.5)/CORE_LV)));
   }
   const key=w+"x"+h+"@"+ratio;
   if(skyKey!==key){
@@ -671,9 +675,8 @@ function galaxy(t,dt){
     const q=min(1,scatter+near*.74+base*(1+sin(t*2+d.ph)));
     const r=d.rr*R,a=d.ang+t*.6+r*.012+variant;
     const px=dx*(1-q)+cos(a)*r*q,py=dy*(1-q)+sin(a)*r*.64*q;
-    const s=sprites[d.col],cs=u*d.core;
-    ctx.drawImage(s.glow,px-gs,py-gs,gs*2,gs*2);
-    ctx.drawImage(s.core,px-cs,py-cs,cs*2,cs*2);
+    // één sprite per ster (gloed + kern)
+    ctx.drawImage(sprites[d.col][d.lvl],px-gs,py-gs,gs*2,gs*2);
   }
   ctx.globalCompositeOperation="source-over";
 }
@@ -701,17 +704,25 @@ function initNew(){
     variant?random(i*20+j+variant*80)>.79:[0,5,10,15][i]===j||j===(i*3+2)%16));
   brush=null;
 }
-function picture(img){
-  const dw=min(w*1.08,max(w,h*img.width/img.height));
-  const dh=max(min(h,dw*.79),dw*img.height/img.width);
-  const x=-dw/2,y=(h-dh)/2-cy;
-  if(dh<h){
-    ctx.save();
-    ctx.filter="blur(24px)";
-    ctx.drawImage(img,-cx-45,-cy-45,w+90,h+90);
-    ctx.restore();
+/* Achtergrondbeeld, schermvullend, met vervaagde rand als het beeld niet de hele hoogte vult.
+   Prestaties: de samenstelling (blur + beeld + eventueel filter) wordt per formaat één keer gemaakt
+   en daarna elk frame met één drawImage getekend. Filters per frame waren de grootste kostenpost. */
+const pictures=new Map();let pictureKey="";
+function picture(img,filter="none"){
+  const size=w+"x"+h+"@"+ratio+"/"+scene;
+  if(size!==pictureKey){pictures.clear();pictureKey=size;}
+  const key=img.src+"|"+filter;
+  let c=pictures.get(key);
+  if(!c){
+    c=surface(Math.round(w*ratio),Math.round(h*ratio));
+    const g=c.getContext("2d");g.setTransform(ratio,0,0,ratio,cx*ratio,cy*ratio);
+    const dw=min(w*1.08,max(w,h*img.width/img.height));
+    const dh=max(min(h,dw*.79),dw*img.height/img.width);
+    if(dh<h){g.filter="blur(24px)";g.drawImage(img,-cx-45,-cy-45,w+90,h+90);}  // rand blijft in kleur, zoals voorheen
+    g.filter=filter;g.drawImage(img,-dw/2,(h-dh)/2-cy,dw,dh);
+    pictures.set(key,c);
   }
-  ctx.drawImage(img,x,y,dw,dh);
+  ctx.drawImage(c,-cx,-cy,w,h);
 }
 function vignette(){
   const shade=ctx.createLinearGradient(0,-cy,0,h-cy);
@@ -859,8 +870,7 @@ function garden(t){
   ctx.drawImage(brush,-cx,-cy);
   ctx.restore();
   ctx.save();ctx.globalCompositeOperation="destination-over";
-  ctx.filter="grayscale(1) brightness(.42)";
-  picture(assets.garden);ctx.restore();
+  picture(assets.garden,"grayscale(1) brightness(.42)");ctx.restore();
   ctx.fillStyle="#00182733";ctx.fillRect(-cx,-cy,w,h);
   for(let i=0;i<55;i++){
     const x=w*(random(i+17)-.5)+sin(i+t)*13;
