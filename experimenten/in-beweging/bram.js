@@ -113,23 +113,39 @@ function resize(){
   size=min(w*.865,h*(narrow?1.06:1.55));
   cx=w/2;cy=h*(narrow?.415:.462);
 }
-function tone(i){
-  if(!enabled)return;
-  const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
-  osc.type=["sine","triangle","sine","square","sine","triangle","sine","triangle","sine","sine"][scene];
-  const pitch=[196,246.94,293.66,392][i]*[1,2,1.5,.75,1.25,2,1,.75,1.5,2][scene];
-  osc.frequency.setValueAtTime(pitch*1.6,now);
-  osc.frequency.exponentialRampToValueAtTime(pitch,now+.12);
-  gain.gain.setValueAtTime(.0001,now);
-  gain.gain.exponentialRampToValueAtTime(.067,now+.012);
-  gain.gain.exponentialRampToValueAtTime(.0001,now+.55);
-  osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+.6);
+/* Geluid: elke scène een eigen instrument, toonladder en sfeerlaag (engine/sound.js). */
+const S=window.BramSound?BramSound.create():null;
+const VOICES=[
+  {inst:"squeak",scale:"major",root:72,amb:"wind"},      // Lucht
+  {inst:"marimba",scale:"major",root:65,amb:null},       // Pluis
+  {inst:"blip",scale:"minor",root:57,amb:"engine"},      // Turbo
+  {inst:"clack",scale:"dorian",root:50,amb:"press"},     // Drukpers
+  {inst:"drip",scale:"lydian",root:69,amb:"bubbles"},    // Vloed
+  {inst:"bell",scale:"lydian",root:72,amb:"space"},      // Kosmos
+  {inst:"pluck",scale:"med",root:57,amb:"riviera"},      // Riviera
+  {inst:"soft",scale:"major",root:60,amb:null},          // Vers
+  {inst:"tine",scale:"bright",root:60,amb:null},         // Speeldoos
+  {inst:"glint",scale:"major",root:63,amb:"crickets"}    // Nachttuin
+];
+/* Opnames (ElevenLabs) vervangen de synthese zodra ze in sounds/ staan. Ontbreekt een bestand, dan klinkt de synthese. */
+const SAMPLES={
+  // "amb:riviera":"sounds/riviera-dag.mp3", "amb:riviera-night":"sounds/riviera-nacht.mp3",
+  // "amb:crickets":"sounds/nachttuin.mp3", "amb:press":"sounds/drukpers.mp3", "pop":"sounds/pop.mp3"
+};
+if(S)S.samples(SAMPLES);
+function tone(i,extra){
+  if(!enabled||!S)return;
+  const v=VOICES[scene],x=pointer.x>0?pointer.x/w:(i+.5)/4;
+  const lift=scene===8?0:(variant%3)*2;
+  S.play(v.inst,Object.assign({note:i*(scene===8?2:1)+lift,scale:v.scale,root:v.root,x,
+    tension:scene===0?balloons[i]?.hits||0:0},extra));
 }
 /* Lucht: drie tikken op een ballon en hij knapt. Daarna blaast hij zichzelf weer op. */
 const balloons=Array.from({length:4},()=>({hits:0,last:-9,popped:-99,wob:-9}));
 let shreds=[];
 const POP_GONE=2.4,POP_GROW=.7;
 function kick(i){
+  if(scene!==0){letters[i].vy=-size*.011;letters[i].vx=size*.004*(i%2?1:-1);tone(i);return;}
   const b=balloons[i];
   if(clock-b.popped<POP_GONE+POP_GROW)return;
   if(clock-b.last>1.6)b.hits=0;
@@ -151,6 +167,7 @@ function pop(i){
   popSound();
 }
 function popSound(){
+  if(enabled&&S){S.play("pop",{x:pointer.x>0?pointer.x/w:.5});return;}
   if(!enabled||!audio)return;
   const now=audio.currentTime,len=.18,buf=audio.createBuffer(1,Math.floor(audio.sampleRate*len),audio.sampleRate),d=buf.getChannelData(0);
   for(let k=0;k<d.length;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/d.length,5);
@@ -187,7 +204,7 @@ function choose(index,remixing=false){
   [...$("choices").children].forEach((b,i)=>b.setAttribute("aria-pressed",Number(b.dataset.index)===scene));
   $("choices").children[order.indexOf(scene)].scrollIntoView({block:"nearest",inline:"center"});
   letters.forEach((p,i)=>{p.x=p.y=p.vx=0;p.vy=reduced?0:size*.009*sin(i*2+1);});
-  tone(scene%4);
+  if(enabled&&S){S.play("whoosh",{vel:.35});S.ambient(VOICES[scene].amb);}
   if(!reduced)art.animate([{opacity:.18,scale:".93"},{opacity:1,scale:"1"}],{duration:420,easing:"ease-out"});
 }
 function prop(key,x,y,s,angle){
@@ -618,6 +635,7 @@ function render(dt){
   ctx.setTransform(ratio,0,0,ratio,0,0);
   ctx.fillStyle=scenes[scene][1];ctx.fillRect(0,0,w,h);
   ctx.translate(cx,cy);ctx.textAlign="left";
+  if(S&&enabled){if(scene===2)S.param("engine","speed",min(1,speed));if(scene===6)S.param("riviera","dusk",dusk);}
   if(scene===6)riviera(t);
   if(scene===7)poem(t);
   if(scene===8)musicBox(t);
@@ -671,12 +689,13 @@ function bind(){
   $("remix").onclick=remix;
   $("help").onclick=()=>dialog.showModal();
   $("audio").onclick=()=>{
-    audio??=new AudioContext();audio.resume();
     enabled=!enabled;
+    if(S){if(enabled){S.enable();S.ambient(VOICES[scene].amb);}else S.disable();}
+    else{audio??=new AudioContext();audio.resume();}
     $("sound").textContent=T(enabled?"stage.sound.on":"stage.sound.off");
     $("audio").setAttribute("aria-pressed",enabled);
     if(scene===8)$("hint").lastChild.textContent=enabled?hints[8]:T("exp.soundRings");
-    tone(0);
+    tone(2);
   };
   if(!document.fullscreenEnabled)$("full").hidden=true;
   $("full").onclick=async()=>{
@@ -742,6 +761,7 @@ function bind(){
     else if(scene===1){
       pointer.held=holes.findIndex(p=>abs(pointer.x-cx-p.x)<p.radius&&pointer.y-cy>p.top&&pointer.y-cy<p.y);
       if(pointer.held>=0)play(pointer.held);
+      else if(enabled&&S)S.play("marimba",{note:-3,root:53,vel:.35,x:pointer.x/w});
     }else if(scene===4)play(pointer.held);
     else tone(pointer.held);
     if(scene===0)$("hint").style.opacity=0;

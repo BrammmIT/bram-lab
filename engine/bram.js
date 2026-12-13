@@ -38,7 +38,12 @@ let modes=[];
 const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
+/* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
+const SVOICE={deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+let SND=null;
 function tone(i=0,mul=1){
+  if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
+    SND.play(inst,{note:i+Math.round(Math.log2(mul)*5),scale,root,x:M.x>0&&W?M.x/W:.5});return}
   if(!soundOn||!audio||!modes.length)return;
   try{
     const [type,m]=VOICE[modes[mi].id]||['sine',1];
@@ -257,8 +262,10 @@ return {
   key(k){k=k.toUpperCase();if(k.length===1&&CH.includes(k)){burst(rnd(W*.15,W*.85),rnd(H*.2,H*.7),50,k);tone(CH.indexOf(k)+2);return true}return false},
   /* Geluid: aanzetten moet vanuit een klik (browserregel). Geeft terug of het aan staat. */
   sound(on){
-    if(on){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume();soundOn=true;tone(4)}catch(_){soundOn=false}}
-    else soundOn=false;
+    if(on){
+      if(window.BramSound){SND=SND||BramSound.create();SND.enable();soundOn=true;tone(4);return soundOn}
+      try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume&&audio.resume();soundOn=true;tone(4)}catch(_){soundOn=false}}
+    else{soundOn=false;SND&&SND.disable()}
     return soundOn;
   },
   get soundOn(){return soundOn},
