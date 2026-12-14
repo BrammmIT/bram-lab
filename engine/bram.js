@@ -611,6 +611,9 @@ adem:{name:'Adem',quiet:true,
   const bx=(W-tw)/2,by=H-Math.max(150,H*.2);this.btn={x:bx,y:by,w:tw,h:bh};
   x.globalAlpha=.85;x.fillStyle=this.mic?C[2]:'rgba(0,0,0,.35)';x.beginPath();x.roundRect?x.roundRect(bx,by,tw,bh,bh/2):x.rect(bx,by,tw,bh);x.fill();
   x.globalAlpha=1;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,W/2,by+bh/2);x.textAlign='left';x.textBaseline='alphabetic';
+  if(this.mic){ // ademmeter: laat zien dat je adem wordt opgevangen
+   const mw=tw*.8,mx=(W-mw)/2,my=by+bh+fs*.7;x.globalAlpha=.35;x.fillStyle='#fff';x.fillRect(mx,my,mw,3);
+   x.globalAlpha=.95;x.fillStyle=C[2];x.fillRect(mx,my,mw*Math.min(1,this.meter||0),3);x.globalAlpha=1}
  },
  async startMic(){
   try{
@@ -627,8 +630,8 @@ adem:{name:'Adem',quiet:true,
    if(this.mic){this.mic.st.getTracks().forEach(tr=>tr.stop());this.mic=null}else this.startMic();
   }
  },
- breathe(px,py,amount){
-  const sc=this.SC,g=this.fog.getContext('2d'),r=Math.min(W,H)*sc*(.35+amount*.45);
+ breathe(px,py,amount,size=1){
+  const sc=this.SC,g=this.fog.getContext('2d'),r=Math.max(W,H)*sc*(.28+amount*.4)*size;
   const gr=g.createRadialGradient(px*sc,py*sc,0,px*sc,py*sc,r);
   gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,amount)})`);gr.addColorStop(1,'rgba(0,0,0,0)');
   g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect(0,0,this.fog.width,this.fog.height);
@@ -639,7 +642,10 @@ adem:{name:'Adem',quiet:true,
   // adem: microfoon (luidheid) of ingedrukt stilhouden
   let breath=0;
   if(this.mic){const a=this.mic.an,bf=this.mic.buf;a.getFloatTimeDomainData(bf);let e=0;for(const v of bf)e+=v*v;
-   const rms=Math.sqrt(e/bf.length);this.level+=(rms-this.level)*.3;breath=Math.max(0,Math.min(1,(this.level-.02)*9))}
+   const rms=Math.sqrt(e/bf.length);this.level+=(rms-this.level)*.35;
+   /* drempel past zich aan het achtergrondgeluid aan: de vloer zakt snel, stijgt langzaam */
+   this.floor=this.floor==null?rms:(rms<this.floor?this.floor+(rms-this.floor)*.2:this.floor+(rms-this.floor)*.002);
+   const thr=this.floor*1.8+.0025;breath=Math.max(0,Math.min(1,(this.level-thr)/(thr*2.5+.01)));this.meter=breath}
   const still=M.down&&this.lastP&&Math.hypot(M.x-this.lastP[0],M.y-this.lastP[1])<2;
   if(M.down&&(!this.btn||!(M.x>=this.btn.x&&M.x<=this.btn.x+this.btn.w&&M.y>=this.btn.y&&M.y<=this.btn.y+this.btn.h))){
    if(still)this.breathe(M.x,M.y,dt*5);
@@ -651,7 +657,8 @@ adem:{name:'Adem',quiet:true,
     }
    }
   }
-  if(breath>0)this.breathe(W/2,H*.95,breath*dt*6);
+  /* adem uit de microfoon: het hele glas beslaat, van onder naar boven, zoals tegen een raam */
+  if(breath>0){this.breathe(W/2,H*.62,breath*dt*7,1.35);this.breathe(W*.3,H*.8,breath*dt*4,.9);this.breathe(W*.7,H*.8,breath*dt*4,.9)}
   this.lastP=M.down?[M.x,M.y]:null;
   // vet houdt het glas helder, het glas trekt langzaam op
   fg.globalCompositeOperation='destination-out';fg.drawImage(this.grease,0,0);
