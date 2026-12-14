@@ -3,7 +3,7 @@
             await eng.set(themaConfig); eng.start();
    Thema-config: {word, font, duration (s), modes: [...], palettes: [[bg, fg, accent, extra], ...]} */
 (function(){
-const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad'];
+const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad','zwitsers'];
 const fontCache={};
 /* Zelf gehoste lettertypes (map /fonts): geen verzoek naar Google, en ze werken overal. */
 const HERE=(document.currentScript&&document.currentScript.src)||location.href;
@@ -156,7 +156,7 @@ const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
 /* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
-const SVOICE={proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+const SVOICE={zwitsers:['marimba','major',60],proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
 let SND=null;
 function tone(i=0,mul=1){
   if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
@@ -398,6 +398,138 @@ metamorfose:{name:'Metamorfose',quiet:true,
    breedtekader, tekenset en een waterval met een pangram in de taal van de bezoeker.
    Tik: volgend tijdperk · horizontaal bewegen: gewicht (variabele fonts) · boven een letter: witruimte links/rechts.
    Zonder interactie bladert het na 9 s zelf verder. */
+/* Zwitsers raster: een levende affiche in de Internationale Typografische Stijl.
+   Modulair raster (staand 4×8, liggend 8×5), onzichtbaar tot de cursor het oproept (met nummers en maten).
+   Elementen: het woord (Inter 900), stroken die op de maat module voor module meespringen, concentrische ringen
+   (musica viva), een metaregel en drie tekstkolommen NL/IT/EN naast elkaar (Zwitserse affiches zijn meertalig).
+   Slepen: element klikt vast in het raster. Tik op een lege plek: volgende compositie. */
+zwitsers:{name:'Zwitsers raster',quiet:true,
+ init(){this.ready=false;this.comp=0;this.lt=t;this.beat=t;this.drag=null;this.grid=0;this.els=null;this.sz='';
+  Promise.all([loadFont('Inter')]).then(()=>{this.ready=true},()=>{this.ready=true})},
+ /* raster en rekenhulp: moduleposities (c,r,w,h) → pixels */
+ layout(){
+  const port=H>W*1.05,C=port?4:8,R=port?8:6,m=Math.max(18,Math.min(W,H)*.055),top=W<700?96:72,bot=Math.max(118,H*.15);
+  const gx0=m,gy0=top,gx1=W-m,gy1=H-bot,gut=Math.min(W,H)*.014;
+  const mw=(gx1-gx0-gut*(C-1))/C,mh=(gy1-gy0-gut*(R-1))/R;
+  this.G={C,R,gx0,gy0,gx1,gy1,gut,mw,mh,port};
+ },
+ px(e){const G=this.G;return {x:G.gx0+e.c*(G.mw+G.gut),y:G.gy0+e.r*(G.mh+G.gut),w:e.w*G.mw+Math.max(0,e.w-1)*G.gut,h:e.h*G.mh+Math.max(0,e.h-1)*G.gut}},
+ /* composities: doelposities in modules */
+ targets(k){
+  const {C,R}=this.G,q=(f,N)=>Math.round(f*N),T={};
+  const body=(r,c0,w)=>{const cw=Math.max(1,Math.floor(w/3));[0,1,2].forEach(i=>T['b'+i]={c:c0+i*cw,r,w:cw,h:1})};
+  if(k===0){ // Stroken: trap van stroken rechts, woord onderaan
+   T.meta={c:0,r:0,w:C,h:1};
+   for(let i=0;i<5;i++){const w=Math.max(1,Math.min(C,q(.3+.14*i,C)));T['s'+i]={c:C-w,r:1.25+i*(R-4.5)/5,w,h:.3,vert:false}}
+   T.arc={c:q(.22,C),r:q(.5,R)-.5,w:Math.max(1,q(.3,C)),h:Math.max(1,q(.3,C)),rings:5};
+   body(R-3,0,C);T.head={c:0,r:R-2,w:C,h:2,rot:0};
+  }else if(k===1){ // Musica viva: grote ringen rechts, woord verticaal links
+   T.head={c:0,r:0,w:1,h:R,rot:1};T.meta={c:1,r:0,w:C-1,h:1};
+   T.arc={c:C,r:q(.42,R),w:Math.max(2,q(.75,C)),h:Math.max(2,q(.75,C)),rings:8};
+   for(let i=0;i<5;i++)T['s'+i]={c:1+(i%2),r:R-.7-i*.42,w:Math.max(1,C-1-i%3),h:.2,vert:false};
+   body(1,1,C-1);
+  }else if(k===2){ // Diagonaal: woord boven, stroken als trap naar rechtsonder
+   T.head={c:0,r:0,w:C,h:2,rot:0};T.meta={c:0,r:R-1,w:C,h:1};
+   for(let i=0;i<5;i++)T['s'+i]={c:Math.min(C-2,q(i/5,C)),r:2.2+i*(R-4.4)/5,w:2,h:.42,vert:false};
+   T.arc={c:C-1,r:R-2,w:Math.max(1,q(.25,C)),h:Math.max(1,q(.25,C)),rings:4};
+   body(2+Math.round((R-4)/2),0,Math.max(3,q(.6,C)));
+  }else{ // Kolommen: verticale balken, woord in het midden
+   T.meta={c:0,r:0,w:C,h:1};
+   for(let i=0;i<5;i++){const r=1+(i%3)*.5;T['s'+i]={c:i*(C-1)/5,r,w:.32,h:Math.max(1,Math.min(R-4-r,1+i*.6)),vert:true}}
+   T.head={c:0,r:R-2,w:C,h:2,rot:0};
+   T.arc={c:C-1,r:1,w:1,h:1,rings:3};body(R-4,0,C);
+  }
+  return T;
+ },
+ setComp(k){
+  this.comp=k;const T=this.targets(k);
+  if(!this.els){this.els={};for(const id in T)this.els[id]=Object.assign({},T[id],{rotA:T[id].rot||0,from:null})}
+  let n=0;for(const id in T){const e=this.els[id];e.to=Object.assign({},T[id],{rmax:T[id].r});e.from={c:e.c,r:e.r,w:e.w,h:e.h,rotA:e.rotA};e.t0=t+(n++)*.045;e.rings=T[id].rings||e.rings;e.vert=T[id].vert}
+ },
+ click(px,py){if(this.dragged){this.dragged=false;return}this.setComp((this.comp+1)%4);tone(this.comp*2%6,.5)},
+ hit(px,py){
+  const order=['s0','s1','s2','s3','s4','head','meta','arc'];   // ringen als laatste: ze liggen onderop en zijn groot
+  for(const id of order){const e=this.els[id],b=this.px(e);const pad=10;
+   if(id==='arc'){if(Math.hypot(px-b.x,py-b.y)<b.w*.95)return id;continue}
+   const rot=id==='head'&&e.rotA>.5;const bw=rot?b.h:b.w,bh=rot?b.w:b.h;
+   if(px>b.x-pad&&px<b.x+bw+pad&&py>b.y-pad&&py<b.y+bh+pad)return id}
+  return null;
+ },
+ draw(){
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';   // de vonkjeslaag van de motor laat de alpha soms op 0 staan
+  bg();if(!this.ready)return;
+  const sz=W+'x'+H;if(sz!==this.sz){this.sz=sz;this.layout();this.els=null;this.setComp(this.comp)}
+  const dt=Math.min(.05,Math.max(0,t-this.lt));this.lt=t;const G=this.G,NC=G.C,NR=G.R;   // NC/NR: niet NC, dat is het palet
+  // animatie naar doelposities (snel, met een klein overschot: 'klik')
+  for(const id in this.els){const e=this.els[id];if(e===this.drag?.e||!e.to)continue;
+   const k=Math.min(1,Math.max(0,(t-e.t0)/.42)),ez=k<1?1-Math.pow(1-k,3)*(1-2.2*k*(1-k)):1;
+   for(const p of ['c','r','w','h'])e[p]=e.from[p]+(e.to[p]-e.from[p])*ez;e.rotA=e.from.rotA+((e.to.rot||0)-e.from.rotA)*ez}
+  // slepen
+  const inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
+  if(M.down&&!this.drag&&inside){const id=this.hit(M.x,M.y);if(id){const e=this.els[id];this.drag={id,e,sx:M.x,sy:M.y,c:e.c,r:e.r,moved:false}}}
+  if(this.drag){const d=this.drag,e=d.e,dc=(M.x-d.sx)/(G.mw+G.gut),dr=(M.y-d.sy)/(G.mh+G.gut);
+   if(Math.hypot(M.x-d.sx,M.y-d.sy)>6)d.moved=true;e.c=d.c+dc;e.r=d.r+dr;
+   if(!M.down){ // loslaten: vastklikken in het raster
+    const to={c:Math.round(e.c),r:Math.round(e.r*2)/2,w:e.w,h:e.h,rot:e.to?e.to.rot:0};
+    to.c=Math.max(d.id==='arc'?0:-0,Math.min(d.id==='arc'?NC:NC-Math.max(1,Math.round(e.w)),to.c));to.r=Math.max(0,Math.min(NR-.3,to.r));
+    e.from={c:e.c,r:e.r,w:e.w,h:e.h,rotA:e.rotA};e.to=to;e.t0=t;e.hold=t+5;
+    if(d.moved){this.dragged=true;tone(3,.45)}this.drag=null}}
+  // meespringen op de maat
+  if(t-this.beat>.62){this.beat=t;const i=Math.floor(Math.random()*5),e=this.els['s'+i];
+   if(e&&e.to&&!(e.hold>t)&&!this.drag){const dir=Math.random()<.5?-1:1;
+    if(e.vert){e.from={c:e.c,r:e.r,w:e.w,h:e.h,rotA:e.rotA};e.to=Object.assign({},e.to,{r:Math.max(0,Math.min(e.to.rmax??NR-e.h,Math.round(e.to.r)+dir))})}   // niet de tekst in
+    else{e.from={c:e.c,r:e.r,w:e.w,h:e.h,rotA:e.rotA};e.to=Object.assign({},e.to,{c:Math.max(0,Math.min(NC-e.to.w,Math.round(e.to.c)+dir))})}
+    e.t0=t;tone((i+Math.round(e.to.c||0))%6,.32)}}
+  // raster: verschijnt rond de cursor en tijdens slepen
+  this.grid+=((this.drag?1:inside&&!M.down?.55:0)-this.grid)*Math.min(1,dt*5);
+  if(this.grid>.02){
+   x.save();x.lineWidth=1;
+   for(let c=0;c<NC;c++)for(let r=0;r<NR;r++){const b=this.px({c,r,w:1,h:1});
+    const near=this.drag?1:Math.max(0,1-Math.hypot(b.x+b.w/2-M.x,b.y+b.h/2-M.y)/(Math.max(G.mw,G.mh)*2.4));
+    if(near<=0)continue;x.globalAlpha=this.grid*near*.55;x.strokeStyle=C[3];x.fillStyle=C[3];
+    x.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);x.globalAlpha=this.grid*near*.06;x.fillRect(b.x,b.y,b.w,b.h)}
+   const fs=Math.max(9,Math.min(12,G.mw*.12));x.font=`500 ${fs}px Inter, sans-serif`;x.fillStyle=C[3];x.globalAlpha=this.grid*.8;x.textAlign='center';
+   for(let c=0;c<NC;c++){const b=this.px({c,r:0,w:1,h:1});x.fillText(String(c+1),b.x+b.w/2,G.gy0-6)}
+   x.textAlign='right';for(let r=0;r<NR;r++){const b=this.px({c:0,r,w:1,h:1});x.fillText('ABCDEFGH'[r],G.gx0-5,b.y+fs)}
+   x.textAlign='right';x.fillText(`${typoT('swiss.grid','raster')} ${NC} × ${NR} · ${typoT('swiss.col','kolom')} ${Math.round(G.mw)} px · ${typoT('swiss.gut','goot')} ${Math.round(G.gut)} px`,G.gx1,G.gy1+fs*1.8);
+   x.restore();x.textAlign='left';
+  }
+  const E=this.els;
+  // ringen (musica viva)
+  {const e=E.arc,b=this.px(e),cx=b.x,cy=b.y,maxR=b.w,n=e.rings||5;
+   x.save();x.beginPath();x.rect(G.gx0,G.gy0,G.gx1-G.gx0,G.gy1-G.gy0);x.clip();
+   for(let i=n;i>=1;i--){const rr=maxR*i/n;x.beginPath();x.arc(cx,cy,rr,0,Math.PI*2);x.fillStyle=i%2?C[2]:C[0];x.fill()}
+   x.restore()}
+  // stroken
+  for(let i=0;i<5;i++){const e=E['s'+i],b=this.px(e);x.fillStyle=i===2?C[2]:C[1];
+   if(e.vert){const bw=Math.max(4,G.mw*.32);x.fillRect(b.x,b.y,bw,b.h)}else{const bh=Math.max(4,G.mh*e.h);x.fillRect(b.x,b.y,b.w,bh)}}
+  // metaregel
+  {const e=E.meta,b=this.px(e),fs=Math.max(10,Math.min(15,G.mw*.13));x.fillStyle=C[1];x.fillRect(b.x,b.y,b.w,Math.max(2,fs*.22));
+   x.font=`600 ${fs}px Inter, sans-serif`;const names=[typoT('swiss.c0','Stroken'),'Musica viva',typoT('swiss.c1','Diagonaal'),typoT('swiss.c2','Kolommen')];
+   const d=new Date(),date=d.getDate()+'.'+(d.getMonth()+1)+'.'+d.getFullYear();
+   x.fillText(('BRAM lab   ·   Sanremo   ·   '+date+'   ·   '+(this.comp+1)+'/4  '+names[this.comp]).slice(0,200),b.x,b.y+fs*1.9)}
+  // drie tekstkolommen: NL, IT, EN tegelijk
+  {const fs=Math.max(9,Math.min(14,G.mw*.115)),lh=fs*1.32;x.font=`400 ${fs}px Inter, sans-serif`;
+   ['nl','it','en'].forEach((l,i)=>{const e=E['b'+i],b=this.px(e);
+    const txt=(window.BramI18n?BramI18n.t('swiss.body.'+l):'')||'';
+    x.fillStyle=C[1];x.font=`700 ${fs}px Inter, sans-serif`;x.fillText(l.toUpperCase(),b.x,b.y+fs);
+    x.font=`400 ${fs}px Inter, sans-serif`;let yy=b.y+fs+lh;
+    for(const ln of wrapText(x,txt,b.w-4)){if(yy>b.y+b.h*1.9)break;x.fillText(ln,b.x,yy);yy+=lh}})}
+  // het woord: horizontaal past het in zijn vak; verticaal (rot 1) loopt het langs de kolom, leesrichting omlaag
+  {const e=E.head,b=this.px(e),word=CH.join('');x.save();x.fillStyle=C[1];
+   x.font=`900 100px Inter, sans-serif`;if('letterSpacing' in x)x.letterSpacing='-4px';x.textBaseline='alphabetic';   // eerst de basislijn: anders meet de ascent vanaf 'middle'
+   const m=x.measureText(word),tw=m.width,cap=m.actualBoundingBoxAscent||72;
+   const Sh=Math.min(100*b.w/tw,100*b.h*.94/cap),Sv=Math.min(100*b.h/tw,100*b.w*.94/cap);
+   const k=Math.max(0,Math.min(1,e.rotA)),S=Sh+(Sv-Sh)*k;
+   x.font=`900 ${S}px Inter, sans-serif`;if('letterSpacing' in x)x.letterSpacing=(-S*.04)+'px';
+   x.translate(b.x-S*.04*(1-k),b.y+b.h*(1-k));x.rotate(k*Math.PI/2);x.textBaseline='alphabetic';x.fillText(word,0,0);
+   if('letterSpacing' in x)x.letterSpacing='0px';x.restore()}
+  // aanwijzing
+  const fs=Math.max(11,Math.min(W,H)*.017);x.font=`400 ${fs}px Inter, sans-serif`;x.textAlign='center';x.globalAlpha=.55;x.fillStyle=C[1];
+  let hy=G.gy1+fs*3.4;for(const ln of wrapText(x,typoT('swiss.hint','Sleep een element: het klikt in het raster · tik op een lege plek voor een nieuwe compositie'),W*.8)){x.fillText(ln,W/2,hy);hy+=fs*1.35}
+  x.globalAlpha=1;x.textAlign='left';
+ }
+},
 proefblad:{name:'Proefblad',quiet:true,
  init(){
   this.i=Math.floor(Math.random()*TYPO_ERAS.length);this.lt=t;this.seen=t;this.ready=false;this.fade=0;this.draw0=t;

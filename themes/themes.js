@@ -37,6 +37,25 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "zwitsers",
+    name: { nl: "Zwitsers raster", it: "Griglia svizzera", en: "Swiss grid" },
+    desc: {
+      nl: "Een levende affiche in Zwitserse stijl: stroken springen op de maat door een modulair raster, ringen à la musica viva, tekst in drie talen. Sleep en alles klikt vast.",
+      it: "Un manifesto vivo in stile svizzero: strisce che saltano a tempo in una griglia modulare, cerchi alla musica viva, testo in tre lingue. Trascina e tutto si aggancia.",
+      en: "A living poster in Swiss style: strips hop to the beat through a modular grid, rings à la musica viva, text in three languages. Drag and everything snaps."
+    },
+    word: "BRAM",
+    font: "Inter",
+    duration: 90,
+    modes: ["zwitsers"],
+    palettes: [
+      ["#f2efe8", "#111111", "#e3221c", "#1f4fd1"],
+      ["#e3221c", "#111111", "#f2efe8", "#ffd400"],
+      ["#111111", "#f2efe8", "#ff5a1f", "#2f6bff"],
+      ["#1f4fd1", "#f2efe8", "#ffd400", "#111111"]
+    ]
+  },
+  {
     id: "proefblad",
     name: { nl: "Proefblad", it: "Provino", en: "Specimen" },
     desc: {
