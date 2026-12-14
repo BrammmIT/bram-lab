@@ -36,7 +36,7 @@ function show(n){
  document.body.style.setProperty('--ink',fg);document.body.style.background=bg;
  Array.from($('items').children).forEach((b,i)=>b.setAttribute('aria-current',i===idx));
  down=false;held=-1;won=false;moves=0;document.body.dataset.scene=idx;keys={};$('undo').hidden=idx!==2;
- quiet();$('audio').hidden=idx<3;
+ quiet();$('audio').hidden=false;   // aanvulling: geluid in alle scènes
  if(idx===3)startBeach();
  if(idx===4)startChoir();
  if(idx>=3)art.focus({preventScroll:true});
@@ -473,7 +473,7 @@ art.onpointerdown=e=>{
   const a=gridSize(),x=(px-X)/a+.5,y=(py-Y)/a+.5;
   axis=null;slide=0;held=x>=0&&x<1&&y>=0&&y<1?Math.floor(y*4)*4+Math.floor(x*4):-1
  }
- if(idx>=3)audioOn();
+ audioOn();   // aanvulling: ook scènes 1–3 hebben geluid
  if(idx===3){art.focus({preventScroll:true});serve()}
  if(idx===4)choirTap(px,py);
 };
