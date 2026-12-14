@@ -2453,18 +2453,19 @@ function bind(){
     $("hint").lastChild.textContent=on?T("photo.hint"):restHint();$("hint").style.opacity=1;
   };
   const flash=()=>{document.body.classList.remove("flash");void document.body.offsetWidth;document.body.classList.add("flash");};
-  const posterFrom=async src=>{
+  const posterFrom=async(src,focus)=>{
     const btn=$("save");if(btn.dataset.busy)return;
     btn.dataset.busy=1;btn.style.opacity=.4;
     try{
       const s=scenes[scene];
       await BramPoster.download({source:src,scene:{name:sceneName(scene),bg:s[1],ink:s[2],panel:s[4]},
         index:order.indexOf(scene)+1,total:order.length,
-        word:WORD,place:CFG.place,series:CFG.series?pickL(CFG.series):undefined,
-        lines:scene===7&&NLET===4?lines.map((l,i)=>l[rows[i]]):null},WORD+"-"+sceneName(scene)+"-A3");
+        word:WORD,place:CFG.place,series:CFG.series?pickL(CFG.series):undefined,focus,bank:versesFor()||undefined,
+        lines:scene===7&&lines.length===NLET?lines.map((l,i)=>l[rows[i]]):null},WORD+"-"+sceneName(scene)+"-A3");
     }finally{delete btn.dataset.busy;btn.style.opacity="";}
   };
-  const capture=()=>{const src=snapshot();flash();setPhoto(false);posterFrom(src);};
+  /* focus: het tikpunt (0–1) wordt het middelpunt van de Detail-uitsnede */
+  const capture=e=>{const src=snapshot();flash();setPhoto(false);posterFrom(src,e&&e.clientX!=null?[e.clientX/innerWidth,e.clientY/innerHeight]:undefined);};
   $("save").onclick=()=>{
     if(!window.BramPoster){const a=document.createElement("a");a.download=WORD+"-"+sceneName(scene)+".png";
       snapshot().toBlob(b=>{if(!b)return;a.href=URL.createObjectURL(b);document.body.append(a);a.click();a.remove();},"image/png");return;}
@@ -2472,7 +2473,7 @@ function bind(){
   };
   document.addEventListener("pointerdown",e=>{
     if(!photo||e.target!==art)return;
-    e.stopPropagation();e.preventDefault();capture();
+    e.stopPropagation();e.preventDefault();capture(e);
   },true);
   document.addEventListener("keydown",e=>{
     if(e.ctrlKey||e.metaKey||e.altKey||dialog.open||e.repeat)return;

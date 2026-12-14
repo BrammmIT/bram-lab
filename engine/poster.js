@@ -45,7 +45,7 @@ const DEFAULT_BANK=[
 
 /* ---------- hulpjes ---------- */
 /* Teksten: via BramI18n als die geladen is, anders Nederlands */
-const NL={'poster.series':'BRAM · In beweging','poster.place':'Plaats','poster.date':'Datum','poster.scene':'Scène','poster.of':'{a} van {b}','poster.edition':'Editie','poster.motion':'in beweging','poster.tagline':'Een experiment in bewegende letters','poster.verseBy':'Een vers van BRAM','poster.detail':'Detail','poster.for':'voor {n}','poster.forLabel':'Voor wie is de poster?','poster.forHint':'naam (optioneel)'};
+const NL={'poster.series':'BRAM · In beweging','poster.place':'Plaats','poster.date':'Datum','poster.scene':'Scène','poster.of':'{a} van {b}','poster.edition':'Editie','poster.motion':'in beweging','poster.tagline':'Een experiment in bewegende letters','poster.verseBy':'Een vers van BRAM','poster.detail':'Detail','poster.for':'voor {n}','poster.forLabel':'Voor wie is de poster?','poster.forHint':'naam (optioneel)','poster.layoutLabel':'Layout','poster.layout.affiche':'Affiche','poster.layout.expo':'Tentoonstelling','poster.layout.vers':'Vers','poster.layout.detail':'Detail'};
 function tr(k,v){if(window.BramI18n){const x=BramI18n.t(k,v);if(x!==k)return x}let s=NL[k]||k;if(v)s=s.replace(/\{(\w+)\}/g,(_,q)=>v[q]);return s}
 const AN='"BP Anton", Anton, Impact, sans-serif',GR='"BP Brand", "BP Grotesk", "Space Grotesk", system-ui, sans-serif',SE='"BP Serif", "Instrument Serif", Georgia, serif';
 function hex(c){c=String(c||'#000').replace('#','');if(c.length===3)c=[...c].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)||0)}
@@ -79,8 +79,8 @@ function pickVerse(bank,seed){
 
 /* Opdracht ("voor Luca"): cursief in de accentkleur, krimpt mee als de naam lang is. Geeft de hoogte terug. */
 function dedLine(o){const n=cleanName(o.dedication);return n?tr('poster.for',{n}):''}
-function drawDed(g,text,x,y,maxW,size,color,onImage=false){
-  if(!text)return;g.save();g.textAlign='left';font(g,size,SE,'','italic');
+function drawDed(g,text,x,y,maxW,size,color,onImage=false,align='left'){
+  if(!text)return;g.save();g.textAlign=align;font(g,size,SE,'','italic');
   const w=g.measureText(text).width;if(w>maxW)font(g,size*maxW/w,SE,'','italic');
   if(onImage){g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=size*.35;g.shadowOffsetY=size*.04}
   g.fillStyle=color;g.fillText(text,x,y);g.restore();
@@ -154,7 +154,8 @@ expo(g,W,H,o){
   g.restore();
 },
 
-/* Vers: beeld boven, onder een acrostichon op B-R-A-M — elke poster een eigen gedicht */
+/* Vers: beeld boven, onder een acrostichon op het woord (BRAM 4 regels, RAFAELA 7) — elke poster een eigen gedicht.
+   o.bank: per letter een lijst regels (EXP_CONFIG.verses of exp.verses) */
 vers(g,W,H,o){
   const s=o.scene,u=W/1080,m=64*u,acc=accentFor(s),ink=s.ink;
   const split=Math.round(H*.5);
@@ -165,13 +166,13 @@ vers(g,W,H,o){
   g.fillStyle=sh;g.fillRect(0,0,W,split*.3);
   g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';
   font(g,84*u,AN);g.fillText(o.word,m,m+64*u);
-  drawDed(g,dedLine(o),m,m+130*u,W*.55,54*u,'#fff',true);
   font(g,26*u,GR,600);g.textAlign='right';g.fillText('Nº '+o.edition+' · '+today(o.date),W-m,m+24*u);
   g.fillText(s.name,W-m,m+60*u);
   // gedicht
   const bank=o.bank||(window.BramI18n&&Array.isArray(BramI18n.t('exp.verses'))?BramI18n.t('exp.verses'):null);
-  const lines=(o.lines&&o.lines.length===4)?o.lines:pickVerse(bank,o.edition*7919);
-  const top=split+m*1.1,foot=60*u,avail=H-top-m-foot,lh=avail/4;
+  const N=bank?bank.length:4;
+  const lines=(o.lines&&o.lines.length===N)?o.lines:pickVerse(bank,o.edition*7919);
+  const top=split+m*1.1,foot=60*u,avail=H-top-m-foot,lh=avail/Math.max(4,lines.length);
   let size=lh*.74;
   font(g,size,SE,'','italic');
   const widest=Math.max(...lines.map(l=>g.measureText(l.slice(1)).width));
@@ -186,7 +187,8 @@ vers(g,W,H,o){
     font(g,size,SE,'','italic');g.fillStyle=ink;g.fillText(l.slice(1),m+cw+10*u,y);
   });
   g.fillStyle=rgba(ink,.6);font(g,22*u,GR,500);g.textAlign='left';
-  g.fillText(tr('poster.verseBy')+' · '+o.place,m,H-m);
+  g.fillText(tr('poster.verseBy').replace('BRAM',o.word)+(o.place?' · '+o.place:''),m,H-m);
+  drawDed(g,dedLine(o),W-m,H-m,W*.5,44*u,acc,false,'right');
 },
 
 /* Detail: uitsnede als galerieprint met snijtekens */
@@ -226,7 +228,7 @@ function nextEdition(){
 }
 /* Poster maken en downloaden als JPEG (print-klaar, veel kleiner dan PNG) */
 async function download(opts,filename){
-  const o=Object.assign({layout:'affiche',format:'a3',edition:nextEdition()},opts);
+  const o=Object.assign({layout:layout(),format:'a3',edition:nextEdition()},opts);
   if(o.dedication===undefined)o.dedication=dedication();
   const c=await render(o);
   const n=cleanName(o.dedication);if(n&&filename)filename+='-'+n;
@@ -239,12 +241,14 @@ async function download(opts,filename){
 }
 /* Invoerveld "Voor wie is de poster?": verschijnt in de fotomodus (show(true)), onthoudt de naam in deze browser.
    Toetsen in het veld gaan niet naar de scène (stopPropagation). */
-const NAME_KEY='bram-poster-voor';let field=null;
+const NAME_KEY='bram-poster-voor',LAYOUT_KEY='bram-poster-layout';let field=null;
+/* Gekozen layout (onthouden per browser); standaard Affiche */
+function layout(){try{const l=localStorage.getItem(LAYOUT_KEY);if(DRAW[l])return l}catch(_){}return 'affiche'}
 function dedication(){if(field)return cleanName(field.querySelector('input').value);try{return cleanName(localStorage.getItem(NAME_KEY))}catch(_){return ''}}
 function nameField(){
   if(field)return field;
-  field=document.createElement('label');field.className='bram-for';
-  field.style.cssText='position:fixed;left:50%;top:clamp(64px,10vh,96px);transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,255,255,.94);color:#111;font:600 14px/1.2 Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw';
+  field=document.createElement('div');field.className='bram-for';
+  field.style.cssText='position:fixed;left:50%;top:clamp(64px,10vh,96px);transform:translateX(-50%);z-index:30;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:10px 14px;border-radius:22px;background:rgba(255,255,255,.94);color:#111;font:600 14px/1.2 Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw';
   const span=document.createElement('span'),inp=document.createElement('input');
   inp.maxLength=32;inp.autocomplete='off';inp.spellcheck=false;
   inp.style.cssText='border:0;border-bottom:2px solid #111;background:transparent;font:16px Arial,sans-serif;padding:4px 2px;width:min(46vw,190px);outline-offset:4px;color:#111';
@@ -254,9 +258,23 @@ function nameField(){
   inp.addEventListener('input',()=>{try{localStorage.setItem(NAME_KEY,cleanName(inp.value))}catch(_){}});
   inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')inp.blur()});
   ['pointerdown','click'].forEach(t=>field.addEventListener(t,e=>e.stopPropagation()));
-  field.append(span,inp);document.body.append(field);
+  /* layoutkeuze: vier knopjes onder de naam */
+  const chips=document.createElement('div');chips.setAttribute('role','group');
+  chips.style.cssText='display:flex;gap:4px;flex-wrap:wrap;justify-content:center;flex-basis:100%';
+  const btns=Object.keys(LAYOUTS).map(k=>{
+    const b=document.createElement('button');b.type='button';b.dataset.l=k;
+    b.style.cssText='border:2px solid #111;border-radius:999px;padding:5px 11px;font:600 12px Arial,sans-serif;cursor:pointer';
+    b.onclick=()=>{try{localStorage.setItem(LAYOUT_KEY,k)}catch(_){}mark()};
+    chips.append(b);return b;
+  });
+  const mark=()=>{const cur=layout();btns.forEach(b=>{const on=b.dataset.l===cur;b.setAttribute('aria-pressed',on);b.style.background=on?'#111':'transparent';b.style.color=on?'#fff':'#111'})};
+  const names=()=>{btns.forEach(b=>b.textContent=tr('poster.layout.'+b.dataset.l));chips.setAttribute('aria-label',tr('poster.layoutLabel'))};
+  names();mark();if(window.BramI18n&&BramI18n.onChange)BramI18n.onChange(names);
+  const row=document.createElement('label');row.style.cssText='display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center';
+  row.append(span,inp);
+  field.append(row,chips);document.body.append(field);
   return field;
 }
 function showName(on){nameField().style.display=on?'flex':'none'}
-window.BramPoster={render,download,nextEdition,loadFonts,FORMATS,LAYOUTS,pickVerse,dedication,showName};
+window.BramPoster={render,download,nextEdition,loadFonts,FORMATS,LAYOUTS,pickVerse,dedication,showName,layout};
 })();
