@@ -188,6 +188,9 @@ const D={
       ["moving with the wind.","midway through June.","made of your voice.","meeting me halfway.","my eyes closed.","miles and miles away."]]},
 
 /* ---------- poster ---------- */
+'poster.for':{nl:'voor {n}',it:'per {n}',en:'for {n}'},
+'poster.forLabel':{nl:'Voor wie is de poster?',it:'Per chi è il poster?',en:'Who is the poster for?'},
+'poster.forHint':{nl:'naam (optioneel)',it:'nome (facoltativo)',en:'name (optional)'},
 'poster.series':{nl:'BRAM · In beweging',it:'BRAM · In movimento',en:'BRAM · In motion'},
 'poster.place':{nl:'Plaats',it:'Luogo',en:'Place'},
 'poster.date':{nl:'Datum',it:'Data',en:'Date'},

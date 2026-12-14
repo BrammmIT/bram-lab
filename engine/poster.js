@@ -45,7 +45,7 @@ const DEFAULT_BANK=[
 
 /* ---------- hulpjes ---------- */
 /* Teksten: via BramI18n als die geladen is, anders Nederlands */
-const NL={'poster.series':'BRAM · In beweging','poster.place':'Plaats','poster.date':'Datum','poster.scene':'Scène','poster.of':'{a} van {b}','poster.edition':'Editie','poster.motion':'in beweging','poster.tagline':'Een experiment in bewegende letters','poster.verseBy':'Een vers van BRAM','poster.detail':'Detail'};
+const NL={'poster.series':'BRAM · In beweging','poster.place':'Plaats','poster.date':'Datum','poster.scene':'Scène','poster.of':'{a} van {b}','poster.edition':'Editie','poster.motion':'in beweging','poster.tagline':'Een experiment in bewegende letters','poster.verseBy':'Een vers van BRAM','poster.detail':'Detail','poster.for':'voor {n}','poster.forLabel':'Voor wie is de poster?','poster.forHint':'naam (optioneel)'};
 function tr(k,v){if(window.BramI18n){const x=BramI18n.t(k,v);if(x!==k)return x}let s=NL[k]||k;if(v)s=s.replace(/\{(\w+)\}/g,(_,q)=>v[q]);return s}
 const AN='"BP Anton", Anton, Impact, sans-serif',GR='"BP Brand", "BP Grotesk", "Space Grotesk", system-ui, sans-serif',SE='"BP Serif", "Instrument Serif", Georgia, serif';
 function hex(c){c=String(c||'#000').replace('#','');if(c.length===3)c=[...c].map(x=>x+x).join('');return [0,2,4].map(i=>parseInt(c.slice(i,i+2),16)||0)}
@@ -77,6 +77,16 @@ function pickVerse(bank,seed){
   return bank.map(l=>l[Math.floor(r()*l.length)]);
 }
 
+/* Opdracht ("voor Luca"): cursief in de accentkleur, krimpt mee als de naam lang is. Geeft de hoogte terug. */
+function dedLine(o){const n=cleanName(o.dedication);return n?tr('poster.for',{n}):''}
+function drawDed(g,text,x,y,maxW,size,color,onImage=false){
+  if(!text)return;g.save();g.textAlign='left';font(g,size,SE,'','italic');
+  const w=g.measureText(text).width;if(w>maxW)font(g,size*maxW/w,SE,'','italic');
+  if(onImage){g.shadowColor='rgba(0,0,0,.65)';g.shadowBlur=size*.35;g.shadowOffsetY=size*.04}
+  g.fillStyle=color;g.fillText(text,x,y);g.restore();
+}
+function cleanName(n){return String(n||'').replace(/\s+/g,' ').trim().slice(0,32)}
+
 /* ---------- layouts ---------- */
 const DRAW={
 /* Zwitsers affiche: kader, beeld, scènenaam groot, gegevens in drie kolommen */
@@ -93,7 +103,8 @@ affiche(g,W,H,o){
   const titleBase=footTop-50*u;
   // beeld: zo hoog als past, maar hooguit 12% van de breedte wegsnijden (geen afgesneden letters)
   const srcAspect=(o.source.width||16)/(o.source.height||10);
-  const space=titleBase-a-40*u-imgY;
+  const ded=dedLine(o),dedH=ded?84*u:0;
+  const space=titleBase-a-40*u-imgY-dedH;
   const imgH=Math.max(H*.25,Math.min(space,boxW/(srcAspect*.88)));
   cover(g,o.source,m,imgY,boxW,imgH,1,.5,.5);
   g.fillStyle=acc;g.fillRect(m,footTop-26*u,W-2*m,5*u);
@@ -104,10 +115,11 @@ affiche(g,W,H,o){
     g.fillStyle=ink;font(g,34*u,GR,600);g.fillText(v,m+i*cw,footTop+62*u);
   });
   // scènenaam: vast op de lijn boven de gegevens; past hij niet onder het beeld, dan kleiner
-  const avail=titleBase-(imgY+imgH+32*u);
+  const avail=titleBase-(imgY+imgH+32*u)-dedH;
   font(g,size,AN);
   if(a>avail){size*=avail/a;font(g,size,AN);a=ascent(g,title)}
   g.fillStyle=ink;g.textAlign='left';g.fillText(title,m-size*.02,titleBase);
+  drawDed(g,ded,m,titleBase-a-30*u,boxW,58*u,acc);
 },
 
 /* Tentoonstelling: beeld over de hele poster, titel onderin, ronde sticker */
@@ -122,6 +134,7 @@ expo(g,W,H,o){
   g.fillStyle=tg;g.fillRect(0,0,W,H*.18);
   g.fillStyle='#fff';g.textBaseline='alphabetic';
   font(g,28*u,GR,600);g.textAlign='left';g.fillText((o.place?o.place+' · ':'')+today(o.date),m,m+24*u);
+  drawDed(g,dedLine(o),m,m+96*u,W-2*m-240*u,60*u,'#fff',true);
   // titelblok van onder naar boven
   font(g,30*u,GR,500);g.fillStyle=rgba('#ffffff',.85);
   g.fillText(tr('poster.tagline'),m,H-m);
@@ -152,6 +165,7 @@ vers(g,W,H,o){
   g.fillStyle=sh;g.fillRect(0,0,W,split*.3);
   g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';
   font(g,84*u,AN);g.fillText(o.word,m,m+64*u);
+  drawDed(g,dedLine(o),m,m+130*u,W*.55,54*u,'#fff',true);
   font(g,26*u,GR,600);g.textAlign='right';g.fillText('Nº '+o.edition+' · '+today(o.date),W-m,m+24*u);
   g.fillText(s.name,W-m,m+60*u);
   // gedicht
@@ -187,6 +201,7 @@ detail(g,W,H,o){
   });
   g.fillStyle='#fff';g.textBaseline='alphabetic';g.textAlign='left';
   font(g,96*u,AN);g.fillText(s.name.toUpperCase(),m+24*u,H-m-70*u);
+  drawDed(g,dedLine(o),m+24*u,H-m-180*u,W-2*m-48*u,58*u,'#fff',true);
   font(g,26*u,GR,500);
   g.fillText(tr('poster.detail')+' · x '+fx.toFixed(2)+' · y '+fy.toFixed(2)+' · Nº '+o.edition+' · '+o.word,m+24*u,H-m-24*u);
 }
@@ -211,7 +226,10 @@ function nextEdition(){
 }
 /* Poster maken en downloaden als JPEG (print-klaar, veel kleiner dan PNG) */
 async function download(opts,filename){
-  const c=await render(Object.assign({layout:'affiche',format:'a3',edition:nextEdition()},opts));
+  const o=Object.assign({layout:'affiche',format:'a3',edition:nextEdition()},opts);
+  if(o.dedication===undefined)o.dedication=dedication();
+  const c=await render(o);
+  const n=cleanName(o.dedication);if(n&&filename)filename+='-'+n;
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.92));
   if(!blob)return false;
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -219,5 +237,26 @@ async function download(opts,filename){
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
   return true;
 }
-window.BramPoster={render,download,nextEdition,loadFonts,FORMATS,LAYOUTS,pickVerse};
+/* Invoerveld "Voor wie is de poster?": verschijnt in de fotomodus (show(true)), onthoudt de naam in deze browser.
+   Toetsen in het veld gaan niet naar de scène (stopPropagation). */
+const NAME_KEY='bram-poster-voor';let field=null;
+function dedication(){if(field)return cleanName(field.querySelector('input').value);try{return cleanName(localStorage.getItem(NAME_KEY))}catch(_){return ''}}
+function nameField(){
+  if(field)return field;
+  field=document.createElement('label');field.className='bram-for';
+  field.style.cssText='position:fixed;left:50%;top:clamp(64px,10vh,96px);transform:translateX(-50%);z-index:30;display:none;align-items:center;gap:10px;padding:8px 10px 8px 16px;border-radius:999px;background:rgba(255,255,255,.94);color:#111;font:600 14px/1.2 Arial,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:92vw';
+  const span=document.createElement('span'),inp=document.createElement('input');
+  inp.maxLength=32;inp.autocomplete='off';inp.spellcheck=false;
+  inp.style.cssText='border:0;border-bottom:2px solid #111;background:transparent;font:16px Arial,sans-serif;padding:4px 2px;width:min(46vw,190px);outline-offset:4px;color:#111';
+  try{inp.value=localStorage.getItem(NAME_KEY)||''}catch(_){}
+  const text=()=>{span.textContent=tr('poster.forLabel');inp.placeholder=tr('poster.forHint');inp.setAttribute('aria-label',tr('poster.forLabel'))};
+  text();if(window.BramI18n&&BramI18n.onChange)BramI18n.onChange(text);
+  inp.addEventListener('input',()=>{try{localStorage.setItem(NAME_KEY,cleanName(inp.value))}catch(_){}});
+  inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'||e.key==='Escape')inp.blur()});
+  ['pointerdown','click'].forEach(t=>field.addEventListener(t,e=>e.stopPropagation()));
+  field.append(span,inp);document.body.append(field);
+  return field;
+}
+function showName(on){nameField().style.display=on?'flex':'none'}
+window.BramPoster={render,download,nextEdition,loadFonts,FORMATS,LAYOUTS,pickVerse,dedication,showName};
 })();

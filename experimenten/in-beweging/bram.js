@@ -2448,6 +2448,7 @@ function bind(){
     if(on===photo)return;
     if(on){wasAuto=auto;if(auto)setAuto(false);}else if(wasAuto)setAuto(true);
     photo=on;document.body.classList.toggle("photo",on);
+    if(window.BramPoster&&BramPoster.showName)BramPoster.showName(on);
     $("save").setAttribute("aria-pressed",on);
     $("hint").lastChild.textContent=on?T("photo.hint"):restHint();$("hint").style.opacity=1;
   };
