@@ -40,7 +40,7 @@ Opnames zijn bewerkt tot naadloze loops van 18 s (2 s gelijkvermogen-overvloei) 
 Thema's krijgen typografie zelf als onderwerp. Zes voorstellen, geschetst op 13-12-2026:
 - **Metamorfose** ✔ live als eigen thema: 15 tijdperken van 113 tot 2016, met per tijdperk een weetje (NL/IT/EN) en de vrije letter waarin het getoond wordt. Geen automatische wissel; na 15 s stilte een rondleiding.
 - **Spatiëring** ✔ live als eigen thema: de motor meet de witruimte per letterpaar en spatieert optisch; jij sleept, hij oordeelt.
-- **Adem**: variabele letter (gewicht/breedte) reageert op de cursor. Als HTML-laag i.p.v. canvas.
+- ~~**Adem**~~ — gebouwd (14 dec 2026): mode `adem` in engine/bram.js, Roboto Flex met wght + wdth (fonts/RobotoFlex-Variable.woff2 = Fontsource latin-wdth). In canvas, zodat poster en fotomodus meewerken.
 - **Proefblad**: levend letterproefblad met hulplijnen en maten. Sterkste kandidaat voor een A3-poster.
 - **Zwitsers raster**: stroken in een Müller-Brockmann-raster die meeverspringen.
 - **Kalligram**: BRAM opgebouwd uit woorden die als zwerm op hun plek vallen.

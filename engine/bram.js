@@ -3,7 +3,7 @@
             await eng.set(themaConfig); eng.start();
    Thema-config: {word, font, duration (s), modes: [...], palettes: [[bg, fg, accent, extra], ...]} */
 (function(){
-const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering'];
+const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem'];
 const fontCache={};
 /* Zelf gehoste lettertypes (map /fonts): geen verzoek naar Google, en ze werken overal. */
 const HERE=(document.currentScript&&document.currentScript.src)||location.href;
@@ -25,7 +25,7 @@ const LOCAL={
   'Poiret One':[['PoiretOne-Regular.woff2',{}]],
   'Jost':[['Jost-Variable.woff2',{weight:'100 900'}]],
   'Silkscreen':[['Silkscreen-Regular.woff2',{}]],
-  'Roboto Flex':[['RobotoFlex-Variable.woff2',{weight:'100 1000'}]]
+  'Roboto Flex':[['RobotoFlex-Variable.woff2',{weight:'100 1000',stretch:'25% 151%'}]]
 };
 function loadFont(family){
   if(fontCache[family])return fontCache[family];
@@ -156,7 +156,7 @@ const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
 /* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
-const SVOICE={deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+const SVOICE={adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
 let SND=null;
 function tone(i=0,mul=1){
   if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
@@ -393,6 +393,84 @@ metamorfose:{name:'Metamorfose',quiet:true,
 /* Spatiëring: de motor meet de witruimte tussen elk letterpaar (profielen op kapitaalhoogte, met
    begrensde diepte). Gelijke oppervlakte = optisch gelijke afstand. Sleep letters; klik ernaast en
    het woord spatieert zichzelf. */
+/* Adem: een variabele letter (Roboto Flex) die ademt. Twee assen: gewicht (wght 100–1000) en breedte (wdth).
+   Rust: langzaam in- en uitademen (5,5 s). Cursor/vinger: letters dichtbij ademen dieper in.
+   Ingedrukt houden: adem vasthouden. Tik: een zucht die als golf door het woord gaat.
+   Breedte in canvas: font-stretch kiest de dichtstbijzijnde stap van de wdth-as (font-face stretch 25–151%),
+   het restje tot de exacte waarde wordt een kleine horizontale schaal. */
+adem:{name:'Adem',quiet:true,
+ init(){
+  this.ready=false;this.lt=t;this.sighs=[];this.hold=0;
+  this.v=CH.map(()=>({w:300,d:80,glow:0}));
+  Promise.all([loadFont('Roboto Flex'),loadFont('Space Grotesk')]).then(()=>this.build(),()=>this.build());
+ },
+ STEPS:[[50,'ultra-condensed'],[62.5,'extra-condensed'],[75,'condensed'],[87.5,'semi-condensed'],[100,'normal'],[112.5,'semi-expanded'],[125,'expanded'],[150,'extra-expanded']],
+ /* Zet het font op de stap van de wdth-as onder d en geeft de breedte van c bij exact d terug
+    (lineair tussen de gemeten breedtes van de twee omringende stappen) plus de schaal daarvoor. */
+ set(w,d,S,c){
+  x.font=`${Math.round(w)} ${S}px "Roboto Flex", sans-serif`;
+  if(!('fontStretch' in x)){const aw=x.measureText(c).width;return {sc:1,aw}}
+  const st=this.STEPS;let i=0;while(i<st.length-1&&st[i+1][0]<=d)i++;
+  const lo=st[i],hi=st[Math.min(i+1,st.length-1)],f=hi===lo?0:Math.min(1,(d-lo[0])/(hi[0]-lo[0]));
+  x.fontStretch=hi[1];const wh=x.measureText(c).width;
+  x.fontStretch=lo[1];const wl=x.measureText(c).width;
+  const aw=wl+(wh-wl)*f;return {sc:aw/wl,aw};
+ },
+ build(){
+  // grootte: het woord op zijn breedst en zwaarst moet passen
+  let S=100;
+  const wide=CH.reduce((a,c)=>a+this.set(1000,150,S,c).aw,0);
+  const cap=x.measureText('H').actualBoundingBoxAscent||72;
+  S=Math.min(S*W*.9/wide,S*H*.36/cap);
+  this.S=S;this.base=H*.55;this.ready=true;
+ },
+ click(px){
+  this.sighs.push({x:px,t});if(this.sighs.length>4)this.sighs.shift();
+  tone(Math.floor(px/W*6),.5);
+ },
+ draw(){
+  bg();
+  if(!this.ready)return;
+  const dt=Math.min(.05,Math.max(0,t-this.lt));this.lt=t;
+  const P=5.5,ph=(t%P)/P,breath=.5-.5*Math.cos(ph*Math.PI*2);
+  this.hold+=((M.down?1:0)-this.hold)*Math.min(1,dt*3);
+  const S=this.S,n=CH.length,inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
+  // breedtes meten met de huidige waarden, dan centreren
+  const adv=CH.map((c,i)=>{const v=this.v[i];return this.set(v.w,v.d,S,c).aw});
+  const tot=adv.reduce((a,b)=>a+b,0);let cx=(W-tot)/2;
+  const mids=adv.map(a=>{const m=cx+a/2;cx+=a;return m});
+  x.textBaseline='alphabetic';x.textAlign='left';
+  CH.forEach((c,i)=>{
+   const v=this.v[i],mx=mids[i];
+   const near=inside?Math.exp(-(((M.x-mx)/(W*.13))**2)):0;
+   let wave=0;for(const sg of this.sighs){const age=t-sg.t,r=age*W*.75;wave+=Math.exp(-(((Math.abs(mx-sg.x)-r)/(W*.07))**2))*Math.exp(-age*1.1)}
+   const deep=Math.min(1,Math.max(breath*.75,this.hold)+near*.6);
+   const tw=Math.min(1000,110+deep*700+wave*420+near*180);
+   const td=Math.min(150,Math.max(50,55+deep*85+wave*25));
+   const k=Math.min(1,dt*5);v.w+=(tw-v.w)*k;v.d+=(td-v.d)*k;v.glow+=((near+wave)-v.glow)*k;
+   const {sc,aw}=this.set(v.w,v.d,S,c);
+   x.fillStyle=v.glow>.35?C[2]:C[1];
+   x.setTransform(D*sc,0,0,D,(mx-aw/2)*D,this.base*D);x.fillText(c,0,0);
+   x.setTransform(D,0,0,D,0,0);
+   // aswaarden onder de letter
+   x.font=`500 ${Math.max(11,S*.075)}px "Space Grotesk", sans-serif`;if('fontStretch' in x)x.fontStretch='normal';
+   x.textAlign='center';x.globalAlpha=.62;x.fillStyle=C[1];
+   x.fillText('wght '+Math.round(v.w),mx,this.base+S*.22);
+   x.fillText('wdth '+Math.round(v.d),mx,this.base+S*.22+Math.max(14,S*.1));
+   x.globalAlpha=1;x.textAlign='left';
+  });
+  this.sighs=this.sighs.filter(sg=>t-sg.t<4);
+  // ademgids
+  const fs=Math.max(13,Math.min(W,H)*.022);
+  x.font=`500 ${fs}px "Space Grotesk", sans-serif`;if('fontStretch' in x)x.fontStretch='normal';x.textAlign='center';
+  const inh=this.hold>.5||Math.sin(ph*Math.PI*2)>0;
+  x.globalAlpha=.35+.45*(this.hold>.5?1:Math.abs(Math.sin(ph*Math.PI*2)));x.fillStyle=C[2];
+  x.fillText(this.hold>.5?typoT('adem.hold','adem vasthouden'):inh?typoT('adem.in','adem in'):typoT('adem.out','adem uit'),W/2,this.base-S*.95);
+  x.globalAlpha=.55;x.fillStyle=C[1];x.font=`400 ${fs*.8}px "Space Grotesk", sans-serif`;
+  x.fillText(typoT('adem.hint','Beweeg langs de letters · houd ingedrukt om in te ademen · tik voor een zucht'),W/2,H-Math.max(70,H*.12));
+  x.globalAlpha=1;x.textAlign='left';
+ }
+},
 spatiering:{name:'Spatiëring',quiet:true,
  init(){
   this.ready=false;this.lt=0;this.idle=0;this.drag=-1;this.wasDown=false;this.ok=[];this.phase='scramble';this.phaseT=0;

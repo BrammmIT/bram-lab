@@ -23,6 +23,24 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "adem",
+    name: { nl: "Adem", it: "Respiro", en: "Breath" },
+    desc: {
+      nl: "Een variabele letter die ademt. Gewicht en breedte zijn twee assen van één lettertype; beweeg, houd vast en zucht mee.",
+      it: "Un carattere variabile che respira. Peso e larghezza sono due assi di un solo font: muoviti, trattieni e sospira insieme.",
+      en: "A variable font that breathes. Weight and width are two axes of a single typeface: move, hold and sigh along."
+    },
+    word: "BRAM",
+    font: "Roboto Flex",
+    duration: 60,
+    modes: ["adem"],
+    palettes: [
+      ["#eef1ec", "#1b2a2f", "#2f8f83", "#e7a64b"],
+      ["#10171a", "#e9efe9", "#7fd6c2", "#f2b880"],
+      ["#1d2b53", "#f3eee4", "#8fd3ff", "#ffc24b"]
+    ]
+  },
+  {
     id: "metamorfose",
     name: { nl: "Metamorfose", it: "Metamorfosi", en: "Metamorphosis" },
     desc: {
