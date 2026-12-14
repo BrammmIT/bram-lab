@@ -581,29 +581,48 @@ adem:{name:'Adem',quiet:true,
   loadFont('Pacifico').then(()=>{this.sz=''},()=>{});loadFont('Space Grotesk');
  },
  cv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},
+ /* één druppel als lensje: donkere rand, lichte kern, glimlicht linksboven, lichtvlekje rechtsonder */
+ bead(g,px,py,r,ry){
+  ry=ry||r;g.save();g.translate(px,py);g.scale(1,ry/r);
+  const gr=g.createRadialGradient(-r*.15,-r*.2,r*.1,0,0,r);
+  gr.addColorStop(0,'rgba(255,255,255,.16)');gr.addColorStop(.62,'rgba(205,220,232,.16)');gr.addColorStop(.9,'rgba(15,25,35,.55)');gr.addColorStop(1,'rgba(15,25,35,0)');
+  g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(-r*.36,-r*.38,Math.max(.5,r*.2),0,Math.PI*2);g.fill();
+  g.fillStyle='rgba(255,255,255,.28)';g.beginPath();g.arc(r*.3,r*.42,Math.max(.4,r*.28),0,Math.PI*.9);g.fill();
+  g.restore();
+ },
  build(){
   const sc=this.SC,fw=W*sc,fh=H*sc;this.sz=W+'x'+H;
-  // de wereld achter het glas: avondlucht met lichtjes, scherp en vaag
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  // de wereld achter het glas
   const world=this.cv(W,H),g=world.getContext('2d');
   g.fillStyle=C[0];g.fillRect(0,0,W,H);
   const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(0,0,0,.35)');
   g.fillStyle=gr;g.fillRect(0,0,W,H);
-  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   for(let i=0;i<70;i++){const r=6+rnd()*Math.min(W,H)*.06,px=rnd()*W,py=H*.25+rnd()*H*.7;
    g.globalAlpha=.12+rnd()*.35;g.fillStyle=[C[2],C[3],C[1]][i%3];g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill()}
   g.globalAlpha=1;this.world=world;
-  const blur=this.cv(fw,fh),bg2=blur.getContext('2d');bg2.filter='blur(6px)';bg2.drawImage(world,0,0,fw,fh);bg2.filter='none';
-  bg2.globalAlpha=.68;bg2.fillStyle='#e4ecf1';bg2.fillRect(0,0,fw,fh);bg2.globalAlpha=1;
-  // condensatiekorrel: fijne druppeltjes
-  for(let i=0;i<fw*fh/30;i++){bg2.globalAlpha=.08+rnd()*.12;bg2.fillStyle=rnd()<.5?'#ffffff':'#9fb2c0';bg2.fillRect(rnd()*fw,rnd()*fh,1,1)}
-  bg2.globalAlpha=1;this.blur=blur;
-  this.fog=this.cv(fw,fh);this.tmp=this.cv(fw,fh);
+  // beslagen: vervaagd en lichter
+  const blur=this.cv(fw,fh),bg2=blur.getContext('2d');bg2.filter='blur(7px)';bg2.drawImage(world,0,0,fw,fh);bg2.filter='none';
+  bg2.globalAlpha=.6;bg2.fillStyle='#e4ecf1';bg2.fillRect(0,0,fw,fh);bg2.globalAlpha=1;this.blur=blur;
+  // fijne nevel: tienduizenden microdruppeltjes op volle resolutie
+  const mist=this.cv(W,H),mg=mist.getContext('2d');
+  const n1=Math.round(W*H/9);
+  for(let i=0;i<n1;i++){const px=rnd()*W,py=rnd()*H,r=.35+rnd()*rnd()*1.3;
+   mg.globalAlpha=.25+rnd()*.45;mg.fillStyle=rnd()<.82?'#ffffff':'#53636e';mg.beginPath();mg.arc(px,py,r,0,Math.PI*2);mg.fill()}
+  mg.globalAlpha=1;this.mist=mist;
+  // bolletjes: ontstaan waar de wasem lang dik is
+  const beads=this.cv(W,H),bgc=beads.getContext('2d');
+  const n2=Math.round(W*H/170);
+  for(let i=0;i<n2;i++){const r=1.2+Math.pow(rnd(),2.4)*7;this.bead(bgc,rnd()*W,rnd()*H,r,r*(1+rnd()*.15))}
+  this.beads=beads;
+  this.fog=this.cv(fw,fh);this.wet=this.cv(fw,fh);this.tmp=this.cv(fw,fh);this.full=this.cv(W,H);
   // vet: het verborgen woord, in handschrift
   this.grease=this.cv(fw,fh);const gg=this.grease.getContext('2d');
   const word=CH.join('');let S=fh*.3;gg.font=`400 ${S}px Pacifico, cursive`;const ww=gg.measureText(word).width;
   S=Math.min(S,S*fw*.78/ww);gg.font=`400 ${S}px Pacifico, cursive`;gg.textAlign='center';gg.textBaseline='middle';
-  gg.fillStyle='#000';gg.save();gg.translate(fw/2,fh*.44);gg.rotate(-.06);gg.fillText(word,0,0);gg.restore();
-  this.revealed=false;
+  gg.fillStyle='#000';gg.filter='blur(1.3px)';gg.save();gg.translate(fw/2,fh*.44);gg.rotate(-.06);gg.fillText(word,0,0);gg.restore();gg.filter='none';   // zachte rand, zoals een vingerstreep
+  this.revealed=false;this.drops=[];
  },
  micButton(){
   const fs=Math.max(12,Math.min(W,H)*.02),label=this.mic?typoT('adem.micOn','microfoon aan · blaas op het glas'):typoT('adem.mic','Microfoon gebruiken');
@@ -631,59 +650,71 @@ adem:{name:'Adem',quiet:true,
   }
  },
  breathe(px,py,amount,size=1){
-  const sc=this.SC,g=this.fog.getContext('2d'),r=Math.max(W,H)*sc*(.28+amount*.4)*size;
-  const gr=g.createRadialGradient(px*sc,py*sc,0,px*sc,py*sc,r);
-  gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,amount)})`);gr.addColorStop(1,'rgba(0,0,0,0)');
-  g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect(0,0,this.fog.width,this.fog.height);
+  const sc=this.SC,r=Math.max(W,H)*sc*(.28+amount*.4)*size;
+  for(const [c,k] of [[this.fog,1],[this.wet,.62]]){   // bolletjes groeien trager dan de nevel
+   const g=c.getContext('2d'),gr=g.createRadialGradient(px*sc,py*sc,0,px*sc,py*sc,r);
+   gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,amount*k)})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+   g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect(0,0,c.width,c.height);
+  }
+ },
+ /* masker m (lage resolutie) toepassen op een textuur op volle resolutie en tekenen */
+ masked(tex,m,alpha){
+  const fg=this.full.getContext('2d');fg.globalCompositeOperation='source-over';fg.clearRect(0,0,W,H);
+  fg.drawImage(tex,0,0);fg.globalCompositeOperation='destination-in';fg.drawImage(m,0,0,W,H);fg.globalCompositeOperation='source-over';
+  x.globalAlpha=alpha;x.drawImage(this.full,0,0,W,H);x.globalAlpha=1;
  },
  draw(){
   if(this.sz!==W+'x'+H)this.build();
-  const rdt=Math.min(.25,Math.max(0,t-this.lt)),dt=Math.min(.05,rdt);this.lt=t;const sc=this.SC,fg=this.fog.getContext('2d');
-  // adem: microfoon (luidheid) of ingedrukt stilhouden
+  const rdt=Math.min(.25,Math.max(0,t-this.lt)),dt=Math.min(.05,rdt);this.lt=t;const sc=this.SC,fg=this.fog.getContext('2d'),wg=this.wet.getContext('2d');
   let breath=0;
   if(this.mic){const a=this.mic.an,bf=this.mic.buf;a.getFloatTimeDomainData(bf);let e=0;for(const v of bf)e+=v*v;
    const rms=Math.sqrt(e/bf.length);this.level+=(rms-this.level)*.35;
-   /* drempel past zich aan het achtergrondgeluid aan: de vloer zakt snel, stijgt langzaam */
    this.floor=this.floor==null?rms:(rms<this.floor?this.floor+(rms-this.floor)*.2:this.floor+(rms-this.floor)*.002);
    const thr=this.floor*1.8+.0025;breath=Math.max(0,Math.min(1,(this.level-thr)/(thr*2.5+.01)));this.meter=breath}
   const still=M.down&&this.lastP&&Math.hypot(M.x-this.lastP[0],M.y-this.lastP[1])<2;
-  if(M.down&&(!this.btn||!(M.x>=this.btn.x&&M.x<=this.btn.x+this.btn.w&&M.y>=this.btn.y&&M.y<=this.btn.y+this.btn.h))){
+  const onBtn=this.btn&&M.x>=this.btn.x&&M.x<=this.btn.x+this.btn.w&&M.y>=this.btn.y&&M.y<=this.btn.y+this.btn.h;
+  if(M.down&&!onBtn){
    if(still)this.breathe(M.x,M.y,dt*5);
-   else if(this.lastP){ // schrijven: wasem weg én vet erbij
+   else if(this.lastP){ // schrijven: wasem en bolletjes weg, vet erbij
     const lw=Math.max(10,Math.min(W,H)*.035)*sc;
-    for(const [c,op] of [[fg,'destination-out'],[this.grease.getContext('2d'),'source-over']]){
-     c.globalCompositeOperation=op;c.strokeStyle='#000';c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';
-     c.beginPath();c.moveTo(this.lastP[0]*sc,this.lastP[1]*sc);c.lineTo(M.x*sc,M.y*sc);c.stroke();c.globalCompositeOperation='source-over';
+    for(const [c,op] of [[fg,'destination-out'],[wg,'destination-out'],[this.grease.getContext('2d'),'source-over']]){
+     c.globalCompositeOperation=op;c.strokeStyle='#000';c.shadowColor='#000';c.shadowBlur=2;c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';
+     c.beginPath();c.moveTo(this.lastP[0]*sc,this.lastP[1]*sc);c.lineTo(M.x*sc,M.y*sc);c.stroke();c.globalCompositeOperation='source-over';c.shadowBlur=0;
     }
    }
   }
-  /* adem uit de microfoon: het hele glas beslaat, van onder naar boven, zoals tegen een raam */
   if(breath>0){this.breathe(W/2,H*.62,breath*dt*7,1.35);this.breathe(W*.3,H*.8,breath*dt*4,.9);this.breathe(W*.7,H*.8,breath*dt*4,.9)}
   this.lastP=M.down?[M.x,M.y]:null;
-  // vet houdt het glas helder, het glas trekt langzaam op
-  fg.globalCompositeOperation='destination-out';fg.drawImage(this.grease,0,0);
-  /* optrekken (±5 s) in stappen van 0,15 s: kleine stapjes per frame blijven door afronding (8 bit) op ±25% hangen */
+  // vet houdt het glas helder; optrekken in stappen (8-bit-afronding)
+  for(const c of [fg,wg]){c.globalCompositeOperation='destination-out';c.drawImage(this.grease,0,0)}
   this.evap=(this.evap||0)+rdt;
-  if(this.evap>=.15){fg.fillStyle=`rgba(0,0,0,${Math.min(.6,1-Math.exp(-.55*this.evap))})`;fg.fillRect(0,0,this.fog.width,this.fog.height);this.evap=0}
-  // druppels: ontstaan in dikke wasem, lopen naar beneden met een helder spoor
-  if(Math.random()<dt*6&&this.drops.length<40){
-   const px=Math.random()*this.fog.width,py=Math.random()*this.fog.height*.8;
-   const a=fg.getImageData(px|0,py|0,1,1).data[3];if(a>170)this.drops.push({x:px,y:py,v:0,r:1+Math.random()*1.6})}
-  fg.globalCompositeOperation='destination-out';fg.fillStyle='#000';
-  for(const d of this.drops){d.v=Math.min(18,d.v+dt*(4+Math.random()*10));const ny=d.y+d.v*dt;
-   fg.lineWidth=d.r*1.6;fg.strokeStyle='#000';fg.beginPath();fg.moveTo(d.x,d.y);fg.lineTo(d.x+(Math.random()-.5)*.6,ny);fg.stroke();d.y=ny}
-  this.drops=this.drops.filter(d=>d.y<this.fog.height+4&&Math.random()>dt*.15);
-  fg.globalCompositeOperation='source-over';
-  // samenstellen: scherpe wereld, daarover de beslagen laag waar wasem is
+  if(this.evap>=.15){const k=1-Math.exp(-.55*this.evap);
+   fg.fillStyle=`rgba(0,0,0,${Math.min(.6,k)})`;fg.fillRect(0,0,this.fog.width,this.fog.height);
+   wg.fillStyle=`rgba(0,0,0,${Math.min(.6,k*1.25)})`;wg.fillRect(0,0,this.wet.width,this.wet.height);this.evap=0}
+  // lopers: een bolletje in dikke wasem groeit, wordt te zwaar en glijdt met horten en stoten naar beneden
+  if(Math.random()<rdt*7&&this.drops.length<22){
+   const px=Math.random()*W,py=Math.random()*H*.75;
+   const a=wg.getImageData(px*sc|0,py*sc|0,1,1).data[3];if(a>110)this.drops.push({x:px,y:py,r:2.5,run:false,v:0,pause:0,wob:Math.random()*9})}
+  for(const d of this.drops){
+   if(!d.run){d.r+=rdt*(1.2+Math.random()*1.5);if(d.r>5+Math.random()*2.5)d.run=true;continue}
+   if(d.pause>0){d.pause-=rdt;continue}
+   d.v=Math.min(90,d.v+rdt*220);if(Math.random()<rdt*1.6){d.pause=.1+Math.random()*.5;d.v*=.2}
+   const ny=d.y+d.v*rdt,nx=d.x+Math.sin(t*3+d.wob)*rdt*6;
+   for(const c of [fg,wg]){c.globalCompositeOperation='destination-out';c.lineCap='round';c.lineWidth=d.r*1.5*sc;c.strokeStyle='#000';
+    c.beginPath();c.moveTo(d.x*sc,d.y*sc);c.lineTo(nx*sc,ny*sc);c.stroke()}
+   d.x=nx;d.y=ny;d.r=Math.max(2.2,d.r-rdt*.25);
+  }
+  this.drops=this.drops.filter(d=>d.y<H+10);
+  fg.globalCompositeOperation='source-over';wg.globalCompositeOperation='source-over';
+  // samenstellen: scherpe wereld, vervaagde beslagen laag, nevel, bolletjes, lopers
   x.drawImage(this.world,0,0,W,H);
   const tg=this.tmp.getContext('2d');tg.globalCompositeOperation='source-over';tg.clearRect(0,0,this.tmp.width,this.tmp.height);
   tg.drawImage(this.blur,0,0);tg.globalCompositeOperation='destination-in';tg.drawImage(this.fog,0,0);tg.globalCompositeOperation='source-over';
   x.imageSmoothingEnabled=true;x.drawImage(this.tmp,0,0,W,H);
-  // druppels zelf
-  x.fillStyle='rgba(255,255,255,.55)';for(const d of this.drops){x.beginPath();x.arc(d.x/sc,d.y/sc,d.r/sc*.9,0,Math.PI*2);x.fill()}
-  // eerste keer dat het woord zichtbaar wordt: een zachte toon
+  this.masked(this.mist,this.fog,.9);
+  this.masked(this.beads,this.wet,1);
+  for(const d of this.drops)this.bead(x,d.x,d.y,d.r,d.run?d.r*(1.15+Math.min(.35,d.v/200)):d.r);
   if(!this.revealed){const a=fg.getImageData(this.fog.width/2|0,this.fog.height*.2|0,1,1).data[3];if(a>120){this.revealed=true;tone(2,.45)}}
-  // aanwijzing en microfoonknop
   const fs=Math.max(12,Math.min(W,H)*.02);x.font=`500 ${fs}px "Space Grotesk", sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.globalAlpha=.75;
   let hy=Math.max(96,H*.13);
   for(const ln of wrapText(x,typoT('adem.hint','Adem op het glas: houd ingedrukt of blaas · schrijf met je vinger in de wasem'),W*.86)){x.fillText(ln,W/2,hy);hy+=fs*1.4}
