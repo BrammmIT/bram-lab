@@ -11,7 +11,7 @@ import hashlib, re, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = ["index.html", "experimenten/in-beweging/index.html"]
+PAGES = ["index.html", "experimenten/in-beweging/index.html", "experimenten/kopstuk/index.html"]
 REF = re.compile(r'((?:src|href)=")((?![a-z]+:|//)[^"?#]+\.(?:js|css))(?:\?v=[0-9a-f]+)?(")')
 
 

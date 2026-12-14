@@ -61,3 +61,9 @@ Het experiment *In beweging* werkt met elk woord. `naamsites/<naam>/config.js` b
 - Woordonafhankelijk: Sonar (tekent de zee zelf als het woord geen BRAM is), Mobiel, Sneltrein, Rozet, Zwerm, Vers, Speeldoos, Drukpers, Kosmos.
 - Beeldscènes (Lucht, Pluis, Turbo, Vloed, Riviera, Nachttuin) hebben beelden met de naam erin nodig.
 - Eerste naamsite: RAFAELA → rafaelavandenboom.com (repo BrammmIT/rafaela).
+
+## Kopstuk (experimenten/kopstuk/)
+
+Brams experiment met zijn portret (5 scènes). `kop.js`, `index.html`, `style.css` volgen Brams zip; onze aanvullingen staan in
+`aanvullingen.js` (vertaaltabel `L()` met de Nederlandse tekst als sleutel, taalkeuze, BramSound, fotomodus + A3-poster) en in
+kleine `L()`-verpakkingen in `kop.js`. Basis voor de volgende 3-way merge: `bronnen/kopstuk-4.0/`.
