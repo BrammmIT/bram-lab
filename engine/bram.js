@@ -401,97 +401,157 @@ metamorfose:{name:'Metamorfose',quiet:true,
 proefblad:{name:'Proefblad',quiet:true,
  init(){
   this.i=Math.floor(Math.random()*TYPO_ERAS.length);this.lt=t;this.seen=t;this.ready=false;this.fade=0;this.draw0=t;
-  this.wt=null;loadFont('Space Grotesk');this.go(this.i);
+  this.wt=null;this.loupe=0;this.ghost=0;loadFont('Space Grotesk');loadFont('Instrument Serif');this.go(this.i);
  },
  range(fam){
   const d=(LOCAL[fam]||[[0,{}]])[0][1].weight;if(!d)return null;
   const [a,b]=d.split(' ').map(Number);return [a,b];
  },
  go(i){
-  this.i=(i+TYPO_ERAS.length)%TYPO_ERAS.length;const e=TYPO_ERAS[this.i];
+  i=(i+TYPO_ERAS.length)%TYPO_ERAS.length;if(i===this.i&&this.ready)return;
+  this.prev=this.i;this.i=i;const e=TYPO_ERAS[this.i];
   this.ready=false;this.seen=t;
-  loadFont(e.fam).then(()=>{if(TYPO_ERAS[this.i]!==e)return;this.ready=true;this.draw0=t;this.fade=0;this.wt=e.w;this.m=null},()=>{this.ready=true;this.draw0=t});
-  loadFont(TYPO_ERAS[(this.i+1)%TYPO_ERAS.length].fam);   // volgende alvast laden
+  loadFont(e.fam).then(()=>{if(TYPO_ERAS[this.i]!==e)return;this.ready=true;this.draw0=t;this.fade=0;this.wt=e.w},()=>{this.ready=true;this.draw0=t});
+  const n=TYPO_ERAS.length;loadFont(TYPO_ERAS[(this.i+1)%n].fam);loadFont(TYPO_ERAS[(this.i-1+n)%n].fam);
  },
- click(){this.go(this.i+1);tone(this.i%6,.5)},
- f(w,S){const e=TYPO_ERAS[this.i];return `${e.style||''} ${Math.round(w)} ${S}px "${e.fam}", serif`},
+ click(px,py){
+  if(this.ruler&&py>this.ruler.y-18&&py<this.ruler.y+26){this.go(this.rulerIndex(px));tone(this.i%6,.4);return}
+  this.go(this.i+1);tone(this.i%6,.5);
+ },
+ rulerIndex(px){const r=this.ruler;return Math.max(0,Math.min(TYPO_ERAS.length-1,Math.round((px-r.x0)/(r.x1-r.x0)*(TYPO_ERAS.length-1))))},
+ f(w,S,e){e=e||TYPO_ERAS[this.i];return `${e.style||''} ${Math.round(w)} ${S}px "${e.fam}", serif`},
  metrics(w){
   x.font=this.f(w,100);
   const q=c=>x.measureText(c),H=q('H'),X=q('x'),A=q('d'),Dd=q('p');
   return {cap:H.actualBoundingBoxAscent/100,xh:X.actualBoundingBoxAscent/100,asc:A.actualBoundingBoxAscent/100,desc:Dd.actualBoundingBoxDescent/100};
  },
+ /* drukproefdetails: snijtekens, paskruisen en kleurstrook */
+ marks(m){
+  const k=m*.55,L=Math.min(22,m*.5);x.strokeStyle=C[1];x.lineWidth=1;x.globalAlpha=.45;
+  for(const [cx,cy,sx,sy] of [[k,k,1,1],[W-k,k,-1,1],[k,H-k,1,-1],[W-k,H-k,-1,-1]]){
+   x.beginPath();x.moveTo(cx-sx*L*.2,cy);x.lineTo(cx-sx*L*1.1,cy);x.moveTo(cx,cy-sy*L*.2);x.lineTo(cx,cy-sy*L*1.1);x.stroke();
+  }
+  const reg=(cx,cy,r)=>{x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.moveTo(cx-r*1.6,cy);x.lineTo(cx+r*1.6,cy);x.moveTo(cx,cy-r*1.6);x.lineTo(cx,cy+r*1.6);x.stroke();x.beginPath();x.arc(cx,cy,r*.45,0,Math.PI*2);x.stroke()};
+  reg(k*.75,H*.5,Math.min(7,m*.18));reg(W-k*.75,H*.5,Math.min(7,m*.18));
+  const sw=Math.min(12,m*.28),cols=['#00a3e0','#e6007e','#ffe600','#1a1a1a',C[2],C[3]];
+  x.globalAlpha=.75;cols.forEach((c,i)=>{x.fillStyle=c;x.fillRect(W-k*.75-sw/2,H*.5+sw*2.2+i*sw*1.1,sw,sw)});
+  x.globalAlpha=1;
+ },
  draw(){
   bg();
   const e=TYPO_ERAS[this.i],m=Math.max(18,Math.min(W,H)*.05),ui='"Space Grotesk", sans-serif';
   const port=H>W*1.1,small=Math.max(11,Math.min(W,H)*.017);
-  const head=W<700?92:66;   // ruimte onder de knoppenbalk van de pagina
+  const head=W<700?92:66;
+  this.marks(m);
   // kop
   x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C[1];
   x.font=`600 ${small}px ${ui}`;x.globalAlpha=.6;
   x.fillText(typoT('proef.title','PROEFBLAD').toUpperCase()+'  ·  '+(this.i+1)+'/'+TYPO_ERAS.length,m,head+small);
   x.globalAlpha=1;x.font=`600 ${small*1.9}px ${ui}`;
   x.fillText(typoT('era.'+e.key,e.label)+' · '+e.year,m,head+small*3.4);
+  // tijdlijnliniaal (ook tijdens laden zichtbaar)
+  const lim0=H-Math.max(port?96:128,H*(port?.13:.17)),ry=lim0-small*.6;   // boven de voetbalk van de pagina
+  this.ruler={x0:m+small*1.5,x1:W-m-small*1.5,y:ry};
+  const R=this.ruler,nE=TYPO_ERAS.length;
+  x.strokeStyle=C[1];x.globalAlpha=.35;x.lineWidth=1;x.beginPath();x.moveTo(R.x0,ry);x.lineTo(R.x1,ry);x.stroke();
+  x.font=`500 ${small*.78}px ${ui}`;x.textAlign='center';
+  TYPO_ERAS.forEach((q,j)=>{const px=R.x0+(R.x1-R.x0)*j/(nE-1),on=j===this.i;
+   x.globalAlpha=on?1:.4;x.fillStyle=on?C[2]:C[1];x.beginPath();x.arc(px,ry,on?5:2.5,0,Math.PI*2);x.fill();
+   if(on||!port||j%2===0)x.fillText(q.year,px,ry+small*1.5);});
+  x.textAlign='left';x.globalAlpha=1;
+  if(M.down&&M.y>ry-18&&M.y<ry+26&&M.x>R.x0-20&&M.x<R.x1+20){const j=this.rulerIndex(M.x);if(j!==this.i)this.go(j);}
   if(!this.ready){x.globalAlpha=.4;x.font=`400 ${small}px ${ui}`;x.fillText('…',m,H/2);x.globalAlpha=1;return}
   if(t-this.seen>9&&!M.down)this.go(this.i+1);
   const dt=Math.min(.05,t-this.lt);this.lt=t;this.fade=Math.min(1,this.fade+dt*2.5);
   const prog=Math.min(1,(t-this.draw0)/1.1),ease=1-Math.pow(1-prog,3);
-  // gewicht volgt de cursor (alleen variabele fonts)
-  const rg=this.range(e.fam),inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
+  const rg=this.range(e.fam),inside=M.x>0&&M.x<W&&M.y>0&&M.y<H&&M.y<ry-24;
   if(rg&&inside){const tw=rg[0]+(rg[1]-rg[0])*Math.min(1,Math.max(0,(M.x-m)/(W-2*m)));this.wt+=(tw-this.wt)*Math.min(1,dt*6);if(Math.abs(tw-this.wt)>2)this.seen=t}
   const w=rg?this.wt:e.w;
   x.font=`500 ${small}px ${ui}`;x.textAlign='right';x.globalAlpha=.6;
   x.fillText(e.fam.replace(' Italic','')+'  ·  '+(rg?typoT('proef.weight','gewicht')+' '+Math.round(w)+' ('+rg[0]+'–'+rg[1]+')':typoT('proef.single','één gewicht')),W-m,port?head+small*5.2:head+small);
   x.globalAlpha=1;x.textAlign='left';
-  // maten van het woord
   const met=this.metrics(w);
   const word=CH.join('');x.font=this.f(w,100);const w100=x.measureText(word).width;
   const top=head+small*(port?7.6:6),bottom=port?H*.5:H*.6;
-  const gutter=port?small*4.2:0;   // staand: eigen kantlijn voor korte labels
+  const gutter=port?small*4.2:0;
   let S=Math.min((W-2*m-gutter)*.9/(w100/100),(bottom-top)/(met.asc+met.desc+.15));
   const base=top+S*(met.asc+.05),left=gutter+(W-gutter-w100*S/100)/2;
-  x.globalAlpha=this.fade;
+  const yT=base-met.asc*S,yB=base+met.desc*S;
+  x.font=this.f(w,S);let cx0=left;
+  const boxes=CH.map(c=>{const mm=x.measureText(c),aw=mm.width;const b={c,x0:cx0,aw,l:mm.actualBoundingBoxLeft,r:mm.actualBoundingBoxRight};cx0+=aw;return b});
+  let hov=-1;boxes.forEach((b,i)=>{if(inside&&M.x>=b.x0&&M.x<b.x0+b.aw&&M.y>yT&&M.y<yB)hov=i});
   // hulplijnen
   const L=(k,f)=>typoT(port?k+'.s':k,f);
   const lines=[['asc',met.asc,L('proef.asc','stokhoogte')],['cap',met.cap,L('proef.cap','kapitaalhoogte')],['xh',met.xh,L('proef.xh','x-hoogte')],['base',0,L('proef.base','basislijn')],['desc',-met.desc,L('proef.desc','staart')]];
-  const lastY=[-1e9,-1e9];
-  const lw=(W-2*m)*ease;
-  x.font=`500 ${small*.92}px ${ui}`;
-  for(const [k,v,lab] of lines){
-   const y=base-v*S;x.strokeStyle=k==='base'?C[2]:C[1];x.globalAlpha=this.fade*(k==='base'?.9:.35);x.lineWidth=k==='base'?1.5:1;
-   x.setLineDash(k==='base'?[]:[4,5]);x.beginPath();x.moveTo(m,y);x.lineTo(m+lw,y);x.stroke();
-   x.globalAlpha=this.fade*.75*ease;x.fillStyle=k==='base'?C[2]:C[1];
-   // labels die te dicht op elkaar liggen gaan om en om naar rechts
-   const gap=small*1.3,side=Math.abs(y-lastY[0])>=gap?0:Math.abs(y-lastY[1])>=gap?1:(Math.abs(y-lastY[0])>Math.abs(y-lastY[1])?0:1);lastY[side]=y;
-   const txt=port?lab+' '+(k==='base'?'0':Math.abs(v).toFixed(2).replace('.',',')):lab+'  '+(k==='base'?'0':Math.abs(v).toFixed(2).replace('.',','))+' em';
-   x.textAlign=side?'right':'left';x.fillText(txt,side?W-m:m,y-4);x.textAlign='left';
-  }
-  x.setLineDash([]);
-  // letters met breedtekader
-  x.font=this.f(w,S);let cx=left;let hov=-1;
-  const boxes=CH.map((c,i)=>{const mm=x.measureText(c),aw=mm.width;const b={c,x0:cx,aw,l:mm.actualBoundingBoxLeft,r:mm.actualBoundingBoxRight};cx+=aw;return b});
-  boxes.forEach((b,i)=>{if(inside&&M.x>=b.x0&&M.x<b.x0+b.aw&&M.y>base-met.asc*S&&M.y<base+met.desc*S)hov=i});
-  boxes.forEach((b,i)=>{
-   const yT=base-met.asc*S,yB=base+met.desc*S;
-   x.globalAlpha=this.fade*(i===hov?.9:.28)*ease;x.strokeStyle=i===hov?C[2]:C[1];x.lineWidth=1;
-   x.strokeRect(b.x0,yT,b.aw,yB-yT);
-   if(i===hov){ // witruimte links en rechts
-    x.fillStyle=C[3];x.globalAlpha=this.fade*.22;
-    const ink0=b.x0-b.l,ink1=b.x0+b.r;
-    x.fillRect(b.x0,yT,Math.max(0,ink0-b.x0),yB-yT);x.fillRect(ink1,yT,Math.max(0,b.x0+b.aw-ink1),yB-yT);
+  const lastY=[-1e9,-1e9],lw=(W-2*m)*ease;
+  const guides=(labels)=>{
+   x.font=`500 ${small*.92}px ${ui}`;
+   for(const [k,v,lab] of lines){
+    const y=base-v*S;x.strokeStyle=k==='base'?C[2]:C[1];x.globalAlpha=this.fade*(k==='base'?.9:.35);x.lineWidth=k==='base'?1.5:1;
+    x.setLineDash(k==='base'?[]:[4,5]);x.beginPath();x.moveTo(m,y);x.lineTo(m+lw,y);x.stroke();
+    if(!labels)continue;
+    x.globalAlpha=this.fade*.75*ease;x.fillStyle=k==='base'?C[2]:C[1];
+    const gap=small*1.3,side=Math.abs(y-lastY[0])>=gap?0:Math.abs(y-lastY[1])>=gap?1:(Math.abs(y-lastY[0])>Math.abs(y-lastY[1])?0:1);lastY[side]=y;
+    const val=k==='base'?'0':Math.abs(v).toFixed(2).replace('.',',');
+    x.textAlign=side?'right':'left';x.fillText(port?lab+' '+val:lab+'  '+val+' em',side?W-m:m,y-4);x.textAlign='left';
    }
-   x.globalAlpha=this.fade;x.fillStyle=i===hov?C[2]:C[1];x.font=this.f(w,S);x.fillText(b.c,b.x0,base);
-   x.font=`500 ${small*.92}px ${ui}`;x.textAlign='center';x.globalAlpha=this.fade*.7*ease;x.fillStyle=C[1];
-   x.fillText((b.aw/S).toFixed(2).replace('.',',')+' em',b.x0+b.aw/2,yB+small*1.6);
-   if(i===hov){x.fillStyle=C[2];x.fillText(typoT('proef.side','witruimte')+' '+(Math.max(0,b.l<0?-b.l:0)/S).toFixed(2).replace('.',',')+' · '+(Math.max(0,b.aw-b.r)/S).toFixed(2).replace('.',','),b.x0+b.aw/2,yB+small*3.1)}
-   x.textAlign='left';
-  });
-  // tekenset (liggend: linkerkolom) en waterval (liggend: rechterkolom, staand: eronder)
-  const y0=base+met.desc*S+small*5.2,lim=H-Math.max(96,H*.13);
+   x.setLineDash([]);
+  };
+  const letters=(labels)=>{
+   boxes.forEach((b,i)=>{
+    const hv=labels&&i===hov;   // in de loep: pure inkt, geen markering
+    x.globalAlpha=this.fade*(hv?.9:.28)*ease;x.strokeStyle=hv?C[2]:C[1];x.lineWidth=labels?1:1/3.2;
+    x.strokeRect(b.x0,yT,b.aw,yB-yT);
+    if(hv){x.fillStyle=C[3];x.globalAlpha=this.fade*.22;const ink0=b.x0-b.l,ink1=b.x0+b.r;
+     x.fillRect(b.x0,yT,Math.max(0,ink0-b.x0),yB-yT);x.fillRect(ink1,yT,Math.max(0,b.x0+b.aw-ink1),yB-yT)}
+    x.globalAlpha=this.fade;x.fillStyle=hv?C[2]:C[1];x.font=this.f(w,S);x.fillText(b.c,b.x0,base);
+    if(!labels)return;
+    x.font=`500 ${small*.92}px ${ui}`;x.textAlign='center';x.globalAlpha=this.fade*.7*ease;x.fillStyle=C[1];
+    x.fillText((b.aw/S).toFixed(2).replace('.',',')+' em',b.x0+b.aw/2,yB+small*1.6);
+    if(i===hov){x.fillStyle=C[2];x.fillText(typoT('proef.side','witruimte')+' '+(Math.max(0,b.l<0?-b.l:0)/S).toFixed(2).replace('.',',')+' · '+(Math.max(0,b.aw-b.r)/S).toFixed(2).replace('.',','),b.x0+b.aw/2,yB+small*3.1)}
+    x.textAlign='left';
+   });
+  };
+  // spookletter: ingedrukt houden toont het vorige tijdperk als omtrek
+  const holding=M.down&&inside;this.ghost+=((holding?1:0)-this.ghost)*Math.min(1,dt*6);
+  if(this.ghost>.02&&this.prev!=null){
+   const pe=TYPO_ERAS[this.prev];x.font=this.f(pe.w,100,pe);const pw=x.measureText(word).width*S/100;
+   x.font=this.f(pe.w,S,pe);x.strokeStyle=C[3];x.lineWidth=Math.max(1,S*.012);x.globalAlpha=this.ghost*.85;
+   x.strokeText(word,(W+gutter-pw)/2,base);
+   x.font=`500 ${small*.9}px ${ui}`;x.fillStyle=C[3];x.textAlign='center';
+   x.fillText(typoT('proef.ghost','vorig tijdperk')+': '+typoT('era.'+pe.key,pe.label)+' · '+pe.year,W/2,yT-small*.8);x.textAlign='left';
+   x.globalAlpha=1;
+  }
+  guides(true);letters(true);
+  // loep: vergroot het woord rond de cursor (bij aanraken boven de vinger)
+  const overWord=inside&&M.y>yT-S*.1&&M.y<yB+S*.1&&M.x>left-S*.1&&M.x<cx0+S*.1;
+  this.loupe+=((overWord?1:0)-this.loupe)*Math.min(1,dt*8);
+  if(this.loupe>.03){
+   const z=3.2,r=Math.min(W,H)*.13*this.loupe,lx=M.x,ly=M.down?M.y-r*1.35:M.y;
+   x.save();x.beginPath();x.arc(lx,ly,r,0,Math.PI*2);x.fillStyle=C[0];x.fill();x.clip();
+   x.translate(lx,ly);x.scale(z,z);x.translate(-M.x,-M.y);
+   guides(false);letters(false);
+   x.restore();
+   x.strokeStyle=C[1];x.lineWidth=2;x.globalAlpha=this.loupe;x.beginPath();x.arc(lx,ly,r,0,Math.PI*2);x.stroke();
+   x.lineWidth=1;x.globalAlpha=this.loupe*.5;x.beginPath();x.moveTo(lx-r*.25,ly);x.lineTo(lx+r*.25,ly);x.moveTo(lx,ly-r*.25);x.lineTo(lx,ly+r*.25);x.stroke();
+   x.font=`600 ${small*.85}px ${ui}`;x.fillStyle=C[1];x.globalAlpha=this.loupe*.8;x.textAlign='center';x.fillText('×3,2',lx,ly+r+small*1.3);x.textAlign='left';x.globalAlpha=1;
+  }
+  // tekenset, weetje en waterval
+  const y0=yB+small*5.2,lim=ry-small*2.2;
   const colW=port?W-2*m:(W-2*m)*.44,wx=port?m:m+(W-2*m)*.5,ww=port?W-2*m:(W-2*m)*.5;
   let y=y0;
   const setS=Math.max(12,Math.min(port?W*.042:colW*.06,H*.034));x.globalAlpha=this.fade;x.fillStyle=C[1];
   x.font=this.f(w,setS);
   for(const ln of wrapText(x,'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 & ? ! « »',colW)){if(y>lim)break;x.fillText(ln,m,y);y+=setS*1.35}
+  const fact=typoT('fact.'+e.key,'');
+  if(fact){
+   x.font=`italic 400 ${small*1.02}px "Instrument Serif", Georgia, serif`;
+   const fl=wrapText(x,fact,colW).slice(0,port?3:4);let fy=y+small*.6;
+   if(fy+fl.length*small*1.35<lim){x.fillStyle=C[1];x.globalAlpha=this.fade*.75;
+    x.fillStyle=C[2];x.fillRect(m,fy-small*.9,2,fl.length*small*1.35);x.fillStyle=C[1];
+    fl.forEach((l,j)=>x.fillText(l,m+small*.8,fy+j*small*1.35));y=fy+fl.length*small*1.35+small*.4}
+   x.globalAlpha=this.fade;
+  }
   let wy=port?y+setS*.8:y0-setS*.2;
   const pg=typoT('proef.pangram',"Pa's wijze lynx bezag vroom het fikse aquaduct");
   const rows=[40,30,24,19,15,12,10],space=lim-wy,need=rows.reduce((a,v)=>a+v*1.45,0);
@@ -499,12 +559,11 @@ proefblad:{name:'Proefblad',quiet:true,
   for(const sz of rows.map(v=>v*k)){
    if(wy+sz*.8>lim||sz<7)break;
    x.font=`500 ${small*.85}px ${ui}`;x.globalAlpha=this.fade*.5;x.fillStyle=C[1];x.fillText(Math.round(sz)+'',wx,wy+sz*.8);
-   x.save();x.beginPath();x.rect(wx+small*2.6,wy-sz*.4,ww-small*2.6,sz*1.6);x.clip();   // ruimte voor stokken én staarten
+   x.save();x.beginPath();x.rect(wx+small*2.6,wy-sz*.4,ww-small*2.6,sz*1.6);x.clip();
    x.globalAlpha=this.fade;x.font=this.f(w,sz);x.fillText(pg,wx+small*2.6,wy+sz*.8);x.restore();
    wy+=sz*1.45;
   }
   x.globalAlpha=1;
-  // aanwijzing
   x.font=`400 ${small*.85}px ${ui}`;x.textAlign='center';x.globalAlpha=.5;x.fillStyle=C[1];
   x.fillText(typoT('proef.hint','Tik voor het volgende tijdperk · beweeg horizontaal voor het gewicht · wijs een letter aan'),W/2,H-Math.max(70,H*.1));
   x.globalAlpha=1;x.textAlign='left';
