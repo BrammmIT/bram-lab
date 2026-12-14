@@ -23,6 +23,24 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "proefblad",
+    name: { nl: "Proefblad", it: "Provino", en: "Specimen" },
+    desc: {
+      nl: "Een levend letterproefblad door 2000 jaar letters: hulplijnen, maten in em, tekenset en waterval. Tik verder, beweeg voor het gewicht.",
+      it: "Un provino vivo attraverso 2000 anni di lettere: linee guida, misure in em, set di caratteri e cascata. Tocca per andare avanti, muoviti per il peso.",
+      en: "A living type specimen through 2000 years of letters: guides, em measurements, character set and waterfall. Tap onwards, move for the weight."
+    },
+    word: "BRAM",
+    font: "Space Grotesk",
+    duration: 90,
+    modes: ["proefblad"],
+    palettes: [
+      ["#f4f0e6", "#161616", "#e04a2f", "#2b59c3"],
+      ["#121212", "#efe9dc", "#ffb347", "#6ec1ff"],
+      ["#e9eef5", "#0f1b33", "#d6336c", "#1c7c54"]
+    ]
+  },
+  {
     id: "adem",
     name: { nl: "Adem", it: "Respiro", en: "Breath" },
     desc: {

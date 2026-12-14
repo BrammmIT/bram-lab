@@ -3,7 +3,7 @@
             await eng.set(themaConfig); eng.start();
    Thema-config: {word, font, duration (s), modes: [...], palettes: [[bg, fg, accent, extra], ...]} */
 (function(){
-const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem'];
+const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad'];
 const fontCache={};
 /* Zelf gehoste lettertypes (map /fonts): geen verzoek naar Google, en ze werken overal. */
 const HERE=(document.currentScript&&document.currentScript.src)||location.href;
@@ -156,7 +156,7 @@ const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
 /* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
-const SVOICE={adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+const SVOICE={proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
 let SND=null;
 function tone(i=0,mul=1){
   if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
@@ -393,6 +393,123 @@ metamorfose:{name:'Metamorfose',quiet:true,
 /* Spatiëring: de motor meet de witruimte tussen elk letterpaar (profielen op kapitaalhoogte, met
    begrensde diepte). Gelijke oppervlakte = optisch gelijke afstand. Sleep letters; klik ernaast en
    het woord spatieert zichzelf. */
+/* Proefblad: een levend letterproefblad dat door de 15 tijdperken van TYPO_ERAS bladert.
+   Hulplijnen (stokhoogte, kapitaalhoogte, x-hoogte, basislijn, staart) met maten in em, per letter het
+   breedtekader, tekenset en een waterval met een pangram in de taal van de bezoeker.
+   Tik: volgend tijdperk · horizontaal bewegen: gewicht (variabele fonts) · boven een letter: witruimte links/rechts.
+   Zonder interactie bladert het na 9 s zelf verder. */
+proefblad:{name:'Proefblad',quiet:true,
+ init(){
+  this.i=Math.floor(Math.random()*TYPO_ERAS.length);this.lt=t;this.seen=t;this.ready=false;this.fade=0;this.draw0=t;
+  this.wt=null;loadFont('Space Grotesk');this.go(this.i);
+ },
+ range(fam){
+  const d=(LOCAL[fam]||[[0,{}]])[0][1].weight;if(!d)return null;
+  const [a,b]=d.split(' ').map(Number);return [a,b];
+ },
+ go(i){
+  this.i=(i+TYPO_ERAS.length)%TYPO_ERAS.length;const e=TYPO_ERAS[this.i];
+  this.ready=false;this.seen=t;
+  loadFont(e.fam).then(()=>{if(TYPO_ERAS[this.i]!==e)return;this.ready=true;this.draw0=t;this.fade=0;this.wt=e.w;this.m=null},()=>{this.ready=true;this.draw0=t});
+  loadFont(TYPO_ERAS[(this.i+1)%TYPO_ERAS.length].fam);   // volgende alvast laden
+ },
+ click(){this.go(this.i+1);tone(this.i%6,.5)},
+ f(w,S){const e=TYPO_ERAS[this.i];return `${e.style||''} ${Math.round(w)} ${S}px "${e.fam}", serif`},
+ metrics(w){
+  x.font=this.f(w,100);
+  const q=c=>x.measureText(c),H=q('H'),X=q('x'),A=q('d'),Dd=q('p');
+  return {cap:H.actualBoundingBoxAscent/100,xh:X.actualBoundingBoxAscent/100,asc:A.actualBoundingBoxAscent/100,desc:Dd.actualBoundingBoxDescent/100};
+ },
+ draw(){
+  bg();
+  const e=TYPO_ERAS[this.i],m=Math.max(18,Math.min(W,H)*.05),ui='"Space Grotesk", sans-serif';
+  const port=H>W*1.1,small=Math.max(11,Math.min(W,H)*.017);
+  const head=W<700?92:66;   // ruimte onder de knoppenbalk van de pagina
+  // kop
+  x.textBaseline='alphabetic';x.textAlign='left';x.fillStyle=C[1];
+  x.font=`600 ${small}px ${ui}`;x.globalAlpha=.6;
+  x.fillText(typoT('proef.title','PROEFBLAD').toUpperCase()+'  ·  '+(this.i+1)+'/'+TYPO_ERAS.length,m,head+small);
+  x.globalAlpha=1;x.font=`600 ${small*1.9}px ${ui}`;
+  x.fillText(typoT('era.'+e.key,e.label)+' · '+e.year,m,head+small*3.4);
+  if(!this.ready){x.globalAlpha=.4;x.font=`400 ${small}px ${ui}`;x.fillText('…',m,H/2);x.globalAlpha=1;return}
+  if(t-this.seen>9&&!M.down)this.go(this.i+1);
+  const dt=Math.min(.05,t-this.lt);this.lt=t;this.fade=Math.min(1,this.fade+dt*2.5);
+  const prog=Math.min(1,(t-this.draw0)/1.1),ease=1-Math.pow(1-prog,3);
+  // gewicht volgt de cursor (alleen variabele fonts)
+  const rg=this.range(e.fam),inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
+  if(rg&&inside){const tw=rg[0]+(rg[1]-rg[0])*Math.min(1,Math.max(0,(M.x-m)/(W-2*m)));this.wt+=(tw-this.wt)*Math.min(1,dt*6);if(Math.abs(tw-this.wt)>2)this.seen=t}
+  const w=rg?this.wt:e.w;
+  x.font=`500 ${small}px ${ui}`;x.textAlign='right';x.globalAlpha=.6;
+  x.fillText(e.fam.replace(' Italic','')+'  ·  '+(rg?typoT('proef.weight','gewicht')+' '+Math.round(w)+' ('+rg[0]+'–'+rg[1]+')':typoT('proef.single','één gewicht')),W-m,port?head+small*5.2:head+small);
+  x.globalAlpha=1;x.textAlign='left';
+  // maten van het woord
+  const met=this.metrics(w);
+  const word=CH.join('');x.font=this.f(w,100);const w100=x.measureText(word).width;
+  const top=head+small*(port?7.6:6),bottom=port?H*.5:H*.6;
+  const gutter=port?small*4.2:0;   // staand: eigen kantlijn voor korte labels
+  let S=Math.min((W-2*m-gutter)*.9/(w100/100),(bottom-top)/(met.asc+met.desc+.15));
+  const base=top+S*(met.asc+.05),left=gutter+(W-gutter-w100*S/100)/2;
+  x.globalAlpha=this.fade;
+  // hulplijnen
+  const L=(k,f)=>typoT(port?k+'.s':k,f);
+  const lines=[['asc',met.asc,L('proef.asc','stokhoogte')],['cap',met.cap,L('proef.cap','kapitaalhoogte')],['xh',met.xh,L('proef.xh','x-hoogte')],['base',0,L('proef.base','basislijn')],['desc',-met.desc,L('proef.desc','staart')]];
+  const lastY=[-1e9,-1e9];
+  const lw=(W-2*m)*ease;
+  x.font=`500 ${small*.92}px ${ui}`;
+  for(const [k,v,lab] of lines){
+   const y=base-v*S;x.strokeStyle=k==='base'?C[2]:C[1];x.globalAlpha=this.fade*(k==='base'?.9:.35);x.lineWidth=k==='base'?1.5:1;
+   x.setLineDash(k==='base'?[]:[4,5]);x.beginPath();x.moveTo(m,y);x.lineTo(m+lw,y);x.stroke();
+   x.globalAlpha=this.fade*.75*ease;x.fillStyle=k==='base'?C[2]:C[1];
+   // labels die te dicht op elkaar liggen gaan om en om naar rechts
+   const gap=small*1.3,side=Math.abs(y-lastY[0])>=gap?0:Math.abs(y-lastY[1])>=gap?1:(Math.abs(y-lastY[0])>Math.abs(y-lastY[1])?0:1);lastY[side]=y;
+   const txt=port?lab+' '+(k==='base'?'0':Math.abs(v).toFixed(2).replace('.',',')):lab+'  '+(k==='base'?'0':Math.abs(v).toFixed(2).replace('.',','))+' em';
+   x.textAlign=side?'right':'left';x.fillText(txt,side?W-m:m,y-4);x.textAlign='left';
+  }
+  x.setLineDash([]);
+  // letters met breedtekader
+  x.font=this.f(w,S);let cx=left;let hov=-1;
+  const boxes=CH.map((c,i)=>{const mm=x.measureText(c),aw=mm.width;const b={c,x0:cx,aw,l:mm.actualBoundingBoxLeft,r:mm.actualBoundingBoxRight};cx+=aw;return b});
+  boxes.forEach((b,i)=>{if(inside&&M.x>=b.x0&&M.x<b.x0+b.aw&&M.y>base-met.asc*S&&M.y<base+met.desc*S)hov=i});
+  boxes.forEach((b,i)=>{
+   const yT=base-met.asc*S,yB=base+met.desc*S;
+   x.globalAlpha=this.fade*(i===hov?.9:.28)*ease;x.strokeStyle=i===hov?C[2]:C[1];x.lineWidth=1;
+   x.strokeRect(b.x0,yT,b.aw,yB-yT);
+   if(i===hov){ // witruimte links en rechts
+    x.fillStyle=C[3];x.globalAlpha=this.fade*.22;
+    const ink0=b.x0-b.l,ink1=b.x0+b.r;
+    x.fillRect(b.x0,yT,Math.max(0,ink0-b.x0),yB-yT);x.fillRect(ink1,yT,Math.max(0,b.x0+b.aw-ink1),yB-yT);
+   }
+   x.globalAlpha=this.fade;x.fillStyle=i===hov?C[2]:C[1];x.font=this.f(w,S);x.fillText(b.c,b.x0,base);
+   x.font=`500 ${small*.92}px ${ui}`;x.textAlign='center';x.globalAlpha=this.fade*.7*ease;x.fillStyle=C[1];
+   x.fillText((b.aw/S).toFixed(2).replace('.',',')+' em',b.x0+b.aw/2,yB+small*1.6);
+   if(i===hov){x.fillStyle=C[2];x.fillText(typoT('proef.side','witruimte')+' '+(Math.max(0,b.l<0?-b.l:0)/S).toFixed(2).replace('.',',')+' · '+(Math.max(0,b.aw-b.r)/S).toFixed(2).replace('.',','),b.x0+b.aw/2,yB+small*3.1)}
+   x.textAlign='left';
+  });
+  // tekenset (liggend: linkerkolom) en waterval (liggend: rechterkolom, staand: eronder)
+  const y0=base+met.desc*S+small*5.2,lim=H-Math.max(96,H*.13);
+  const colW=port?W-2*m:(W-2*m)*.44,wx=port?m:m+(W-2*m)*.5,ww=port?W-2*m:(W-2*m)*.5;
+  let y=y0;
+  const setS=Math.max(12,Math.min(port?W*.042:colW*.06,H*.034));x.globalAlpha=this.fade;x.fillStyle=C[1];
+  x.font=this.f(w,setS);
+  for(const ln of wrapText(x,'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 & ? ! « »',colW)){if(y>lim)break;x.fillText(ln,m,y);y+=setS*1.35}
+  let wy=port?y+setS*.8:y0-setS*.2;
+  const pg=typoT('proef.pangram',"Pa's wijze lynx bezag vroom het fikse aquaduct");
+  const rows=[40,30,24,19,15,12,10],space=lim-wy,need=rows.reduce((a,v)=>a+v*1.45,0);
+  const k=Math.max(.45,Math.min(port?1.3:1.1,space/need));
+  for(const sz of rows.map(v=>v*k)){
+   if(wy+sz*.8>lim||sz<7)break;
+   x.font=`500 ${small*.85}px ${ui}`;x.globalAlpha=this.fade*.5;x.fillStyle=C[1];x.fillText(Math.round(sz)+'',wx,wy+sz*.8);
+   x.save();x.beginPath();x.rect(wx+small*2.6,wy-sz*.4,ww-small*2.6,sz*1.6);x.clip();   // ruimte voor stokken én staarten
+   x.globalAlpha=this.fade;x.font=this.f(w,sz);x.fillText(pg,wx+small*2.6,wy+sz*.8);x.restore();
+   wy+=sz*1.45;
+  }
+  x.globalAlpha=1;
+  // aanwijzing
+  x.font=`400 ${small*.85}px ${ui}`;x.textAlign='center';x.globalAlpha=.5;x.fillStyle=C[1];
+  x.fillText(typoT('proef.hint','Tik voor het volgende tijdperk · beweeg horizontaal voor het gewicht · wijs een letter aan'),W/2,H-Math.max(70,H*.1));
+  x.globalAlpha=1;x.textAlign='left';
+ }
+},
 /* Adem: een variabele letter (Roboto Flex) die ademt. Twee assen: gewicht (wght 100–1000) en breedte (wdth).
    Rust: langzaam in- en uitademen (5,5 s). Cursor/vinger: letters dichtbij ademen dieper in.
    Ingedrukt houden: adem vasthouden. Tik: een zucht die als golf door het woord gaat.
