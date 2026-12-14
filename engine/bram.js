@@ -569,82 +569,120 @@ proefblad:{name:'Proefblad',quiet:true,
   x.globalAlpha=1;x.textAlign='left';
  }
 },
-/* Adem: een variabele letter (Roboto Flex) die ademt. Twee assen: gewicht (wght 100–1000) en breedte (wdth).
-   Rust: langzaam in- en uitademen (5,5 s). Cursor/vinger: letters dichtbij ademen dieper in.
-   Ingedrukt houden: adem vasthouden. Tik: een zucht die als golf door het woord gaat.
-   Breedte in canvas: font-stretch kiest de dichtstbijzijnde stap van de wdth-as (font-face stretch 25–151%),
-   het restje tot de exacte waarde wordt een kleine horizontale schaal. */
+/* Adem op glas. Achter het glas een wazige avondwereld. Ademen (ingedrukt houden of blazen in de microfoon)
+   laat het glas beslaan; een eerder met de vinger geschreven BRAM verschijnt dan in de wasem: op 'vet' glas
+   condenseert geen damp (een echt verschijnsel). Slepen schrijft in de wasem én laat vet achter, dus ook jouw
+   tekst komt terug bij de volgende adem. Het glas trekt langzaam op; bij dikke wasem lopen druppels naar beneden.
+   Lagen op lage resolutie (SC): fog = dichtheid van de wasem, grease = waar geen wasem kan ontstaan. */
 adem:{name:'Adem',quiet:true,
+ SC:.5,
  init(){
-  this.ready=false;this.lt=t;this.sighs=[];this.hold=0;
-  this.v=CH.map(()=>({w:300,d:80,glow:0}));
-  Promise.all([loadFont('Roboto Flex'),loadFont('Space Grotesk')]).then(()=>this.build(),()=>this.build());
+  this.lt=t;this.sz='';this.drops=[];this.mic=null;this.level=0;this.lastP=null;this.revealed=false;this.btn=null;
+  loadFont('Pacifico').then(()=>{this.sz=''},()=>{});loadFont('Space Grotesk');
  },
- STEPS:[[50,'ultra-condensed'],[62.5,'extra-condensed'],[75,'condensed'],[87.5,'semi-condensed'],[100,'normal'],[112.5,'semi-expanded'],[125,'expanded'],[150,'extra-expanded']],
- /* Zet het font op de stap van de wdth-as onder d en geeft de breedte van c bij exact d terug
-    (lineair tussen de gemeten breedtes van de twee omringende stappen) plus de schaal daarvoor. */
- set(w,d,S,c){
-  x.font=`${Math.round(w)} ${S}px "Roboto Flex", sans-serif`;
-  if(!('fontStretch' in x)){const aw=x.measureText(c).width;return {sc:1,aw}}
-  const st=this.STEPS;let i=0;while(i<st.length-1&&st[i+1][0]<=d)i++;
-  const lo=st[i],hi=st[Math.min(i+1,st.length-1)],f=hi===lo?0:Math.min(1,(d-lo[0])/(hi[0]-lo[0]));
-  x.fontStretch=hi[1];const wh=x.measureText(c).width;
-  x.fontStretch=lo[1];const wl=x.measureText(c).width;
-  const aw=wl+(wh-wl)*f;return {sc:aw/wl,aw};
- },
+ cv(w,h){const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w));c.height=Math.max(1,Math.round(h));return c},
  build(){
-  // grootte: het woord op zijn breedst en zwaarst moet passen
-  let S=100;
-  const wide=CH.reduce((a,c)=>a+this.set(1000,150,S,c).aw,0);
-  const cap=x.measureText('H').actualBoundingBoxAscent||72;
-  S=Math.min(S*W*.9/wide,S*H*.36/cap);
-  this.S=S;this.base=H*.55;this.ready=true;
+  const sc=this.SC,fw=W*sc,fh=H*sc;this.sz=W+'x'+H;
+  // de wereld achter het glas: avondlucht met lichtjes, scherp en vaag
+  const world=this.cv(W,H),g=world.getContext('2d');
+  g.fillStyle=C[0];g.fillRect(0,0,W,H);
+  const gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(255,255,255,.06)');gr.addColorStop(1,'rgba(0,0,0,.35)');
+  g.fillStyle=gr;g.fillRect(0,0,W,H);
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let i=0;i<70;i++){const r=6+rnd()*Math.min(W,H)*.06,px=rnd()*W,py=H*.25+rnd()*H*.7;
+   g.globalAlpha=.12+rnd()*.35;g.fillStyle=[C[2],C[3],C[1]][i%3];g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fill()}
+  g.globalAlpha=1;this.world=world;
+  const blur=this.cv(fw,fh),bg2=blur.getContext('2d');bg2.filter='blur(6px)';bg2.drawImage(world,0,0,fw,fh);bg2.filter='none';
+  bg2.globalAlpha=.68;bg2.fillStyle='#e4ecf1';bg2.fillRect(0,0,fw,fh);bg2.globalAlpha=1;
+  // condensatiekorrel: fijne druppeltjes
+  for(let i=0;i<fw*fh/30;i++){bg2.globalAlpha=.08+rnd()*.12;bg2.fillStyle=rnd()<.5?'#ffffff':'#9fb2c0';bg2.fillRect(rnd()*fw,rnd()*fh,1,1)}
+  bg2.globalAlpha=1;this.blur=blur;
+  this.fog=this.cv(fw,fh);this.tmp=this.cv(fw,fh);
+  // vet: het verborgen woord, in handschrift
+  this.grease=this.cv(fw,fh);const gg=this.grease.getContext('2d');
+  const word=CH.join('');let S=fh*.3;gg.font=`400 ${S}px Pacifico, cursive`;const ww=gg.measureText(word).width;
+  S=Math.min(S,S*fw*.78/ww);gg.font=`400 ${S}px Pacifico, cursive`;gg.textAlign='center';gg.textBaseline='middle';
+  gg.fillStyle='#000';gg.save();gg.translate(fw/2,fh*.44);gg.rotate(-.06);gg.fillText(word,0,0);gg.restore();
+  this.revealed=false;
  },
- click(px){
-  this.sighs.push({x:px,t});if(this.sighs.length>4)this.sighs.shift();
-  tone(Math.floor(px/W*6),.5);
+ micButton(){
+  const fs=Math.max(12,Math.min(W,H)*.02),label=this.mic?typoT('adem.micOn','microfoon aan · blaas op het glas'):typoT('adem.mic','Microfoon gebruiken');
+  x.font=`600 ${fs}px "Space Grotesk", sans-serif`;const tw=x.measureText(label).width+fs*2,bh=fs*2.4;
+  const bx=(W-tw)/2,by=H-Math.max(150,H*.2);this.btn={x:bx,y:by,w:tw,h:bh};
+  x.globalAlpha=.85;x.fillStyle=this.mic?C[2]:'rgba(0,0,0,.35)';x.beginPath();x.roundRect?x.roundRect(bx,by,tw,bh,bh/2):x.rect(bx,by,tw,bh);x.fill();
+  x.globalAlpha=1;x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(label,W/2,by+bh/2);x.textAlign='left';x.textBaseline='alphabetic';
+ },
+ async startMic(){
+  try{
+   const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+   const ac=window.BramSound&&BramSound.shared?BramSound.shared():new (window.AudioContext||window.webkitAudioContext)();
+   if(ac.state!=='running')ac.resume();
+   const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);
+   this.mic={an,buf:new Float32Array(an.fftSize),st};
+  }catch(_){this.micDenied=true}
+ },
+ click(px,py){
+  const b=this.btn;
+  if(b&&px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){
+   if(this.mic){this.mic.st.getTracks().forEach(tr=>tr.stop());this.mic=null}else this.startMic();
+  }
+ },
+ breathe(px,py,amount){
+  const sc=this.SC,g=this.fog.getContext('2d'),r=Math.min(W,H)*sc*(.35+amount*.45);
+  const gr=g.createRadialGradient(px*sc,py*sc,0,px*sc,py*sc,r);
+  gr.addColorStop(0,`rgba(0,0,0,${Math.min(1,amount)})`);gr.addColorStop(1,'rgba(0,0,0,0)');
+  g.globalCompositeOperation='source-over';g.fillStyle=gr;g.fillRect(0,0,this.fog.width,this.fog.height);
  },
  draw(){
-  bg();
-  if(!this.ready)return;
-  const dt=Math.min(.05,Math.max(0,t-this.lt));this.lt=t;
-  const P=5.5,ph=(t%P)/P,breath=.5-.5*Math.cos(ph*Math.PI*2);
-  this.hold+=((M.down?1:0)-this.hold)*Math.min(1,dt*3);
-  const S=this.S,n=CH.length,inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
-  // breedtes meten met de huidige waarden, dan centreren
-  const adv=CH.map((c,i)=>{const v=this.v[i];return this.set(v.w,v.d,S,c).aw});
-  const tot=adv.reduce((a,b)=>a+b,0);let cx=(W-tot)/2;
-  const mids=adv.map(a=>{const m=cx+a/2;cx+=a;return m});
-  x.textBaseline='alphabetic';x.textAlign='left';
-  CH.forEach((c,i)=>{
-   const v=this.v[i],mx=mids[i];
-   const near=inside?Math.exp(-(((M.x-mx)/(W*.13))**2)):0;
-   let wave=0;for(const sg of this.sighs){const age=t-sg.t,r=age*W*.75;wave+=Math.exp(-(((Math.abs(mx-sg.x)-r)/(W*.07))**2))*Math.exp(-age*1.1)}
-   const deep=Math.min(1,Math.max(breath*.75,this.hold)+near*.6);
-   const tw=Math.min(1000,110+deep*700+wave*420+near*180);
-   const td=Math.min(150,Math.max(50,55+deep*85+wave*25));
-   const k=Math.min(1,dt*5);v.w+=(tw-v.w)*k;v.d+=(td-v.d)*k;v.glow+=((near+wave)-v.glow)*k;
-   const {sc,aw}=this.set(v.w,v.d,S,c);
-   x.fillStyle=v.glow>.35?C[2]:C[1];
-   x.setTransform(D*sc,0,0,D,(mx-aw/2)*D,this.base*D);x.fillText(c,0,0);
-   x.setTransform(D,0,0,D,0,0);
-   // aswaarden onder de letter
-   x.font=`500 ${Math.max(11,S*.075)}px "Space Grotesk", sans-serif`;if('fontStretch' in x)x.fontStretch='normal';
-   x.textAlign='center';x.globalAlpha=.62;x.fillStyle=C[1];
-   x.fillText('wght '+Math.round(v.w),mx,this.base+S*.22);
-   x.fillText('wdth '+Math.round(v.d),mx,this.base+S*.22+Math.max(14,S*.1));
-   x.globalAlpha=1;x.textAlign='left';
-  });
-  this.sighs=this.sighs.filter(sg=>t-sg.t<4);
-  // ademgids
-  const fs=Math.max(13,Math.min(W,H)*.022);
-  x.font=`500 ${fs}px "Space Grotesk", sans-serif`;if('fontStretch' in x)x.fontStretch='normal';x.textAlign='center';
-  const inh=this.hold>.5||Math.sin(ph*Math.PI*2)>0;
-  x.globalAlpha=.35+.45*(this.hold>.5?1:Math.abs(Math.sin(ph*Math.PI*2)));x.fillStyle=C[2];
-  x.fillText(this.hold>.5?typoT('adem.hold','adem vasthouden'):inh?typoT('adem.in','adem in'):typoT('adem.out','adem uit'),W/2,this.base-S*.95);
-  x.globalAlpha=.55;x.fillStyle=C[1];x.font=`400 ${fs*.8}px "Space Grotesk", sans-serif`;
-  x.fillText(typoT('adem.hint','Beweeg langs de letters · houd ingedrukt om in te ademen · tik voor een zucht'),W/2,H-Math.max(70,H*.12));
+  if(this.sz!==W+'x'+H)this.build();
+  const rdt=Math.min(.25,Math.max(0,t-this.lt)),dt=Math.min(.05,rdt);this.lt=t;const sc=this.SC,fg=this.fog.getContext('2d');
+  // adem: microfoon (luidheid) of ingedrukt stilhouden
+  let breath=0;
+  if(this.mic){const a=this.mic.an,bf=this.mic.buf;a.getFloatTimeDomainData(bf);let e=0;for(const v of bf)e+=v*v;
+   const rms=Math.sqrt(e/bf.length);this.level+=(rms-this.level)*.3;breath=Math.max(0,Math.min(1,(this.level-.02)*9))}
+  const still=M.down&&this.lastP&&Math.hypot(M.x-this.lastP[0],M.y-this.lastP[1])<2;
+  if(M.down&&(!this.btn||!(M.x>=this.btn.x&&M.x<=this.btn.x+this.btn.w&&M.y>=this.btn.y&&M.y<=this.btn.y+this.btn.h))){
+   if(still)this.breathe(M.x,M.y,dt*5);
+   else if(this.lastP){ // schrijven: wasem weg én vet erbij
+    const lw=Math.max(10,Math.min(W,H)*.035)*sc;
+    for(const [c,op] of [[fg,'destination-out'],[this.grease.getContext('2d'),'source-over']]){
+     c.globalCompositeOperation=op;c.strokeStyle='#000';c.lineWidth=lw;c.lineCap='round';c.lineJoin='round';
+     c.beginPath();c.moveTo(this.lastP[0]*sc,this.lastP[1]*sc);c.lineTo(M.x*sc,M.y*sc);c.stroke();c.globalCompositeOperation='source-over';
+    }
+   }
+  }
+  if(breath>0)this.breathe(W/2,H*.95,breath*dt*6);
+  this.lastP=M.down?[M.x,M.y]:null;
+  // vet houdt het glas helder, het glas trekt langzaam op
+  fg.globalCompositeOperation='destination-out';fg.drawImage(this.grease,0,0);
+  /* optrekken (±5 s) in stappen van 0,15 s: kleine stapjes per frame blijven door afronding (8 bit) op ±25% hangen */
+  this.evap=(this.evap||0)+rdt;
+  if(this.evap>=.15){fg.fillStyle=`rgba(0,0,0,${Math.min(.6,1-Math.exp(-.55*this.evap))})`;fg.fillRect(0,0,this.fog.width,this.fog.height);this.evap=0}
+  // druppels: ontstaan in dikke wasem, lopen naar beneden met een helder spoor
+  if(Math.random()<dt*6&&this.drops.length<40){
+   const px=Math.random()*this.fog.width,py=Math.random()*this.fog.height*.8;
+   const a=fg.getImageData(px|0,py|0,1,1).data[3];if(a>170)this.drops.push({x:px,y:py,v:0,r:1+Math.random()*1.6})}
+  fg.globalCompositeOperation='destination-out';fg.fillStyle='#000';
+  for(const d of this.drops){d.v=Math.min(18,d.v+dt*(4+Math.random()*10));const ny=d.y+d.v*dt;
+   fg.lineWidth=d.r*1.6;fg.strokeStyle='#000';fg.beginPath();fg.moveTo(d.x,d.y);fg.lineTo(d.x+(Math.random()-.5)*.6,ny);fg.stroke();d.y=ny}
+  this.drops=this.drops.filter(d=>d.y<this.fog.height+4&&Math.random()>dt*.15);
+  fg.globalCompositeOperation='source-over';
+  // samenstellen: scherpe wereld, daarover de beslagen laag waar wasem is
+  x.drawImage(this.world,0,0,W,H);
+  const tg=this.tmp.getContext('2d');tg.globalCompositeOperation='source-over';tg.clearRect(0,0,this.tmp.width,this.tmp.height);
+  tg.drawImage(this.blur,0,0);tg.globalCompositeOperation='destination-in';tg.drawImage(this.fog,0,0);tg.globalCompositeOperation='source-over';
+  x.imageSmoothingEnabled=true;x.drawImage(this.tmp,0,0,W,H);
+  // druppels zelf
+  x.fillStyle='rgba(255,255,255,.55)';for(const d of this.drops){x.beginPath();x.arc(d.x/sc,d.y/sc,d.r/sc*.9,0,Math.PI*2);x.fill()}
+  // eerste keer dat het woord zichtbaar wordt: een zachte toon
+  if(!this.revealed){const a=fg.getImageData(this.fog.width/2|0,this.fog.height*.2|0,1,1).data[3];if(a>120){this.revealed=true;tone(2,.45)}}
+  // aanwijzing en microfoonknop
+  const fs=Math.max(12,Math.min(W,H)*.02);x.font=`500 ${fs}px "Space Grotesk", sans-serif`;x.textAlign='center';x.fillStyle='#fff';x.globalAlpha=.75;
+  let hy=Math.max(96,H*.13);
+  for(const ln of wrapText(x,typoT('adem.hint','Adem op het glas: houd ingedrukt of blaas · schrijf met je vinger in de wasem'),W*.86)){x.fillText(ln,W/2,hy);hy+=fs*1.4}
+  if(this.micDenied){x.globalAlpha=.6;for(const ln of wrapText(x,typoT('adem.micNo','Geen microfoon: houd het scherm ingedrukt om te ademen'),W*.86)){x.fillText(ln,W/2,hy);hy+=fs*1.4}}
   x.globalAlpha=1;x.textAlign='left';
+  if(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)this.micButton();
  }
 },
 spatiering:{name:'Spatiëring',quiet:true,

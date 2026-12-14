@@ -44,18 +44,18 @@ window.THEMES = [
     id: "adem",
     name: { nl: "Adem", it: "Respiro", en: "Breath" },
     desc: {
-      nl: "Een variabele letter die ademt. Gewicht en breedte zijn twee assen van één lettertype; beweeg, houd vast en zucht mee.",
-      it: "Un carattere variabile che respira. Peso e larghezza sono due assi di un solo font: muoviti, trattieni e sospira insieme.",
-      en: "A variable font that breathes. Weight and width are two axes of a single typeface: move, hold and sigh along."
+      nl: "Adem op het glas en er verschijnt wat iemand er eerder op schreef. Schrijf zelf in de wasem: het komt terug bij je volgende adem.",
+      it: "Respira sul vetro e appare ciò che qualcuno vi aveva scritto. Scrivi anche tu nella condensa: tornerà al prossimo respiro.",
+      en: "Breathe on the glass and what someone wrote on it appears. Write in the mist yourself: it returns with your next breath."
     },
     word: "BRAM",
-    font: "Roboto Flex",
-    duration: 60,
+    font: "Pacifico",
+    duration: 90,
     modes: ["adem"],
     palettes: [
-      ["#eef1ec", "#1b2a2f", "#2f8f83", "#e7a64b"],
-      ["#10171a", "#e9efe9", "#7fd6c2", "#f2b880"],
-      ["#1d2b53", "#f3eee4", "#8fd3ff", "#ffc24b"]
+      ["#0e1a24", "#e8eef2", "#ffb35c", "#6fc3ff"],
+      ["#1d1430", "#f3e9ff", "#ff7aa8", "#ffd36b"],
+      ["#0f2420", "#e6f2ee", "#7fe0b8", "#ffc46b"]
     ]
   },
   {
