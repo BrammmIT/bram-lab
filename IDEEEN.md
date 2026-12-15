@@ -43,7 +43,7 @@ Thema's krijgen typografie zelf als onderwerp. Zes voorstellen, geschetst op 13-
 - ~~**Adem**~~ — herbouwd (14 dec 2026) als *Adem op glas*: ademen (vasthouden of microfoon) laat het glas beslaan, een verborgen BRAM in handschrift (Pacifico) verschijnt op 'vet' glas; zelf schrijven laat ook vet achter; druppels; optrekken in ±6 s. Eerste versie (variabele letter) vond Bram nietszeggend.
 - ~~**Proefblad**~~ — gebouwd (14 dec 2026): mode `proefblad`, bladert door de 15 TYPO_ERAS; hulplijnen + maten in em, breedtekaders, witruimte bij aanwijzen, tekenset en waterval met pangram NL/IT/EN; liggend in twee kolommen.
 - ~~**Zwitsers raster**~~ — gebouwd (14 dec 2026): mode `zwitsers`, levende Zwitserse affiche; raster 4×8 / 8×6 verschijnt rond de cursor (nummers + maten), stroken springen op de maat, ringen à la musica viva, tekstkolommen NL/IT/EN, slepen klikt vast, 4 composities. Let op: noem geen variabele `C` in een mode (dat is het palet).
-- **Kalligram**: BRAM opgebouwd uit woorden die als zwerm op hun plek vallen.
+- ~~**Kalligram**~~ — gebouwd (15 dec 2026): mode `kalligram`; een gedicht (NL/IT/EN) zwermt binnen en landt in leesvolgorde in de lettervorm van het woord, uitgevuld per stroke (staand: twee regels). Bewegen = woorden wijken, vasthouden = zwerm om de vinger, tik = volgende taal.
 
 ## Backlog
 

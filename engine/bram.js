@@ -3,7 +3,7 @@
             await eng.set(themaConfig); eng.start();
    Thema-config: {word, font, duration (s), modes: [...], palettes: [[bg, fg, accent, extra], ...]} */
 (function(){
-const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad','zwitsers'];
+const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad','zwitsers','kalligram'];
 const fontCache={};
 /* Zelf gehoste lettertypes (map /fonts): geen verzoek naar Google, en ze werken overal. */
 const HERE=(document.currentScript&&document.currentScript.src)||location.href;
@@ -156,7 +156,7 @@ const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
 /* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
-const SVOICE={zwitsers:['marimba','major',60],proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+const SVOICE={kalligram:['bell','pentatonic',64],zwitsers:['marimba','major',60],proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
 let SND=null;
 function tone(i=0,mul=1){
   if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
@@ -403,6 +403,113 @@ metamorfose:{name:'Metamorfose',quiet:true,
    Elementen: het woord (Inter 900), stroken die op de maat module voor module meespringen, concentrische ringen
    (musica viva), een metaregel en drie tekstkolommen NL/IT/EN naast elkaar (Zwitserse affiches zijn meertalig).
    Slepen: element klikt vast in het raster. Tik op een lege plek: volgende compositie. */
+/* Kalligram (naar Apollinaire): het woord bestaat uit honderden kleine woorden van een doorlopend prozagedicht
+   (kalli.nl/it/en). Regels tekst vullen de lettervormen; leesbaar binnen elke letter.
+   Start: zwerm die in leesvolgorde landt. Bewegen: woorden wijken uit. Vasthouden: zwerm rond de vinger.
+   Tik: gedicht in een andere taal; de zwerm bouwt de naam opnieuw. Let op: geen variabele 'C' (palet). */
+kalligram:{name:'Kalligram',quiet:true,
+ init(){this.ready=false;this.sz='';this.lt=t;this.words=[];this.lang=null;this.hold=0;
+  Promise.all([loadFont('EB Garamond'),loadFont('Anton')]).then(()=>{this.ready=true},()=>{this.ready=true})},
+ text(l){return (window.BramI18n?BramI18n.t('kalli.'+l):'')||'BRAM'},
+ /* lettervorm → horizontale stroken per tekstregel → doelposities voor woorden */
+ build(lang){
+  const top=W<700?100:80,bot=Math.max(120,H*.15),aw=W*.9,ah=H-top-bot;
+  const mk=document.createElement('canvas');mk.width=Math.ceil(W);mk.height=Math.ceil(H);const g=mk.getContext('2d',{willReadFrequently:true});
+  // staand: het woord op twee regels (BR / AM) zodat de letters groot genoeg zijn om tekst te dragen
+  const full=CH.join(''),port=H>W*1.15&&full.length>=4,lines=port?[full.slice(0,Math.ceil(full.length/2)),full.slice(Math.ceil(full.length/2))]:[full];
+  g.font='400 100px Anton, sans-serif';g.textBaseline='alphabetic';if('letterSpacing' in g)g.letterSpacing='3px';
+  const cap=g.measureText('H').actualBoundingBoxAscent||72,widest=Math.max(...lines.map(l=>g.measureText(l).width)),gapL=.12;
+  let S=Math.min(100*aw/widest,100*ah/(cap*(lines.length+gapL*(lines.length-1))));
+  g.font=`400 ${S}px Anton, sans-serif`;if('letterSpacing' in g)g.letterSpacing=(S*.03)+'px';
+  const capS=cap*S/100,blockH=capS*lines.length+capS*gapL*(lines.length-1);let base=top+(ah-blockH)/2+capS;
+  const tops=[],bases=[];g.fillStyle='#000';
+  for(const l of lines){const tw=g.measureText(l).width;g.fillText(l,(W-tw)/2,base);tops.push(base-capS);bases.push(base);base+=capS*(1+gapL)}
+  this.mask=mk;
+  const d=g.getImageData(0,0,mk.width,mk.height).data,mw=mk.width;
+  // woordgrootte: genoeg woorden voor leesbaarheid, niet te veel voor de snelheid
+  const fs=Math.max(8.5,Math.min(15,S*.062)),lh=fs*1.02;
+  const meas=document.createElement('canvas').getContext('2d');meas.font=`500 ${fs}px "EB Garamond", serif`;
+  const src=this.text(lang).split(/\s+/).filter(Boolean),sp=meas.measureText(' ').width;
+  let wi=0;const out=[];
+  const pend=[],wcache=new Map();
+  const queue=j=>{while(pend.length<=j)pend.push(src[(wi++)%src.length]);return pend[j]};
+  const take=j=>pend.splice(j,1)[0];
+  const wid=s=>{let w=wcache.get(s);if(w===undefined){w=meas.measureText(s).width;wcache.set(s,w)}return w};
+  for(let li=0;li<tops.length;li++)for(let y=tops[li]+lh*.82;y<bases[li]+2;y+=lh){
+   // stroken waar de letter 'inkt' heeft op deze regel (gemeten over de hoogte van de regel)
+   let x=0,spans=[];const r1=Math.round(y-fs*.62)*mw,r2=Math.round(y-fs*.05)*mw;
+   const ink=xx=>d[(r1+xx)*4+3]>=128&&d[(r2+xx)*4+3]>=128;
+   while(x<mw){while(x<mw&&!ink(x))x++;const a=x;while(x<mw&&ink(x))x++;if(x-a>fs*1.1)spans.push([a,x])}
+   for(const [a,b] of spans){
+    // woorden die passen, daarna uitvullen: strakke randen maken de lettervorm leesbaar
+    // smalle stroken (staand scherm): kijk een paar woorden vooruit naar een woord dat wél past
+    const row=[];let used=0;
+    while(true){let k=-1;
+     for(let j=0;j<6;j++){const w=wid(queue(j));if(used+(row.length?sp:0)+w<=b-a){k=j;break}}
+     if(k<0)break;const s=take(k),w=wid(s);used+=(row.length?sp:0)+w;row.push({s,w})}
+    if(!row.length)continue;
+    let extra=row.length>1?(b-a-used)/(row.length-1):0;if(extra>fs*1.6)extra=0;   // niet uitvullen tot gaten
+    let cx=a;
+    for(const o of row){out.push({s:o.s,w:o.w,tx:cx,ty:y,first:/^[A-ZÀ-Ý]/.test(o.s)});cx+=o.w+sp+extra}
+   }
+  }
+  this.fs=fs;this.lang=lang;
+  // nieuwe zwerm: start buiten beeld/boven, landt in leesvolgorde
+  const old=this.words;this.leaving=old.map(o=>Object.assign(o,{leave:true,vx:(Math.random()-.5)*600,vy:-200-Math.random()*400}));
+  const n=out.length;
+  this.words=out.map((o,i)=>Object.assign(o,{x:Math.random()*W,y:-40-Math.random()*H*.6,vx:(Math.random()-.5)*80,vy:40+Math.random()*80,ang:(Math.random()-.5)*2,
+   due:t+.4+i/n*3.2,landed:false,dx:0,dy:0}));
+  this.chimeAt=t+.4;this.chimes=0;
+ },
+ click(){const L=['nl','it','en'];this.build(L[(L.indexOf(this.lang)+1)%3]);tone(2,.5)},
+ draw(){
+  x.globalAlpha=1;x.globalCompositeOperation='source-over';bg();
+  if(!this.ready)return;
+  const lang0=window.BramI18n?BramI18n.lang:'nl';
+  if(this.sz!==W+'x'+H){this.sz=W+'x'+H;this.words=[];this.build(this.lang||lang0)}
+  const dt=Math.min(.05,Math.max(0,t-this.lt));this.lt=t;
+  const inside=M.x>0&&M.x<W&&M.y>0&&M.y<H;
+  this.hold+=((M.down&&inside?1:0)-this.hold)*Math.min(1,dt*4);
+  // schim van de lettervorm zolang de zwerm nog landt
+  const landedN=this.words.reduce((a,w)=>a+(w.landed?1:0),0),prog=this.words.length?landedN/this.words.length:1;
+  x.globalAlpha=.07+.05*(1-prog);x.drawImage(this.mask,0,0,W,H);x.globalAlpha=1;   // zachte schim van de letters
+  const fs=this.fs;x.font=`500 ${fs}px "EB Garamond", serif`;x.textBaseline='alphabetic';x.textAlign='left';
+  const RR=Math.min(W,H)*.11,HR=Math.min(W,H)*.28;
+  // vertrekkende woorden van de vorige taal
+  for(const w of this.leaving){w.vy+=260*dt;w.x+=w.vx*dt;w.y+=w.vy*dt;w.ang+=w.vx*dt*.004}
+  this.leaving=this.leaving.filter(w=>w.y<H+40&&w.y>-H&&w.x>-200&&w.x<W+200);
+  x.fillStyle=C[1];x.globalAlpha=.35;
+  for(const w of this.leaving){x.save();x.translate(w.x,w.y);x.rotate(w.ang);x.fillText(w.s,0,0);x.restore()}
+  x.globalAlpha=1;
+  for(const w of this.words){
+   if(t<w.due){ // zwermen: stroming met zachte wervelingen
+    const fx=Math.sin(w.y*.012+t*.9)+Math.cos(w.x*.009-t*.6),fy=Math.cos(w.x*.011+t*.7)-Math.sin(w.y*.008+t*.5);
+    w.vx+=fx*60*dt;w.vy+=fy*60*dt+12*dt;w.vx*=.985;w.vy*=.985;
+    w.x+=w.vx*dt;w.y+=w.vy*dt;if(w.y>H*.85)w.vy-=40*dt;w.ang+=(Math.atan2(w.vy,w.vx)*.15-w.ang)*dt*2;
+   }else{
+    // naar de plek (kritisch gedempte veer), uitwijken voor de cursor, zwermen bij vasthouden
+    let gx=w.tx,gy=w.ty;
+    if(inside){const ddx=w.tx-M.x,ddy=w.ty-M.y,dist=Math.hypot(ddx,ddy);
+     if(this.hold>.05&&dist<HR){const a=Math.atan2(ddy,ddx)+t*(1.8+((w.tx*7)%1))*this.hold,rad=(RR*.6+dist*.55)*(1-.25*this.hold);
+      gx=w.tx+(M.x+Math.cos(a)*rad-w.tx)*this.hold;gy=w.ty+(M.y+Math.sin(a)*rad-w.ty)*this.hold}
+     else if(dist<RR){const k=(1-dist/RR)**2*RR*.9;gx+=ddx/(dist||1)*k;gy+=ddy/(dist||1)*k}}
+    const kk=w.landed?18:9;w.vx+=((gx-w.x)*kk-w.vx*2*Math.sqrt(kk))*dt;w.vy+=((gy-w.y)*kk-w.vy*2*Math.sqrt(kk))*dt;
+    w.x+=w.vx*dt;w.y+=w.vy*dt;w.ang+=(0-w.ang)*Math.min(1,dt*6);
+    if(!w.landed&&Math.hypot(w.x-w.tx,w.y-w.ty)<2){w.landed=true}
+   }
+   const moving=Math.abs(w.vx)+Math.abs(w.vy)>3||Math.abs(w.ang)>.02;
+   x.fillStyle=w.first?C[2]:C[1];
+   if(moving){x.save();x.translate(w.x,w.y);x.rotate(w.ang);x.fillText(w.s,0,0);x.restore()}else x.fillText(w.s,w.x,w.y);
+  }
+  // zachte bellen terwijl de naam zich vult
+  if(prog<1&&t>this.chimeAt){this.chimeAt=t+.35;tone((this.chimes++)%6,.22)}
+  // taal en aanwijzing
+  const sf=Math.max(11,Math.min(W,H)*.017);x.font=`500 ${sf}px "EB Garamond", serif`;x.textAlign='center';x.fillStyle=C[1];x.globalAlpha=.6;
+  let hy=H-Math.max(118,H*.15)+sf*2.2;
+  for(const ln of wrapText(x,typoT('kalli.hint','Beweeg: de woorden wijken uit · houd vast: ze zwermen om je vinger · tik: het gedicht in een andere taal')+'  ('+String(this.lang).toUpperCase()+')',W*.84)){x.fillText(ln,W/2,hy);hy+=sf*1.35}
+  x.globalAlpha=1;x.textAlign='left';
+ }
+},
 zwitsers:{name:'Zwitsers raster',quiet:true,
  init(){this.ready=false;this.comp=0;this.lt=t;this.beat=t;this.drag=null;this.grid=0;this.els=null;this.sz='';
   Promise.all([loadFont('Inter')]).then(()=>{this.ready=true},()=>{this.ready=true})},

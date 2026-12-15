@@ -37,6 +37,24 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "kalligram",
+    name: { nl: "Kalligram", it: "Calligramma", en: "Calligram" },
+    desc: {
+      nl: "Naar Apollinaire: mijn naam gebouwd uit honderden woorden van een gedicht. Ze landen als een zwerm, wijken voor je uit en zwermen rond je vinger. Tik voor een andere taal.",
+      it: "Da Apollinaire: il mio nome fatto di centinaia di parole di una poesia. Atterrano come uno stormo, si scostano al tuo passaggio e sciamano intorno al dito. Tocca per un'altra lingua.",
+      en: "After Apollinaire: my name built from hundreds of words of a poem. They land like a flock, step aside for you and swarm around your finger. Tap for another language."
+    },
+    word: "BRAM",
+    font: "EB Garamond",
+    duration: 90,
+    modes: ["kalligram"],
+    palettes: [
+      ["#f3ede1", "#2a2420", "#b5482a", "#6b7f5e"],
+      ["#14171f", "#e9e3d6", "#e3b45a", "#7aa7c7"],
+      ["#e8eef0", "#1d2b38", "#c2452d", "#3a7d6b"]
+    ]
+  },
+  {
     id: "zwitsers",
     name: { nl: "Zwitsers raster", it: "Griglia svizzera", en: "Swiss grid" },
     desc: {
