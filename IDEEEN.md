@@ -63,7 +63,7 @@ Vers en Speeldoos laten zien dat het ook *eigen inhoud* kan zijn: een acrosticho
 Een vers of speeldoos-ritme opslaan in de link (#vers-3-1-5-0), zodat je het kunt doorsturen en de ander precies jouw versie ziet.
 
 ### 3. Nieuwe mechanieken (werken op het eigen domein, niet in de claude.ai-preview)
-- **Kantelen:** telefoon schuin houden en de letters rollen mee (bewegingssensor).
+- ~~**Kantelen**~~ — gebouwd (15 dec 2026): thema `kantelen`, letters als knikkers die je met kantelen (of de muis / een vastgehouden vinger) in hun eigen kuiltje rolt, met tijd en beste tijd. De sensor zit in de engine (`TILT`): vonken en Stuiter vallen nu ook mee met de kanteling. iOS vraagt toestemming bij de eerste tik.
 - **Stem:** BRAM reageert op geluid of je stem (microfoon, met toestemming).
 - **Typemachine:** de bezoeker typt een eigen woord, de letters vallen erin.
 

@@ -37,6 +37,24 @@ window.EXPERIMENTS = [
    palettes: [achtergrond, tekst, accent, extra] — de motor kiest er bij elke wissel een */
 window.THEMES = [
   {
+    id: "kantelen",
+    name: { nl: "Kantelen", it: "Inclina", en: "Tilt" },
+    desc: {
+      nl: "Mijn letters als knikkers op een tafel. Kantel je telefoon (of beweeg de muis) en rol elke letter in zijn eigen kuiltje. Staat de naam, dan zie je je tijd.",
+      it: "Le mie lettere come biglie su un tavolo. Inclina il telefono (o muovi il mouse) e fai rotolare ogni lettera nella sua buca. Quando il nome è completo, vedi il tuo tempo.",
+      en: "My letters as marbles on a table. Tilt your phone (or move the mouse) and roll each letter into its own hollow. Once the name stands, you see your time."
+    },
+    word: "BRAM",
+    font: "Alfa Slab One",
+    duration: 120,
+    modes: ["kantelen"],
+    palettes: [
+      ["#1f5c43", "#f3ecd8", "#e8b23a", "#d2462f"],
+      ["#f1ebe0", "#1b1b1f", "#2f5bd0", "#e4572e"],
+      ["#101218", "#eae6dc", "#ff5c8a", "#4fd1c5"]
+    ]
+  },
+  {
     id: "kalligram",
     name: { nl: "Kalligram", it: "Calligramma", en: "Calligram" },
     desc: {

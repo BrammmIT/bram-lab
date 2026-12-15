@@ -3,7 +3,7 @@
             await eng.set(themaConfig); eng.start();
    Thema-config: {word, font, duration (s), modes: [...], palettes: [[bg, fg, accent, extra], ...]} */
 (function(){
-const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad','zwitsers','kalligram'];
+const MODE_IDS=['deeltjes','echo','raster','stuiter','glitch','confetti','metamorfose','spatiering','adem','proefblad','zwitsers','kalligram','kantelen'];
 const fontCache={};
 /* Zelf gehoste lettertypes (map /fonts): geen verzoek naar Google, en ze werken overal. */
 const HERE=(document.currentScript&&document.currentScript.src)||location.href;
@@ -153,10 +153,26 @@ let F='Impact, sans-serif',WORD='BRAM',CH=['B','R','A','M'],PAL=[["#000","#fff",
 let pi=0,mi=0,W=0,H=0,D=1,t=0,last=performance.now(),modeStart=performance.now(),tr=null,running=false,raf=0,auto=true,DUR=8000,token=0;
 let modes=[];
 const M={x:-999,y:-999,px:0,py:0,down:false,speed:0};
+/* Kantelsensor (gedeeld): zwaartekracht in schermrichting, -1..1. iOS vraagt toestemming vanuit een tik. */
+const TILT={gx:0,gy:1,on:false,asked:false,
+  need:typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function',
+  coarse:!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)};
+function onOri(e){
+  if(e.beta==null||e.gamma==null)return;const r=Math.PI/180,cl=v=>Math.max(-90,Math.min(90,v));
+  const gx=Math.sin(cl(e.gamma)*r),gy=Math.sin(cl(e.beta)*r);
+  const a=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*r;
+  const sx=gx*Math.cos(a)+gy*Math.sin(a),sy=-gx*Math.sin(a)+gy*Math.cos(a);
+  if(!TILT.on){TILT.gx=sx;TILT.gy=sy}else{TILT.gx+=(sx-TILT.gx)*.35;TILT.gy+=(sy-TILT.gy)*.35}TILT.on=true;
+}
+TILT.ask=function(){
+  if(!TILT.need||TILT.asked)return;TILT.asked=true;
+  try{DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')addEventListener('deviceorientation',onOri)},()=>{})}catch(_){}
+};
+addEventListener('deviceorientation',onOri);   // Android: meteen; iOS: pas na toestemming komen er waarden
 const sparks=[],parts=[];
 let audio=null,soundOn=false,BASE=[],remixed=false;
 /* Met engine/sound.js geladen: per modus een eigen instrument en toonladder */
-const SVOICE={kalligram:['bell','pentatonic',64],zwitsers:['marimba','major',60],proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
+const SVOICE={kantelen:['marimba','major',60],kalligram:['bell','pentatonic',64],zwitsers:['marimba','major',60],proefblad:['marimba','major',72],adem:['bell','lydian',60],deeltjes:['marimba','major',67],echo:['bell','lydian',67],raster:['pluck','dorian',55],stuiter:['squeak','major',72],glitch:['blip','minor',60],confetti:['tine','bright',60]};
 let SND=null;
 function tone(i=0,mul=1){
   if(SND&&soundOn&&modes.length){const [inst,scale,root]=SVOICE[modes[mi].id]||SVOICE.deeltjes;
@@ -194,7 +210,7 @@ function burst(px,py,n=40,ch){
 function drawSparks(){
   x.textAlign='center';x.textBaseline='middle';x.font=font(40);
   for(let i=sparks.length-1;i>=0;i--){const p=sparks[i];
-    p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.008;
+    if(TILT.on){p.vx+=.35*TILT.gx;p.vy+=.35*TILT.gy}else p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.l-=.008;
     if(p.l<=0||p.y>H+80){sparks.splice(i,1);continue}
     const k=p.s/40*D,co=Math.cos(p.r)*k,si=Math.sin(p.r)*k;
     x.setTransform(co,si,-si,co,p.x*D,p.y*D);x.globalAlpha=Math.min(1,p.l*2);x.fillStyle=p.c;x.fillText(p.ch,0,0)}
@@ -265,7 +281,7 @@ stuiter:{name:'Stuiter',
   x.font=font(L);x.textAlign='center';x.textBaseline='middle';
   for(const b of this.b){
    if(M.down&&Math.hypot(b.x-M.x,b.y-M.y)<L*.6){b.vx=(M.x-b.x)*.3+(M.x-M.px);b.vy=(M.y-b.y)*.3+(M.y-M.py)}
-   b.vy+=.6;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;
+   if(TILT.on){b.vx+=.6*TILT.gx;b.vy+=.6*TILT.gy}else b.vy+=.6;b.x+=b.vx;b.y+=b.vy;b.r+=b.vr;
    if(b.y>H-h){b.y=H-h;b.vy*=-.82;b.vx*=.96;b.vr=b.vx*.01}
    if(b.y<h){b.y=h;b.vy*=-.8}
    if(b.x<h*.7){b.x=h*.7;b.vx*=-.9}if(b.x>W-h*.7){b.x=W-h*.7;b.vx*=-.9}
@@ -508,6 +524,116 @@ kalligram:{name:'Kalligram',quiet:true,
   let hy=H-Math.max(118,H*.15)+sf*2.2;
   for(const ln of wrapText(x,typoT('kalli.hint','Beweeg: de woorden wijken uit · houd vast: ze zwermen om je vinger · tik: het gedicht in een andere taal')+'  ('+String(this.lang).toUpperCase()+')',W*.84)){x.fillText(ln,W/2,hy);hy+=sf*1.35}
   x.globalAlpha=1;x.textAlign='left';
+ }
+},
+/* Kantelen: de letters zijn knikkers op een tafel. Kantel de telefoon (of beweeg de muis) en rol
+   elke letter in zijn eigen kuiltje. Alles op zijn plek = de naam staat, met je tijd. */
+kantelen:{name:'Kantelen',quiet:true,tilt:true,
+ init(){this.sz='';this.lt=t;this.best=this.best||0},
+ bounds(){const top=W<700?112:84,bot=H-Math.max(W<700?162:100,H*.15);return [14,top,W-14,bot]},
+ layout(){
+  const n=CH.length,[L,T,R,B]=this.bounds();
+  const r=Math.max(15,Math.min((R-L)/(n*2.45+.6),(B-T)*.09,64));this.r=r;
+  const gap=r*2.4,x0=W/2-(n-1)*gap/2,sy=T+(B-T)*.5;
+  this.slots=CH.map((ch,i)=>({ch,x:x0+i*gap,y:sy,ball:-1}));
+  const tint=[C[2],C[3],C[1]];
+  this.balls=[];
+  for(let i=0;i<n;i++){let bx,by,tries=0;
+   do{bx=rnd(L+r*1.2,R-r*1.2);by=Math.random()<.5?rnd(T+r*1.2,sy-r*2.6):rnd(sy+r*2.6,B-r*1.2);tries++}
+   while(tries<60&&this.balls.some(o=>Math.hypot(o.x-bx,o.y-by)<r*2.3));
+   this.balls.push({ch:CH[i],x:bx,y:by,vx:0,vy:0,a:rnd(-2.5,2.5),slot:-1,c:tint[i%3],hit:0})}
+  this.t0=t;this.done=0;this.flash=0;this.sz=W+'x'+H;if(window.__BRAM_TEST)window.__kant=this;
+ },
+ grav(){
+  if(TILT.on)return [TILT.gx,TILT.gy,'sensor'];
+  if(M.x>-900&&(M.down||!TILT.coarse)){let gx=(M.x-W/2)/(W*.42),gy=(M.y-H/2)/(H*.42);const l=Math.hypot(gx,gy);if(l>1){gx/=l;gy/=l}return [gx,gy,'pointer']}
+  return [Math.sin(t*.37)*.3,Math.cos(t*.29)*.3,'auto'];
+ },
+ clack(v,px){if(SND&&soundOn&&v>1.3)SND.play('clack',{note:Math.floor(rnd(0,5)),root:72,x:px/W,vel:Math.min(1,v/9)*.8})},
+ capture(b,s,bi){s.ball=bi;b.slot=this.slots.indexOf(s);b.vx=b.vy=0;
+  const k=this.slots.filter(o=>o.ball>=0).length;tone(k+1,1);
+  if(k===this.slots.length){this.done=t;this.time=t-this.t0;if(!this.best||this.time<this.best)this.best=this.time;this.newBest=this.best===this.time;
+   for(const o of this.slots)burst(o.x,o.y,26,o.ch);setTimeout(()=>{tone(this.slots.length+3,1);tone(this.slots.length+5,1)},180)}},
+ step(f,gx,gy){
+  const r=this.r,[L,T,R,B]=this.bounds(),A=.5*f,bs=this.balls;
+  for(let bi=0;bi<bs.length;bi++){const b=bs[bi];if(b.slot>=0)continue;
+   b.vx+=gx*A;b.vy+=gy*A;
+   // kuiltjes: alleen het eigen kuiltje trekt (dezelfde letter mag elk passend kuiltje nemen)
+   if(t>(b.cool||0))for(const s of this.slots){if(s.ball>=0||s.ch!==b.ch)continue;const dx=s.x-b.x,dy=s.y-b.y,d=Math.hypot(dx,dy);
+    if(d<r*1.05){b.vx+=dx*.05*f;b.vy+=dy*.05*f;const dmp=Math.pow(.86,f);b.vx*=dmp;b.vy*=dmp;
+     if(d<r*.2&&Math.hypot(b.vx,b.vy)<1.4){this.capture(b,s,bi);break}}}
+   if(b.slot>=0)continue;
+   const fr=Math.pow(.993,f);b.vx*=fr;b.vy*=fr;b.x+=b.vx*f;b.y+=b.vy*f;
+   if(b.x<L+r){b.x=L+r;this.clack(Math.abs(b.vx),b.x);b.vx=Math.abs(b.vx)*.5}
+   if(b.x>R-r){b.x=R-r;this.clack(Math.abs(b.vx),b.x);b.vx=-Math.abs(b.vx)*.5}
+   if(b.y<T+r){b.y=T+r;this.clack(Math.abs(b.vy),b.x);b.vy=Math.abs(b.vy)*.5}
+   if(b.y>B-r){b.y=B-r;this.clack(Math.abs(b.vy),b.x);b.vy=-Math.abs(b.vy)*.5}
+  }
+  // botsen: vrije knikkers onderling, en tegen knikkers die al vastliggen
+  for(let i=0;i<bs.length;i++)for(let j=i+1;j<bs.length;j++){const a=bs[i],c=bs[j];
+   const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.001;if(d>=r*2)continue;
+   const nx=dx/d,ny=dy/d,ov=r*2-d,fa=a.slot<0,fc=c.slot<0;if(!fa&&!fc)continue;
+   const wa=fa&&fc?.5:fa?1:0,wc=1-wa;a.x-=nx*ov*wa;a.y-=ny*ov*wa;c.x+=nx*ov*wc;c.y+=ny*ov*wc;
+   const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv>=0)continue;
+   const jmp=-(1.6)*rv/((fa?1:0)+(fc?1:0));this.clack(-rv,a.x);
+   if(fa){a.vx-=jmp*nx;a.vy-=jmp*ny}if(fc){c.vx+=jmp*nx;c.vy+=jmp*ny}}
+ },
+ draw(){
+  x.globalAlpha=1;if(this.sz!==W+'x'+H)this.layout();
+  const dt=Math.min(.05,Math.max(0,t-this.lt));this.lt=t;const f=dt*60;
+  const [gx,gy,src]=this.grav();this.g=[gx,gy];
+  // rollen: hoek volgt de baan van de knikker
+  const gl=Math.hypot(gx,gy);
+  this.step(f/2,gx,gy);this.step(f/2,gx,gy);
+  for(const b of this.balls){if(b.slot>=0){b.a*=Math.pow(.84,f);continue}
+   const sp=Math.hypot(b.vx,b.vy);if(sp>.02){const dir=gl>.05?Math.sign(b.vx*gy-b.vy*gx||1):Math.sign(b.vx||1);b.a+=-dir*sp/this.r*f}}
+  // klaar: even laten staan, dan weer losschudden
+  if(this.done&&t-this.done>3.4){
+   for(const s of this.slots)s.ball=-1;
+   for(const b of this.balls){b.slot=-1;b.cool=t+1.6;const an=rnd(0,7),v=rnd(8,14);b.vx=Math.cos(an)*v;b.vy=Math.sin(an)*v}
+   this.done=0;this.t0=t;tone(0,.5)}
+  bg();const r=this.r;
+  // tafel: kuiltjes met spooklettertje
+  x.textAlign='center';x.textBaseline='middle';
+  for(const s of this.slots){
+   x.fillStyle=C[1];x.globalAlpha=.07;x.beginPath();x.arc(s.x,s.y,r*1.02,0,7);x.fill();
+   x.globalAlpha=.28;x.setLineDash([3,5]);x.lineWidth=1.5;x.strokeStyle=C[1];x.beginPath();x.arc(s.x,s.y,r*1.08,0,7);x.stroke();x.setLineDash([]);
+   x.globalAlpha=.2;x.font=font(r*1.15);x.fillStyle=C[1];x.fillText(s.ch,s.x,s.y+r*.04);x.globalAlpha=1}
+  // knikkers
+  const done=this.done?Math.min(1,(t-this.done)/.4):0;
+  for(const b of this.balls){
+   const lift=b.slot>=0?0:1;
+   x.fillStyle='#000';x.globalAlpha=.16*lift+.06;x.beginPath();x.arc(b.x+r*.1-gx*r*.12,b.y+r*.16-gy*r*.12,r,0,7);x.fill();
+   x.globalAlpha=1;x.fillStyle=b.c;x.beginPath();x.arc(b.x,b.y,r,0,7);x.fill();
+   if(done&&b.slot>=0){x.strokeStyle=C[1];x.lineWidth=2+2*done;x.beginPath();x.arc(b.x,b.y,r+3+done*3,0,7);x.stroke()}
+   x.save();x.translate(b.x,b.y);x.rotate(b.a);x.font=font(r*1.15);x.fillStyle=b.c===C[0]?C[1]:C[0];x.fillText(b.ch,0,r*.04);x.restore();
+   x.fillStyle='#fff';x.globalAlpha=.28;x.beginPath();x.ellipse(b.x-r*.36,b.y-r*.42,r*.3,r*.16,-.6,0,7);x.fill();x.globalAlpha=1}
+  // waterpas: de bel loopt naar de hoge kant
+  const [Lb,Tb,Rb,Bb]=this.bounds(),sy=this.slots[0].y,lx=W/2,ly=Math.min(Bb-26,sy+r*2.9),lr=17;
+  x.strokeStyle=C[1];x.globalAlpha=.35;x.lineWidth=1.5;x.beginPath();x.arc(lx,ly,lr,0,7);x.stroke();
+  x.beginPath();x.moveTo(lx-5,ly);x.lineTo(lx+5,ly);x.moveTo(lx,ly-5);x.lineTo(lx,ly+5);x.stroke();
+  x.globalAlpha=.85;x.fillStyle=C[2];x.beginPath();x.arc(lx-gx*lr*.62,ly-gy*lr*.62,6,0,7);x.fill();x.globalAlpha=1;
+  // tijd en aanwijzing
+  const sf=Math.max(12,Math.min(W,H)*.018);x.font=`500 ${sf}px "Space Grotesk", sans-serif`;x.fillStyle=C[1];
+  const el=this.done?this.time:t-this.t0,secs=el.toFixed(1).replace('.',(window.BramI18n&&BramI18n.lang==='en')?'.':',');
+  x.globalAlpha=this.done?1:.55;x.font=`${this.done?600:500} ${this.done?sf*1.6:sf}px "Space Grotesk", sans-serif`;
+  const head=this.done?(CH.join('')+' · '+secs+' s'+(this.newBest&&this.best?'  ★':'')):secs+' s';
+  x.fillText(head,W/2,sy-r*2.6);x.globalAlpha=1;
+  let msg;
+  if(TILT.coarse&&TILT.need&&!TILT.on&&!TILT.asked)msg=typoT('tilt.ask','Tik om kantelen aan te zetten');
+  else if(src==='sensor')msg=typoT('tilt.hint','Kantel je telefoon: rol elke letter in zijn eigen kuiltje · tik: knikkers wegschieten');
+  else if(TILT.coarse)msg=typoT('tilt.hintTouch','Houd je vinger op het scherm: de tafel helt naar je vinger · tik: wegschieten');
+  else msg=typoT('tilt.hintMouse','Beweeg de muis: de tafel helt mee · rol elke letter in zijn kuiltje · klik: wegschieten');
+  x.font=`500 ${sf}px "Space Grotesk", sans-serif`;x.globalAlpha=TILT.need&&!TILT.on&&!TILT.asked&&TILT.coarse?.95:.6;
+  let hy=Bb+sf*1.3;for(const ln of wrapText(x,msg,W*.86)){x.fillText(ln,W/2,hy);hy+=sf*1.35}
+  x.globalAlpha=1;x.textAlign='left';
+ },
+ click(px,py){
+  TILT.ask();const r=this.r;
+  for(let bi=0;bi<this.balls.length;bi++){const b=this.balls[bi],dx=b.x-px,dy=b.y-py,d=Math.hypot(dx,dy)||1;if(d>r*4.5)continue;
+   if(b.slot>=0){if(d>r*1.2&&!this.done)continue;this.slots[b.slot].ball=-1;b.slot=-1;b.cool=t+.8;if(this.done){this.done=0;this.t0=t}}
+   const k=3+9*(1-d/(r*4.5));b.vx+=dx/d*k;b.vy+=dy/d*k}
+  this.clack(6,px);
  }
 },
 zwitsers:{name:'Zwitsers raster',quiet:true,
@@ -1103,6 +1229,7 @@ cv.addEventListener('pointerup',e=>{M.down=false;
   if(modes.length&&performance.now()-downAt<250&&Math.hypot(M.x-dX,M.y-dY)<10){modes[mi].click(M.x,M.y);if(!modes[mi].quiet){burst(M.x,M.y,24);tone(Math.floor(M.x/W*NOTES.length))}}
   if(e.pointerType!=='mouse'){M.x=M.y=-999}});
 cv.addEventListener('pointerleave',()=>{if(!M.down)M.x=M.y=-999});
+cv.addEventListener('click',()=>{if(modes.length&&modes[mi].tilt)TILT.ask()});
 cv.addEventListener('dblclick',e=>{const[a,b]=pos(e);go(mi+1,a,b)});
 addEventListener('resize',()=>{if(running)resize()});
 
