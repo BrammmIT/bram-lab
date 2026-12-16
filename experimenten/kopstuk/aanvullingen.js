@@ -3,6 +3,9 @@
    2. Taalkeuze NL/IT/EN in de kop, terug naar de hub via het logo.
    3. Geluid via BramSound (gedeelde AudioContext, ontgrendeld in de tik: werkt op iOS).
    4. Poster: de downloadknop opent de fotomodus met naam en layoutkeuze; tik op het beeld = A3-poster (BramPoster). */
+/* Per site (BRAM lab of een naamsite): woord, terug-link, portretnaam en welke scènes onze geluidslaag krijgen */
+const KOP=Object.assign({word:'BRAM',home:'Terug naar BRAM lab',portrait:'Interactief portret van Bram',series:null,ks:[true,true,true]},window.KOP_SITE||{});
+KOP.series=KOP.series||(KOP.word==='BRAM'?'BRAM lab · Kopstuk':KOP.word+' · Kopstuk');
 const KOP_LT={
  'Vergezicht':['Panorama','Vista'],
  'Sleep de horizon of tik voor een andere wereld.':["Trascina l'orizzonte o tocca per un altro mondo.",'Drag the horizon or tap for another world.'],
@@ -104,6 +107,18 @@ const KOP_LT={
  'Twee ogen en een neus, zorgvuldig verpakt in papier.':['Due occhi e un naso, accuratamente avvolti nella carta.','Two eyes and a nose, carefully wrapped in paper.'],
  'SANREMO    •    OCHTENDEDITIE    •    N° 11':['SANREMO    •    EDIZIONE DEL MATTINO    •    N° 11','SANREMO    •    MORNING EDITION    •    N° 11'],
  'De Koppost':['Il Corriere della Testa','The Head Post'],
+ /* — Kopstuk voor Rafaela — */
+ 'Interactief portret van Rafaela':['Ritratto interattivo di Rafaela','Interactive portrait of Rafaela'],'Terug naar RAFAELA':['Torna a RAFAELA','Back to RAFAELA'],
+ 'Sleep voor geluid en beweging. Tik voor een andere wereld.':['Trascina per suono e movimento. Tocca per un altro mondo.','Drag for sound and motion. Tap for another world.'],
+ 'Kop R → A → F → A → E → L → A. Begin bij een fout weer met R.':['Colpisci di testa R → A → F → A → E → L → A. Se sbagli, ricomincia da R.','Head R → A → F → A → E → L → A. Make a mistake? Start again at R.'],
+ 'Vang alle 31 portretjes. Elke misser kost één seconde.':['Cattura tutti i 31 ritrattini. Ogni errore costa un secondo.','Catch all 31 little portraits. Every miss costs one second.'],
+ 'Rafaelazilla':['Rafaelazilla','Rafaelazilla'],
+ 'Tik om te slaan. Houd vast en laat los voor de oogstraal. Spaar de zeven letters van RAFAELA.':['Tocca per colpire. Tieni premuto e lascia per il raggio degli occhi. Risparmia le sette lettere di RAFAELA.','Tap to strike. Hold and release for the eye beam. Spare the seven letters of RAFAELA.'],
+ 'RAFA +4   ·   RAFAELA 14 TOTAAL':['RAFA +4   ·   RAFAELA 14 TOTALE','RAFA +4   ·   RAFAELA 14 TOTAL'],
+ 'Alle drie gevonden! Reis verder via een portret met een ster.':['Trovati tutti e tre! Prosegui con un ritratto con la stella.','All three found! Travel on via a portrait with a star.'],
+ 'RAFAELAZILLA SLAAT TOE':['RAFAELAZILLA COLPISCE','RAFAELAZILLA STRIKES'],'RAFAELA BLIJFT STAAN!':['RAFAELA RESTA IN PIEDI!','RAFAELA STILL STANDS!'],
+ 'Dat stukje hoort ergens anders. Kijk naar de pony en de scheurranden.':['Quel pezzo va altrove. Guarda la frangia e i bordi strappati.','That piece belongs elsewhere. Look at the fringe and the torn edges.'],
+ 'Wie herkent het gezicht van het meisje op de foto?':['Chi riconosce il volto della ragazza nella foto?','Who recognises the face of the girl in the photo?'],
  'EEN GEZICHT IN ZES STUKKEN':['UN VOLTO IN SEI PEZZI','A FACE IN SIX PIECES'],'GESLAAGD':['RIUSCITO','SUCCESS']
 };
 /* teksten met getallen of letters erin: [patroon, IT, EN] ($1, $2 … = de ingevulde stukken) */
@@ -121,7 +136,8 @@ const KOP_RX=[
  [/^Vier sprongen in (.+) seconden$/,'Quattro salti in $1 secondi','Four leaps in $1 seconds'],
  [/^WIJK (\d+)$/,'QUARTIERE $1','DISTRICT $1'],
  [/^(\d+) PUNTEN   ×   (.+)$/,'$1 PUNTI   ×   $2','$1 POINTS   ×   $2'],
- [/^Wijk (\d+)   •   (\d+) van 4 letters gered$/,'Quartiere $1   •   $2 lettere su 4 salvate','District $1   •   $2 of 4 letters saved'],
+ [/^Wijk (\d+)   •   (\d+) van (\d+) letters gered$/,'Quartiere $1   •   $2 lettere su $3 salvate','District $1   •   $2 of $3 letters saved'],
+ [/^(\d+) PUNTEN   ·   OPNIEUW$/,'$1 PUNTI   ·   ANCORA','$1 POINTS   ·   AGAIN'],
  [/^(\d+ \/ \d+   ·   )(\d+) VAN 6 STUKKEN$/,'$1$2 DI 6 PEZZI','$1$2 OF 6 PIECES'],
  [/^(\d+ \/ \d+   ·   )(\d+) VAN 5 NADEN$/,'$1$2 DI 5 CUCITURE','$1$2 OF 5 SEAMS']
 ];
@@ -155,11 +171,11 @@ function L(nl,v){
 /* vaste teksten in de pagina (aria-labels, titels, knoppen) */
 function kopTexts(){
  const set=(id,attr,nl)=>{const e=document.getElementById(id);if(e)e.setAttribute(attr,L(nl))};
- set('art','aria-label','Interactief portret van Bram');set('audio','aria-label','Geluid');
+ set('art','aria-label',KOP.portrait);set('audio','aria-label','Geluid');
  set('save','aria-label','Bewaar als poster');set('save','title','Bewaar als poster');
  set('undo','aria-label','Laatste zet terug');set('undo','title','Laatste zet terug');
  set('prev','aria-label','Vorige scène');set('next','aria-label','Volgende scène');set('close','aria-label','Sluiten');
- set('home','aria-label','Terug naar BRAM lab');set('returnTrip','aria-label','Uitzoomen');set('returnTrip','title','Uitzoomen');
+ set('home','aria-label',KOP.home);set('returnTrip','aria-label','Uitzoomen');set('returnTrip','title','Uitzoomen');
  const m=document.getElementById('menu');if(m)m.lastChild.textContent=L('Alle scènes');
  const st=document.querySelector('#list strong');if(st)st.textContent=L('Alle scènes');
  document.documentElement.lang=window.BramI18n?BramI18n.lang:'nl';
@@ -187,8 +203,8 @@ addEventListener('pointerdown',async e=>{
  art.animate([{filter:'brightness(2)'},{filter:'brightness(1)'}],{duration:260});
  const [name,,bg,fg]=pages[idx],btn=document.getElementById('save');if(btn.dataset.busy)return;btn.dataset.busy=1;
  try{
-  await BramPoster.download({source:src,scene:{name:L(name),bg,ink:fg},index:idx+1,total:pages.length,word:'BRAM',
-   series:'BRAM lab · Kopstuk',focus:[e.clientX/innerWidth,e.clientY/innerHeight]},'BRAM-Kopstuk-'+L(name));
+  await BramPoster.download({source:src,scene:{name:L(name),bg,ink:fg},index:idx+1,total:pages.length,word:KOP.word,
+   series:KOP.series,focus:[e.clientX/innerWidth,e.clientY/innerHeight]},KOP.word+'-Kopstuk-'+L(name));
  }finally{delete btn.dataset.busy}
 },true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('photo'))kopPhoto(false)},true);
@@ -261,6 +277,7 @@ function ksPadWorld(w){
 function ksTick(){
  requestAnimationFrame(ksTick);
  if(typeof idx==='undefined')return;
+ if(idx<3&&!KOP.ks[idx]){if(KS.pad)ksPadStop(true);KS.prev=null;return}   // deze scène heeft al eigen geluid
  const on=ksReady(),off=typeof soundOn!=='undefined'&&!soundOn;
  if(off||idx!==0){if(KS.pad)ksPadStop(off);}   // alleen stoppen bij geluid uit of andere scène, niet bij een korte 'suspended'
  if(!on){KS.prev=null;return}

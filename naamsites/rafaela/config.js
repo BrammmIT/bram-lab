@@ -71,5 +71,6 @@ window.BramI18n&&BramI18n.add({
     en:"Soundwave is an eight-beat loop station. Play the fourteen light strings or use keys 1 to 7, and pick another track to keep building. Microphone counts down and records one loop (use headphones). In the mixer you choose tempo and instruments; RAFAELA plays along based on your notes. Save an editable .rafaela project or download the audible mix as WAV. Tracks stay in this tab until you reload."
   },
   'exp.timeline':{nl:'Tijdlijn',it:'Linea del tempo',en:'Timeline'},
+  'exp.kopstuk':{nl:'Kopstuk',it:'Kopstuk',en:'Kopstuk'},
   'exp.about2':{nl:'Met de downloadknop maak je van dit moment een poster.',it:'Con il pulsante di download trasformi questo momento in un poster.',en:'Use the download button to turn this moment into a poster.'}
 });

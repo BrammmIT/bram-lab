@@ -1,0 +1,5 @@
+Kopstuk — Rafaela
+NL
+Plaats de vier bestanden uit website/ samen in een eigen map op een statische webserver. Gebruik HTTPS. Test via de webserver, omdat lokaal openen de fotobewerking kan blokkeren. Behoud de bestandsnamen. De elf scènes zijn bereikbaar via #1 tot en met #11. Bij openbare hosting is ook het bewerkte portret toegankelijk.
+IT
+Carica i quattro file di website/ in una cartella dedicata su un server web statico. Usa HTTPS. Prova il sito tramite il server web, perché aprire il file direttamente può bloccare la gestione della foto. Mantieni i nomi originali. Le undici scene sono raggiungibili da #1 a #11. Se il sito è pubblico anche il ritratto elaborato è accessibile.

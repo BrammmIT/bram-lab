@@ -65,9 +65,13 @@ def main(name, out):
                   f'<meta name="description" content="{word} in beweging.">\n<meta name="robots" content="noindex,nofollow">', html)
     html = re.sub(r'<h1><a href="../../".*?</a></h1>',
                   f'<h1><span class="home"><span id="mark" aria-hidden="true"></span>{word}</span></h1>', html, flags=re.S)
+    links = ""
+    if (src / "kopstuk").is_dir():
+        links += '<a class="tl-link" href="kopstuk/" data-i18n="exp.kopstuk">Kopstuk</a>\n'
     if (src / "tijdlijn").is_dir():
-        html = html.replace('<div id="lang"></div>',
-            '<a class="tl-link" href="tijdlijn/" data-i18n="exp.timeline">Tijdlijn</a>\n<div id="lang"></div>')
+        links += '<a class="tl-link" href="tijdlijn/" data-i18n="exp.timeline">Tijdlijn</a>\n'
+    if links:
+        html = html.replace('<div id="lang"></div>', links + '<div id="lang"></div>')
         html = html.replace("</head>", "<style>.tl-link{font:600 12px/1 inherit;letter-spacing:.08em;text-transform:uppercase;"
             "color:inherit;text-decoration:none;padding:8px 12px;border-radius:99px;border:1.5px solid currentColor;opacity:.85}"
             ".tl-link:hover{opacity:1}@media(max-width:600px){.tl-link{padding:6px 8px;font-size:10px}}</style>\n</head>")
@@ -79,6 +83,11 @@ def main(name, out):
     from stamp_versions import stamp
     html = stamp(html, out)
     (out / "index.html").write_text(html)
+    # Kopstuk van de naamsite: eigen kop.js/portret, onze aanvullingen komen altijd uit experimenten/kopstuk
+    kd = out / "kopstuk"
+    if kd.is_dir():
+        shutil.copy(ROOT / "experimenten" / "kopstuk" / "aanvullingen.js", kd / "aanvullingen.js")
+        (kd / "index.html").write_text(stamp((kd / "index.html").read_text(), kd))
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n")
     (out / ".nojekyll").write_text("")
     (out / "README.md").write_text(
