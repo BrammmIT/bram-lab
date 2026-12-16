@@ -65,7 +65,7 @@ Een vers of speeldoos-ritme opslaan in de link (#vers-3-1-5-0), zodat je het kun
 ### 3. Nieuwe mechanieken (werken op het eigen domein, niet in de claude.ai-preview)
 - ~~**Kantelen**~~ — gebouwd (15 dec 2026): thema `kantelen`, letters als knikkers die je met kantelen (of de muis / een vastgehouden vinger) in hun eigen kuiltje rolt, met tijd en beste tijd. De sensor zit in de engine (`TILT`): vonken en Stuiter vallen nu ook mee met de kanteling. iOS vraagt toestemming bij de eerste tik.
 - **Stem:** BRAM reageert op geluid of je stem (microfoon, met toestemming).
-- **Typemachine:** de bezoeker typt een eigen woord, de letters vallen erin.
+- ~~**Typemachine**~~ — gebouwd (16 dec 2026): knop **Aa** op het podium; eigen woord (max. 14 tekens) loopt live door het thema, staat in de link (`#thema/WOORD`, deelbaar) en op de poster (ook in de bestandsnaam).
 
 ### 4. Context
 - **Tijd van de dag:** het thema volgt het uur in Sanremo, van ochtendlicht tot nacht.

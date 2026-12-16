@@ -1250,6 +1250,13 @@ return {
     mi=Math.min(mi,modes.length-1);if(cfg.resetMode!==false)mi=0;
     tr=null;applyPal();resize();modeStart=performance.now();
   },
+  /* Typemachine: een eigen woord in het lopende thema; modus en palet blijven staan */
+  setWord(w){
+    WORD=String(w||'BRAM').toUpperCase().slice(0,14)||'BRAM';
+    CH=[...WORD].filter(c=>c.trim());if(!CH.length)CH=['B'];
+    tr=null;initMode();modeStart=performance.now();return WORD;
+  },
+  get word(){return WORD},
   start(){if(running)return;running=true;last=performance.now();resize();raf=requestAnimationFrame(loop)},
   stop(){running=false;cancelAnimationFrame(raf)},
   next(){go(mi+1)},prev(){go(mi-1)},
