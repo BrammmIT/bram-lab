@@ -1,4 +1,4 @@
-/* Kopstuk — onze aanvullingen op Brams code (kop.js blijft zo dicht mogelijk bij het origineel; basis: bronnen/kopstuk-4.0).
+/* Kopstuk — onze aanvullingen op Brams code (kop.js blijft zo dicht mogelijk bij het origineel; basis: bronnen/kopstuk-12).
    1. L(): vertaaltabel met de Nederlandse tekst als sleutel (zoals LT/L() in In beweging). {n}-variabelen worden ingevuld.
    2. Taalkeuze NL/IT/EN in de kop, terug naar de hub via het logo.
    3. Geluid via BramSound (gedeelde AudioContext, ontgrendeld in de tik: werkt op iOS).
@@ -34,9 +34,119 @@ const KOP_LT={
  'Alle scènes':['Tutte le scene','All scenes'],'Bewaar als poster':['Salva come poster','Save as poster'],'Laatste zet terug':["Annulla l'ultima mossa",'Undo last move'],
  'Vorige scène':['Scena precedente','Previous scene'],'Volgende scène':['Scena successiva','Next scene'],'Sluiten':['Chiudi','Close'],'Geluid':['Suono','Sound'],
  'Interactief portret van Bram':['Ritratto interattivo di Bram','Interactive portrait of Bram'],'Terug naar BRAM lab':['Torna a BRAM lab','Back to BRAM lab'],
- 'Tik op het beeld voor je poster':["Tocca l'immagine per il tuo poster",'Tap the picture for your poster']
+ 'Tik op het beeld voor je poster':["Tocca l'immagine per il tuo poster",'Tap the picture for your poster'],
+ /* — Kopstuk 12: scènes 6–11 — */
+ 'Hoofdzaken':['Cose di testa','Head office'],
+ 'Tik driemaal op het rode wiel om stoom te maken.':['Tocca tre volte la ruota rossa per fare vapore.','Tap the red wheel three times to build steam.'],
+ 'Koppig':['Testardo','Headstrong'],
+ 'Vang alle 31 Brammen. Elke misser kost één seconde.':['Cattura tutti i 31 Bram. Ogni errore costa un secondo.','Catch all 31 Brams. Every miss costs one second.'],
+ 'Gezichtsbedrog':['Illusione ottica','Optical illusion'],
+ 'Kies een brilglas of scroll om in te zoomen.':['Scegli una lente o scorri per ingrandire.','Pick a lens or scroll to zoom in.'],
+ 'De kunstroof':["Il furto d'arte",'The art heist'],
+ 'Houd het scherm of de spatiebalk ingedrukt om te sluipen. Laat los bij geel.':['Tieni premuto lo schermo o la barra spaziatrice per avanzare di nascosto. Lascia al giallo.','Hold the screen or the space bar to sneak. Let go at yellow.'],
+ 'Bramzilla':['Bramzilla','Bramzilla'],
+ 'Tik om te slaan. Houd vast en laat los voor de brilstraal. Spaar B, R, A en M.':['Tocca per colpire. Tieni premuto e lascia per il raggio degli occhiali. Risparmia B, R, A e M.','Tap to strike. Hold and release for the glasses beam. Spare B, R, A and M.'],
+ 'De plastisch chirurg':['Il chirurgo plastico','The plastic surgeon'],
+ 'Knip langs de rode lijnen en sleep de stukken naar de krant.':['Taglia lungo le linee rosse e trascina i pezzi sul giornale.','Cut along the red lines and drag the pieces onto the newspaper.'],
+ 'Uitzoomen':['Riduci','Zoom out'],
+ // Hoofdzaken
+ 'Een lift voor':['Un ascensore','A lift'],'de zeespiegel.':['per il livello del mare.','for sea level.'],
+ 'Een paraplu':['Un ombrello','An umbrella'],'voor vallende sterren.':['per le stelle cadenti.','for falling stars.'],
+ 'Een brug tussen':['Un ponte tra','A bridge between'],'maandag en vrijdag.':['lunedì e venerdì.','Monday and Friday.'],
+ 'Een wekker die':['Una sveglia che','An alarm clock that'],'zelf opstaat.':['si alza da sola.','gets up by itself.'],
+ 'Een vuurtoren':['Un faro','A lighthouse'],'voor losse gedachten.':['per pensieri sparsi.','for stray thoughts.'],
+ 'Een kurkentrekker':['Un cavatappi','A corkscrew'],'voor een volle agenda.':['per unʼagenda piena.','for a full diary.'],
+ 'Trek aan de hendel als de wijzer in het groen staat.':['Tira la leva quando la lancetta è sul verde.','Pull the lever when the needle is in the green.'],
+ 'Tik op de lamp om je gedachte af te drukken.':['Tocca la lampada per stampare il tuo pensiero.','Tap the lamp to print your thought.'],
+ 'Tik op de bon voor een nieuwe gedachte.':['Tocca lo scontrino per un nuovo pensiero.','Tap the slip for a new thought.'],
+ 'Net mis! Probeer opnieuw in het groen.':['Per poco! Riprova sul verde.','Just missed! Try again in the green.'],
+ '✦    TIK VOOR DE VOLGENDE    ✦':['✦    TOCCA PER IL PROSSIMO    ✦','✦    TAP FOR THE NEXT ONE    ✦'],
+ // Koppig
+ 'MIS!':['MANCATO!','MISSED!'],'Mis!':['Mancato!','Missed!'],'Joehoe!':['Ehilà!','Yoo-hoo!'],'Pak me dan!':['Prendimi!','Catch me!'],
+ 'Tik voor een nieuwe jacht.':['Tocca per una nuova caccia.','Tap for a new hunt.'],
+ '31 GEVANGEN!':['31 PRESI!','31 CAUGHT!'],'NOG EENS':['ANCORA','AGAIN'],
+ 'Slaapkoppen! Tik er snel eentje aan.':['Dormiglioni! Toccane uno, presto.','Sleepyheads! Tap one, quick.'],
+ 'Houd je vinger stil om ze in slaap te sussen.':['Tieni fermo il dito per farli addormentare.','Keep your finger still to lull them to sleep.'],
+ 'Houd je muis stil om ze in slaap te sussen.':['Tieni fermo il mouse per farli addormentare.','Keep your mouse still to lull them to sleep.'],
+ // Gezichtsbedrog
+ 'Ondersteboven':['Sottosopra','Upside down'],'De stille diepte':['Il profondo silenzio','The silent deep'],
+ 'Rivièra bij avond':['Riviera di sera','Riviera by night'],'De maanparade':['La parata della luna','The moon parade'],
+ 'Tik op de achtergrond of duik door een brilglas.':['Tocca lo sfondo o tuffati attraverso una lente.','Tap the background or dive through a lens.'],
+ 'Alle twaalf gevonden! Tik op een koppie voor een toegift.':['Trovate tutte e dodici! Tocca una testolina per il bis.','All twelve found! Tap a little head for an encore.'],
+ 'Alle drie gevonden! Reis verder via een Bram met een ster.':['Trovate tutte e tre! Prosegui con un Bram con la stella.','All three found! Travel on via a Bram with a star.'],
+ 'Zoek drie koppies achter de deuren. Tik op een ster om verder te reizen.':['Cerca tre testoline dietro le porte. Tocca una stella per proseguire.','Find three little heads behind the doors. Tap a star to travel on.'],
+ 'Zoek drie koppies in de kwallen. Tik op een ster om verder te reizen.':['Cerca tre testoline nelle meduse. Tocca una stella per proseguire.','Find three little heads in the jellyfish. Tap a star to travel on.'],
+ 'Zoek drie koppies in de luchtballonnen. Tik op een ster om verder te reizen.':['Cerca tre testoline nelle mongolfiere. Tocca una stella per proseguire.','Find three little heads in the hot-air balloons. Tap a star to travel on.'],
+ 'Zoek drie koppies op de planeten. Tik op een ster om verder te reizen.':['Cerca tre testoline sui pianeti. Tocca una stella per proseguire.','Find three little heads on the planets. Tap a star to travel on.'],
+ 'ALLE 12 GEVONDEN!':['TUTTE E 12 TROVATE!','ALL 12 FOUND!'],'DRIE OP EEN RIJ!':['TRE IN FILA!','THREE IN A ROW!'],
+ // De kunstroof
+ 'BAROK':['BAROCCO','BAROQUE'],'Barok':['Barocco','Baroque'],'Japonisme':['Giapponismo','Japonisme'],'Kubisme':['Cubismo','Cubism'],'Popart':['Pop art','Pop art'],'Surrealisme':['Surrealismo','Surrealism'],'JAPONISME':['GIAPPONISMO','JAPONISME'],'KUBISME':['CUBISMO','CUBISM'],'POPART':['POP ART','POP ART'],'SURREALISME':['SURREALISMO','SURREALISM'],
+ 'VRIJ!':['LIBERO!','FREE!'],'BETRAPT!':['BECCATO!','CAUGHT!'],'STA STIL':['FERMO','FREEZE'],'LAAT LOS!':['LASCIA!','LET GO!'],'SLUIP →':['AVANZA →','SNEAK →'],
+ 'ONTSNAPT!':['FUGGITO!','ESCAPED!'],'OP HETERDAAD':['COLTO SUL FATTO','RED-HANDED'],
+ 'De suppoost heeft je drie keer betrapt.':['Il custode ti ha beccato tre volte.','The guard caught you three times.'],
+ 'Tik om opnieuw te spelen.':['Tocca per giocare ancora.','Tap to play again.'],
+ 'Terug naar je laatste lijst. Wacht tot hij wegkijkt.':['Torna alla tua ultima cornice. Aspetta che guardi altrove.','Back to your last frame. Wait until he looks away.'],
+ 'Nieuwe vermomming! Laat los voor de volgende sprong.':['Nuovo travestimento! Lascia per il prossimo salto.','New disguise! Let go for the next leap.'],
+ // Bramzilla
+ '▶︎  SPEEL   /   60 SEC':['▶︎  GIOCA   /   60 SEC','▶︎  PLAY   /   60 SEC'],'VERDOOFD!':['STORDITO!','STUNNED!'],
+ 'Tik voor een nieuwe ronde. Bewaar de voorpagina met de downloadknop.':['Tocca per un nuovo giro. Salva la prima pagina con il pulsante di download.','Tap for a new round. Save the front page with the download button.'],
+ 'BRAMZILLA SLAAT TOE':['BRAMZILLA COLPISCE','BRAMZILLA STRIKES'],'BRAM BLIJFT STAAN!':['BRAM RESTA IN PIEDI!','BRAM STILL STANDS!'],
+ // De plastisch chirurg
+ 'Operatie geslaagd! Bewaar je voorpagina of tik voor een nieuwe editie.':['Operazione riuscita! Salva la tua prima pagina o tocca per una nuova edizione.','Operation successful! Save your front page or tap for a new edition.'],
+ 'Sleep vanaf de gele pijlen dwars over de naden om te plakken.':['Trascina dalle frecce gialle attraverso le cuciture per incollare.','Drag from the yellow arrows across the seams to tape them.'],
+ 'Dat stukje hoort ergens anders. Kijk naar de bril en de scheurranden.':['Quel pezzo va altrove. Guarda gli occhiali e i bordi strappati.','That piece belongs elsewhere. Look at the glasses and the torn edges.'],
+ 'Sleep het losse stuk naar de juiste plek op de voorpagina.':['Trascina il pezzo staccato al posto giusto sulla prima pagina.','Drag the loose piece to the right spot on the front page.'],
+ 'Knip over een rode stippellijn of tik op de schaar.':['Taglia lungo una linea rossa tratteggiata o tocca le forbici.','Cut along a red dotted line or tap the scissors.'],
+ 'De ochtend begon met een vreemd bericht uit Sanremo.':['La mattina è cominciata con una strana notizia da Sanremo.','The morning began with a strange report from Sanremo.'],
+ 'Wie herkent het gezicht van de man achter de bril?':["Chi riconosce il volto dell'uomo dietro gli occhiali?",'Who recognises the face of the man behind the glasses?'],
+ 'Van onze correspondent aan de Italiaanse kust.':['Dal nostro corrispondente sulla costa italiana.','From our correspondent on the Italian coast.'],
+ 'De redactie zoekt nog naar de ontbrekende helft.':['La redazione cerca ancora la metà mancante.','The newsroom is still looking for the missing half.'],
+ 'Twee ogen en een neus, zorgvuldig verpakt in papier.':['Due occhi e un naso, accuratamente avvolti nella carta.','Two eyes and a nose, carefully wrapped in paper.'],
+ 'SANREMO    •    OCHTENDEDITIE    •    N° 11':['SANREMO    •    EDIZIONE DEL MATTINO    •    N° 11','SANREMO    •    MORNING EDITION    •    N° 11'],
+ 'De Koppost':['Il Corriere della Testa','The Head Post'],
+ 'EEN GEZICHT IN ZES STUKKEN':['UN VOLTO IN SEI PEZZI','A FACE IN SIX PIECES'],'GESLAAGD':['RIUSCITO','SUCCESS']
 };
+/* teksten met getallen of letters erin: [patroon, IT, EN] ($1, $2 … = de ingevulde stukken) */
+const KOP_RX=[
+ [/^Tik op de lamp als de (.+) in het groene vak komt\. (\d+ \/ \d+)$/,'Tocca la lampada quando la $1 arriva nel riquadro verde. $2','Tap the lamp when the $1 reaches the green box. $2'],
+ [/^Nog (\d+) × aan het rode wiel\.$/,'Ancora $1 × alla ruota rossa.','$1 more × on the red wheel.'],
+ [/^Te vroeg of te laat\. Wacht op de (.+) in het groene vak\.$/,'Troppo presto o troppo tardi. Aspetta la $1 nel riquadro verde.','Too early or too late. Wait for the $1 in the green box.'],
+ [/^GEDACHTE  Nº (\d+)$/,'PENSIERO  Nº $1','THOUGHT  Nº $1'],
+ [/^RECORD   (.+)$/,'RECORD   $1','RECORD   $1'],
+ [/^TIJD   (.+)$/,'TEMPO   $1','TIME   $1'],
+ [/^(\d+) missers   ·   Beste (.+)$/,'$1 errori   ·   Migliore $2','$1 misses   ·   Best $2'],
+ [/^RONDE (\d+) \/ 5(.*)$/,'GIRO $1 / 5$2','ROUND $1 / 5$2'],
+ [/^(\d+ \/ \d+   ·   )LAAG (\d+)$/,'$1LIVELLO $2','$1LAYER $2'],
+ [/^(\d+) \/ 3  HIER     ·     (\d+) \/ 12  TOTAAL$/,'$1 / 3  QUI     ·     $2 / 12  TOTALE','$1 / 3  HERE     ·     $2 / 12  TOTAL'],
+ [/^Vier sprongen in (.+) seconden$/,'Quattro salti in $1 secondi','Four leaps in $1 seconds'],
+ [/^WIJK (\d+)$/,'QUARTIERE $1','DISTRICT $1'],
+ [/^(\d+) PUNTEN   ×   (.+)$/,'$1 PUNTI   ×   $2','$1 POINTS   ×   $2'],
+ [/^Wijk (\d+)   •   (\d+) van 4 letters gered$/,'Quartiere $1   •   $2 lettere su 4 salvate','District $1   •   $2 of 4 letters saved'],
+ [/^(\d+ \/ \d+   ·   )(\d+) VAN 6 STUKKEN$/,'$1$2 DI 6 PEZZI','$1$2 OF 6 PIECES'],
+ [/^(\d+ \/ \d+   ·   )(\d+) VAN 5 NADEN$/,'$1$2 DI 5 CUCITURE','$1$2 OF 5 SEAMS']
+];
+/* vertaal een getoonde tekst (exact of via patroon); onbekend blijft zoals het is */
+const KX_CACHE=new Map();
+function KX(s){
+ const lang=window.BramI18n?BramI18n.lang:'nl';if(lang==='nl'||typeof s!=='string'||!s)return s;
+ const key=lang+'|'+s;let v=KX_CACHE.get(key);if(v!==undefined)return v;
+ const row=KOP_LT[s];if(row)v=lang==='it'?row[0]:row[1];
+ else{v=s;for(const [rx,it,en] of KOP_RX)if(rx.test(s)){v=s.replace(rx,lang==='it'?it:en);break}}
+ if(KX_CACHE.size>800)KX_CACHE.clear();KX_CACHE.set(key,v);return v;
+}
+/* Brams nieuwe scènes schrijven hun teksten rechtstreeks: vertalen bij het tekenen (alleen op het hoofdcanvas)
+   en wanneer titel, tip of teller veranderen. Zo blijft kop.js gelijk aan Brams code (makkelijke volgende merge). */
+(function(){
+ const art=document.getElementById('art'),ctx=art&&art.getContext('2d');
+ if(ctx)for(const m of ['fillText','strokeText','measureText']){const f=ctx[m];ctx[m]=function(s,...a){return f.call(this,KX(s),...a)}}
+ const els=['title','tip','number'].map(id=>document.getElementById(id)).filter(Boolean);
+ const fix=el=>{const cur=el.textContent;if(cur===el._out)return;el._nl=cur;const tr=KX(cur);el._out=tr;if(tr!==cur)el.textContent=tr};
+ const mo=new MutationObserver(recs=>{for(const r of recs){const el=els.find(e=>e===r.target||e.contains(r.target));if(el)fix(el)}});
+ for(const el of els)mo.observe(el,{childList:true,characterData:true,subtree:true});
+ window.kopRetranslate=()=>{for(const el of els)if(el._nl&&el.textContent===el._out){const tr=KX(el._nl);el._out=tr;el.textContent=tr}};
+})();
 function L(nl,v){
+ if(!v&&!KOP_LT[nl])return KX(nl);
  const lang=window.BramI18n?BramI18n.lang:'nl',row=KOP_LT[nl];
  let s=lang==='it'&&row?row[0]:lang==='en'&&row?row[1]:nl;
  if(v)for(const k in v)s=s.split('{'+k+'}').join(v[k]);
@@ -49,7 +159,7 @@ function kopTexts(){
  set('save','aria-label','Bewaar als poster');set('save','title','Bewaar als poster');
  set('undo','aria-label','Laatste zet terug');set('undo','title','Laatste zet terug');
  set('prev','aria-label','Vorige scène');set('next','aria-label','Volgende scène');set('close','aria-label','Sluiten');
- set('home','aria-label','Terug naar BRAM lab');
+ set('home','aria-label','Terug naar BRAM lab');set('returnTrip','aria-label','Uitzoomen');set('returnTrip','title','Uitzoomen');
  const m=document.getElementById('menu');if(m)m.lastChild.textContent=L('Alle scènes');
  const st=document.querySelector('#list strong');if(st)st.textContent=L('Alle scènes');
  document.documentElement.lang=window.BramI18n?BramI18n.lang:'nl';
@@ -84,8 +194,8 @@ addEventListener('pointerdown',async e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('photo'))kopPhoto(false)},true);
 /* taal: kiezer in de kop; bij wisselen alle teksten opnieuw */
 function kopRelabel(){
- kopTexts();
- Array.from(document.getElementById('items').children).forEach((b,i)=>b.innerHTML='<small>0'+(i+1)+'</small>'+L(pages[i][0]));
+ kopTexts();if(window.kopRetranslate)kopRetranslate();
+ Array.from(document.getElementById('items').children).forEach((b,i)=>b.innerHTML='<small>'+String(i+1).padStart(2,'0')+'</small>'+L(pages[i][0]));
  if(typeof idx==='number'){document.getElementById('title').textContent=L(pages[idx][0]);document.getElementById('tip').textContent=L(document.body.classList.contains('photo')?'Tik op het beeld voor je poster':pages[idx][1])}
 }
 addEventListener('DOMContentLoaded',()=>{

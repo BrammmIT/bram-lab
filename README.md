@@ -64,6 +64,8 @@ Het experiment *In beweging* werkt met elk woord. `naamsites/<naam>/config.js` b
 
 ## Kopstuk (experimenten/kopstuk/)
 
-Brams experiment met zijn portret (5 scènes). `kop.js`, `index.html`, `style.css` volgen Brams zip; onze aanvullingen staan in
+Brams experiment met zijn portret (11 scènes, versie 12). `kop.js`, `index.html`, `style.css` volgen Brams zip; onze aanvullingen staan in
 `aanvullingen.js` (vertaaltabel `L()` met de Nederlandse tekst als sleutel, taalkeuze, BramSound, fotomodus + A3-poster) en in
-kleine `L()`-verpakkingen in `kop.js`. Basis voor de volgende 3-way merge: `bronnen/kopstuk-4.0/`.
+kleine `L()`-verpakkingen in `kop.js`. Teksten die Bram rechtstreeks schrijft (scènes 6–11) worden automatisch vertaald:
+`KX()` hangt aan `fillText`/`strokeText`/`measureText` van het hoofdcanvas en aan titel/tip/teller (exacte sleutel of patroon in `KOP_RX`).
+Nieuwe tekst van Bram = alleen een regel in `KOP_LT`/`KOP_RX` erbij. Basis voor de volgende 3-way merge: `bronnen/kopstuk-12/`.

@@ -19,9 +19,9 @@ window.EXPERIMENTS = [
     id: "kopstuk",
     name: { nl: "Kopstuk", it: "Kopstuk", en: "Kopstuk" },
     desc: {
-      nl: "Vijf spellen met mijn kop: een vergezicht in de zonnebril, breakout tegen een kop van zand, een schuifpuzzel, koppen tegen letterballen en een koor van vier hoofden.",
-      it: "Cinque giochi con la mia testa: un panorama negli occhiali da sole, breakout contro una testa di sabbia, un puzzle scorrevole, colpi di testa alle palle-lettera e un coro di quattro teste.",
-      en: "Five games with my head: a vista in the sunglasses, breakout against a head of sand, a sliding puzzle, headers at letter balls and a choir of four heads."
+      nl: "Elf spellen met mijn kop: een vergezicht in de zonnebril, breakout tegen een kop van zand, een schuifpuzzel, een koor van vier hoofden, een gedachtenfabriek, een kunstroof, Bramzilla in Sanremo, een krant om weer heel te plakken en meer.",
+      it: "Undici giochi con la mia testa: un panorama negli occhiali da sole, breakout contro una testa di sabbia, un puzzle scorrevole, un coro di quattro teste, una fabbrica di pensieri, un furto d'arte, Bramzilla a Sanremo, un giornale da rincollare e altro ancora.",
+      en: "Eleven games with my head: a vista in the sunglasses, breakout against a head of sand, a sliding puzzle, a choir of four heads, a thought factory, an art heist, Bramzilla in Sanremo, a newspaper to tape back together and more."
     },
     href: "experimenten/kopstuk/",
     img: "experimenten/kopstuk/cover.webp",

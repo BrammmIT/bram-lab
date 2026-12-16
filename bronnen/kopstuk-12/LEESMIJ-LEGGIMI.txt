@@ -1,0 +1,25 @@
+KOPSTUK — BRAM   /   11 scènes   /   16.12.2026
+
+NEDERLANDS
+Pak de ZIP uit en upload de vier bestanden uit website/ samen naar een lege
+webmap, bijvoorbeeld /kopstuk/. Behoud bestandsnamen en hoofdletters.
+index.html is de startpagina. Publiceer via HTTPS op statische hosting.
+Geen installatie, database of build nodig. Test via een webserver,
+want rechtstreeks openen via file:// kan de fotobewerking blokkeren.
+
+Controleer /kopstuk/ en /kopstuk/#11 (De plastisch chirurg).
+Test het geluid na een klik en de downloadknop voor de poster.
+Laat de afmetingen van bram.jpg ongewijzigd vanwege de uitsnede.
+Bij openbare hosting is ook de oorspronkelijke portretfoto openbaar.
+
+ITALIANO
+Estrai lo ZIP e carica insieme i quattro file contenuti in website/ in
+una cartella web vuota, ad esempio /kopstuk/. Mantieni i nomi originali.
+La pagina iniziale è index.html. Usa un hosting statico con HTTPS.
+Non servono installazione, database o compilazione. Per la prova usa
+un server web, perché file:// può bloccare la lavorazione della foto.
+
+Verifica /kopstuk/ e /kopstuk/#11 (De plastisch chirurg).
+Prova l’audio dopo un clic e il pulsante per scaricare il poster.
+Mantieni le dimensioni di bram.jpg per preservare il ritaglio.
+Su un sito pubblico anche la foto originale sarà accessibile a tutti.
